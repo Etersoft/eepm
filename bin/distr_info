@@ -198,7 +198,7 @@ case $DISTRIB_ID in
     ArchLinux|ManjaroLinux|UBLinux)
         CMD="pacman"
         ;;
-    Fedora|CentOS|OracleLinux|RockyLinux|AlmaLinux|RHEL|RELS|Scientific|GosLinux|Amzn|RedOS|MSVSphere)
+    Fedora|CentOS|CentOSStream|OracleLinux|RockyLinux|AlmaLinux|RHEL|RELS|Scientific|GosLinux|Amzn|RedOS|MSVSphere)
         CMD="dnf-rpm"
         is_command dnf || CMD="yum-rpm"
         [ "$DISTRIB_ID/$DISTRIB_RELEASE" = "CentOS/7" ] && CMD="yum-rpm"
