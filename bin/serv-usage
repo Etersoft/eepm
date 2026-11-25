@@ -28,14 +28,13 @@ serv_usage()
     local SERVICE="$1"
     shift
     case $SERVICETYPE in
-        service-chkconfig|service-upstart)
+        service-chkconfig|service-upstart|service-initd|service-update)
             # CHECKME: many services print out usage in stderr, it conflicts with printout command
-            #sudocmd service $SERVICE 2>&1
-            sudorun service $SERVICE 2>&1
-            ;;
-        service-initd|service-update)
-            #sudocmd /etc/init.d/$SERVICE 2>&1
-            sudorun service $SERVICE 2>&1
+            if [ -n "$show_command_only" ] ; then
+                sudocmd service "$SERVICE" 2>&1
+            else
+                sudorun service "$SERVICE" 2>&1
+            fi
             ;;
         systemd)
             run_systemctl "$SERVICE" 2>&1

@@ -20,6 +20,19 @@
 # List all available services
 serv_list_all()
 {
+    if [ -n "$show_command_only" ] ; then
+        case $SERVICETYPE in
+            service-chkconfig|service-upstart)
+                sudocmd chkconfig --list
+                [ -z "$ANYSERVICE" ] || sudocmd anyservice --quiet list
+                return 0
+                ;;
+            service-initd|service-update)
+                sudocmd ls $INITDIR/
+                return
+                ;;
+        esac
+    fi
     case $SERVICETYPE in
         service-chkconfig|service-upstart)
             if [ -n "$short" ] ; then
@@ -46,7 +59,7 @@ serv_list_all()
             fi
             ;;
         systemd)
-            if [ -n "$short" ] ; then
+            if [ -n "$short" ] && [ -z "$show_command_only" ] ; then
                 run_systemctl list-unit-files --type=service "$@" | sed -e 's|\.service.*||' | grep -v 'unit files listed' | grep -v '^$'
             else
                 run_systemctl list-unit-files --type=service "$@"

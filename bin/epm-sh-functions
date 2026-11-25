@@ -557,6 +557,16 @@ set_sudo()
         return "$SUDO_TESTED"
     fi
 
+    if [ "$nofail" = "preview" ] ; then
+        # Show the intended escalation without invoking sudo or asking for credentials.
+        SUDO="$SUDO_CMD"
+        if ! is_command $SUDO_CMD && is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
+            SUDO="run0"
+        fi
+        SUDO_TESTED="0"
+        return 0
+    fi
+
     if ! is_command $SUDO_CMD ; then
         if is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
             SUDO="run0"
