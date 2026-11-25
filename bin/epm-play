@@ -384,6 +384,13 @@ __epm_play_install_one()
     shift
 
     if has_play_script "$prescription" ; then
+        if [ -n "$print_url" ] ; then
+            local result=0
+            __epm_play_run "$prescription" --run "$@" || result=$?
+            [ "$result" != 78 ] || echog '--print-url is not supported for $prescription.' >&2
+            return "$result"
+        fi
+
         #__is_app_installed "$prescription" && info "$$prescription is already installed (use --remove to remove)" && exit 1
         __epm_play_run "$prescription" --run "$@" && __save_installed_app "$prescription" || fatal "There was some error during install the application."
     else
@@ -401,6 +408,10 @@ __epm_play_install_one()
                 return $?
             fi
             return 1
+        fi
+        if [ -n "$print_url" ] ; then
+            echog '--print-url is not supported for $prescription.' >&2
+            return 78
         fi
         __epm_play_run "$prescription" --run "$@" || fatal "There was some error during run $prescription script."
     fi
@@ -588,9 +599,10 @@ __epm_play_install()
        return $RES
    fi
 
-   load_helper epm-check_updated_repo
-
-   update_repo_if_needed
+   if [ -z "$print_url" ] ; then
+       load_helper epm-check_updated_repo
+       update_repo_if_needed
+   fi
 
    # get all options
    options=''
@@ -708,11 +720,30 @@ if [ -z "$1" ] ; then
     exit
 fi
 
+# Detect URL queries before anything can update the repository or IPFS cache.
+local print_url=''
+for opt in "$@" ; do
+    if [ "$opt" = "--print-url" ] ; then
+        print_url=1
+        export EPM_OPTIONS="$EPM_OPTIONS --print-url"
+        break
+    fi
+done
+
 # allow enable ipfs in global conf
-[ "$ipfs" = "--ipfs" ] && __epm_play_initialize_ipfs
+[ -z "$print_url" ] && [ "$ipfs" = "--ipfs" ] && __epm_play_initialize_ipfs
 
 
 while [ -n "$1" ] ; do
+if [ -n "$print_url" ] ; then
+    case "$1" in
+        --ipfs|--remove|--update|--upgrade)
+            local option="$1"
+            echog 'Cannot combine --print-url with $option.' >&2
+            return 1
+            ;;
+    esac
+fi
 case "$1" in
     -h|--help)
         epm_play_help
@@ -847,7 +878,6 @@ case "$1" in
         ;;
     --print-url)
         shift
-        export EPM_OPTIONS="$EPM_OPTIONS --print-url"
         ;;
     -*)
         opt="$1"
