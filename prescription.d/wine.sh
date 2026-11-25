@@ -11,7 +11,10 @@ MAIN=wine
 # wine-full and wine require needed versions of these common packages
 PKGCOMMON=""
 
-[ -n "$VERSION" ] && [ "$VERSION" != "*" ] && MAIN="$VERSION"
+case "$VERSION" in
+    ''|'*'|--only-i586) ;;
+    *) MAIN="$VERSION" ;;
+esac
 VERSION=""
 
 if [ "$MAIN" = "wine-etersoft" ] ; then
@@ -50,7 +53,9 @@ fi
 
 
 ONLY32=''
-[ "$3" = "--only-i586" ] && ONLY32=1 && shift
+for arg in "$@" ; do
+    [ "$arg" = "--only-i586" ] && ONLY32=1
+done
 
 if [ "$MAIN" != "wine-etersoft" ] ; then
 
