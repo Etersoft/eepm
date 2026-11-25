@@ -37,6 +37,11 @@ install_repacked()
     done
     urls="$urls $(get_ascon_rpm_url $PKGNAME "$PERSONALREPOURL")" || exit
 
+    if [ -n "$print_url" ] ; then
+        echo "$urls"
+        exit 0
+    fi
+
     export EEPM_INTERNAL_PKGNAME="$REPACKLIST $PKGNAME"
     epm install --repack $urls || exit
 
@@ -67,6 +72,7 @@ case $(epm print info -e) in
         epm repo add --disabled --name ascon "rpm [ascon] $PERSONALREPOURL/alt/ p11/x86_64 main"
         ;;
     RedOS/8.0)
+        [ -z "$print_url" ] || print_url_not_supported
         # Ascon signs the repo metadata only, packages are signed by a not published key
         # (repo_gpgcheck as in the Ascon install script)
         cd_to_temp_dir

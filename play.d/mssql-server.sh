@@ -51,6 +51,7 @@ case "$MSSQL_YEAR" in
     *)         RHEL_VERSION=9 ;;
 esac
 
+[ -z "$print_url" ] || print_url_not_supported
 serv mssql-server stop
 
 dname="$(epm print info -s)"

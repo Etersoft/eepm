@@ -15,6 +15,7 @@ ODBCDRIVER="ODBC Driver 17 for SQL Server"
 # msodbcsql17 preinst refuses to install if the driver is already registered in /etc/odbcinst.ini:
 # drop the stale registration left after removal of msodbcsql17 (eterbug #19294)
 if ! epm status --installed msodbcsql17 ; then
+    [ -z "$print_url" ] || print_url_not_supported
     for i in 1 2 3 4 5 ; do
         a='' odbcinst -q -d -n "$ODBCDRIVER" >/dev/null 2>&1 || break
         esu odbcinst -u -d -n "$ODBCDRIVER"

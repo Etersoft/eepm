@@ -20,10 +20,11 @@ if [ "$(epm print info -s)" = "alt" ] ; then
     exit
 fi
 
-if epm status --installable $REPOPKGNAME ; then
+if epm status --installable $REPOPKGNAME 2>/dev/null ; then
     epm install $REPOPKGNAME || exit
 else
     PKGURL="https://cdn.akamai.steamstatic.com/client/installer/steam.deb"
+    [ -z "$print_url" ] || install_pkgurl
     epm install $PKGURL || exit
 
     if [ "$(epm print info -s)" = "alt" ] ; then

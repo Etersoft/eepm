@@ -84,6 +84,25 @@ fi
 EPM="$(print_command_path epm)" || fatal
 epm()
 {
+    if [ -n "$print_url" ] ; then
+        local subcmd
+        for subcmd in "$@" ; do
+            case "$subcmd" in
+                --quiet|--inscript) continue ;;
+            esac
+            break
+        done
+        case "$subcmd" in
+            print|tool|status|installed|qp) ;;
+            assure)
+                # Check for the tool without installing or upgrading it.
+                [ "$1" = "assure" ] && [ "$#" -le 3 ] && is_command "$2" && return 0
+                print_url_not_supported
+                ;;
+            *) print_url_not_supported ;;
+        esac
+    fi
+
     #if [ "$1" = "tool" ] ; then
     #    __showcmd_shifted 1 "$@"
     [ "$1" = "--quiet" ] && shift && $EPM --quiet "$@" && return
@@ -189,6 +208,12 @@ warn_version_is_not_supported()
     fi
     echo -e "\nWarning: Specifying the version is not supported by vendor. Downloading latest version ...\n"
     VERSION="*"
+}
+
+print_url_not_supported()
+{
+    # epm play reports this separately from recipe failures.
+    exit 78
 }
 
 # set awaited pkgname to check with
@@ -981,7 +1006,7 @@ case "$1" in
         # pass to run play code
         ;;
     "--run")
-        check_for_product_update "$1"
+        [ -n "$print_url" ] || check_for_product_update "$1"
         # pass to run play code
         ;;
     *)
@@ -996,7 +1021,7 @@ is_supported_arch "$SYSTEMARCH" || fatal "Only '$SUPPORTEDARCHES' architectures 
 #epm tool estrlist has_space "$PKGNAME" && fatal "play.d/common does not support a new packages in PKGNAME at all!"
 
 # skip install if there is package installed not via epm play
-is_repacked_packages $REPOPKGNAME || exit 0
+[ -n "$print_url" ] || is_repacked_packages $REPOPKGNAME || exit 0
 
 # hack for hplip
 [ "$PKGNAME" = "hplip-plugin" ] && VERSION="*" && RELEASE="*"
@@ -1013,7 +1038,9 @@ fi
 [ -n "$VERSION" ] || VERSION="*"
 [ -n "$RELEASE" ] || RELEASE="*"
 
-echo
-echo "Installing $DESCRIPTION as $PKGNAME $pkgtext ..."
+if [ -z "$print_url" ] ; then
+    echo
+    echo "Installing $DESCRIPTION as $PKGNAME $pkgtext ..."
+fi
 
 export EEPM_INTERNAL_PKGNAME="$PKGNAME"
