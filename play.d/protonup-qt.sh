@@ -14,5 +14,8 @@ else
     PKGURL="https://github.com/DavidoTek/ProtonUp-Qt/releases/download/v${VERSION}/$PKGNAME-$VERSION-x86_64.AppImage"
 fi
 
+# Ubuntu 24.04's 7-Zip cannot extract this AppImage.
+epm assure unsquashfs squashfs-tools || fatal
+
 install_pkgurl
 

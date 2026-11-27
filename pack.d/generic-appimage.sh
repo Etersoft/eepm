@@ -110,7 +110,8 @@ EOF
 [ -n "$yaml_license" ] && echo "license: $yaml_license" >> $PKGNAME.eepm.yaml
 [ -n "$yaml_url" ] && echo "url: $yaml_url" >> $PKGNAME.eepm.yaml
 
-chmod og-w -R $BASEDIR
+# Some AppImages ship read-only files and directories that repack needs to modify.
+chmod -R u+w,og-w "$BASEDIR"
 chmod a+rX -R $BASEDIR
 
 # fix ELF executables permissions (7z doesn't preserve permissions from squashfs)
