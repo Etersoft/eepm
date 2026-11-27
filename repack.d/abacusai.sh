@@ -1,10 +1,11 @@
 #!/bin/sh -x
-# It will run with two args: buildroot spec
-BUILDROOT="$1"
 
+BUILDROOT="$1"
 SPEC="$2"
+
+PRODUCT=abacusai
+PRODUCTDIR=/opt/$PRODUCT
 
 . $(dirname $0)/common.sh
 
-add_requires '/usr/bin/node'
-
+add_bin_link_command abacusai $PRODUCTDIR/abacusai
