@@ -10,12 +10,15 @@ PRODUCTDIR=/opt/$PRODUCT
 
 . $(dirname $0)/common-chromium-browser.sh
 
-move_to_opt
+# Keep the existing RPM package name when repacking the lowercase DEB.
+subst "s|^Name:.*|Name: $PRODUCT|" "$SPEC"
 
-rm ./usr/bin/$PRODUCT
+move_to_opt "/usr/lib/$PRODUCTCUR" "/usr/lib/$PRODUCT" "/opt/$PRODUCT"
+
+remove_file /usr/bin/$PRODUCT
 add_bin_link_command $PRODUCT
 add_bin_link_command $PRODUCTCUR $PRODUCT
-
+fix_desktop_file /usr/bin/$PRODUCT
 
 add_electron_deps
 
