@@ -12,19 +12,23 @@ URL="https://tonkeeper.com/desktop"
 arch="$(epm print info --distro-arch)"
 pkgtype="$(epm print info -p)"
 
+# Upstream RPM fails to unpack with ALT's rpm2cpio/alien; repack the DEB there.
+[ "$(epm print info -s)" = "alt" ] && pkgtype=deb
+
 case "$pkgtype" in
     rpm)
         [ "$VERSION" = "*" ] && VERSION="[0-9]*" || VERSION="${VERSION}-${RELEASE}"
+        filename="$(epm print constructname "$PKGNAME" "$VERSION" "$arch" rpm)"
         ;;
     *)
-        override_pkgname "tonkeeper"
-        pkgtype="deb"
+        [ "$(epm print info -p)" = "rpm" ] || override_pkgname "tonkeeper"
+        arch="$(epm print info --debian-arch)"
+        filename="tonkeeper_${VERSION}_$arch.deb"
         ;;
 esac
 
-# https://github.com/tonkeeper/tonkeeper-web/releases/download/v3.7.1/tonkeeper_3.7.1_amd64.deb
-# https://github.com/tonkeeper/tonkeeper-web/releases/download/v3.7.1/Tonkeeper-3.7.1-1.x86_64.rpm
-
-PKGURL=$(eget --list --latest https://github.com/tonkeeper/tonkeeper-web/releases "$(epm print constructname $PKGNAME "$VERSION" $arch $pkgtype)")
+# tonkeeper_26.11.6_amd64.deb / tonkeeper_26.11.6_arm64.deb
+# Tonkeeper-26.11.6-1.x86_64.rpm / Tonkeeper-26.11.6-1.arm64.rpm
+PKGURL="$(eget --list --latest https://github.com/tonkeeper/tonkeeper-web/releases "$filename")"
 
 install_pkgurl
