@@ -241,14 +241,40 @@ __epm_apt_cache_dir()
     echo "${BIGTMPDIR:-/var/tmp}/eepm/apt-cache"
 }
 
+# Repo preparation uses these wrappers so previews do not write files.
+__epm_repo_command()
+{
+    if [ -z "$__epm_task_preview" ] ; then
+        "$@"
+        return
+    fi
+    local arg
+    for arg in "$@" ; do
+        case "$arg" in
+            '$taskdir'*) printf '"$taskdir"%q ' "${arg#'$taskdir'}" ;;
+            *) printf '%q ' "$arg" ;;
+        esac
+    done
+    echo
+}
+
+__epm_repo_write_file()
+{
+    if [ -n "$__epm_task_preview" ] ; then
+        printf 'printf "%%s\\n" %q > %q\n' "$(cat)" "$1"
+    else
+        cat > "$1"
+    fi
+}
+
 # Create a temporary APT directory for isolated repo operations.
 # The directory is persistent (see __epm_apt_cache_dir): lists/ is reused
 # across runs so package indices are not re-downloaded every time.
 __setup_tmp_apt_dir()
 {
     __EPM_APT_TMPDIR="$(__epm_apt_cache_dir)"
-    mkdir -p "$__EPM_APT_TMPDIR/lists/partial" "$__EPM_APT_TMPDIR/sourceparts"
-    cat > "$__EPM_APT_TMPDIR/apt.conf" <<EOF
+    __epm_repo_command mkdir -p "$__EPM_APT_TMPDIR/lists/partial" "$__EPM_APT_TMPDIR/sourceparts"
+    __epm_repo_write_file "$__EPM_APT_TMPDIR/apt.conf" <<EOF
 Dir::Etc::sourcelist "$__EPM_APT_TMPDIR/sources.list";
 Dir::Etc::sourceparts "$__EPM_APT_TMPDIR/sourceparts";
 Dir::State::lists "$__EPM_APT_TMPDIR/lists";
@@ -258,15 +284,15 @@ EOF
     __EPM_APT_REPO_OPTIONS="-c $__EPM_APT_TMPDIR/apt.conf"
     # symlink existing system apt lists to avoid re-downloading on update
     # (refresh: drop dangling links from a previous run, then link current files)
-    find "$__EPM_APT_TMPDIR/lists/" -maxdepth 1 -type l ! -exec test -e {} \; -delete 2>/dev/null
-    ln -sf /var/lib/apt/lists/*.* "$__EPM_APT_TMPDIR/lists/" 2>/dev/null
+    __epm_repo_command find "$__EPM_APT_TMPDIR/lists/" -maxdepth 1 -type l ! -exec test -e {} \; -delete 2>/dev/null
+    __epm_repo_command ln -sf /var/lib/apt/lists/*.* "$__EPM_APT_TMPDIR/lists/" 2>/dev/null
     # deb822 system sources (Debian 12+, Ubuntu 24.04+) are missed in __get_system_sourceslist output: use them as is
-    find "$__EPM_APT_TMPDIR/sourceparts/" -maxdepth 1 -name "*.sources" -delete 2>/dev/null
+    __epm_repo_command find "$__EPM_APT_TMPDIR/sourceparts/" -maxdepth 1 -name "*.sources" -delete 2>/dev/null
     [ -n "$EPM_APT_SOURCES_LIST" ] && return
     local f
     for f in "${EPM_APT_SOURCES_ROOT:-}/etc/apt/sources.list.d"/*.sources ; do
         [ -s "$f" ] || continue
-        ln -s "$f" "$__EPM_APT_TMPDIR/sourceparts/"
+        __epm_repo_command ln -s "$f" "$__EPM_APT_TMPDIR/sourceparts/"
     done
 }
 
@@ -326,10 +352,14 @@ __use_tmp_apt_for_branch()
 __use_tmp_apt_for_tasks()
 {
     load_helper epm-update
-    __setup_tmp_apt_dir
     local tasklist
     tasklist="$(__generate_task_sourceslist "$@")" || return
-    { __get_system_sourceslist ; echo ; echo "$tasklist" ; } > "$__EPM_APT_TMPDIR/sources.list"
+    __setup_tmp_apt_dir
+    { __get_system_sourceslist ; echo ; echo "$tasklist" ; } | __epm_repo_write_file "$__EPM_APT_TMPDIR/sources.list"
+    if [ -n "$__epm_task_preview" ] ; then
+        __epm_repo_command apt-get $__EPM_APT_REPO_OPTIONS update
+        return
+    fi
     # tolerate partial failures (some system repos may have broken GPG keys etc.)
     __epm_update || warning "Some repos failed to update, but continuing anyway"
 }

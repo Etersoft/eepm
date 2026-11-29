@@ -102,7 +102,7 @@ epm_print_install_names_command()
 
     case $PMTYPE in
         apt-rpm)
-            echo "apt-get -y --force-yes -o APT::Install::VirtualVersion=true -o APT::Install::Virtual=true $APTOPTIONS install $*"
+            echo "apt-get -y --force-yes -o APT::Install::VirtualVersion=true -o APT::Install::Virtual=true $__EPM_APT_REPO_OPTIONS $APTOPTIONS install $*"
             return ;;
         apt-dpkg)
             # this command  not for complex use. ACCEPT_EULA=y DEBIAN_FRONTEND=noninteractive
@@ -118,7 +118,7 @@ epm_print_install_names_command()
             echo "yum -y $YUMOPTIONS install $*"
             return ;;
         dnf-rpm|dnf5-rpm)
-            echo "$DNFCMD install -y $YUMOPTIONS --allowerasing $*"
+            echo "$DNFCMD install -y $__EPM_DNF_REPO_OPTIONS $YUMOPTIONS --allowerasing $*"
             return ;;
         urpm-rpm)
             echo "urpmi --auto $URPMOPTIONS $*"

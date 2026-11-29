@@ -296,10 +296,19 @@ __epm_download_alt_task_files()
     local names="$1"
     shift
     load_helper epm-repopkg
-    local tmpdir
-    tmpdir="$(mktemp -d)" || fatal
-    remove_on_exit "$tmpdir"
+    local tmpdir __epm_task_package_names="$names"
+    task_files=''
+    task_names=''
+    if [ -n "$show_command_only" ] ; then
+        echo 'taskdir="$(mktemp -d)" || exit 1'
+        echo 'trap '\''rm -rf -- "$taskdir"'\'' EXIT'
+        tmpdir='$taskdir'
+    else
+        tmpdir="$(mktemp -d)" || fatal
+        remove_on_exit "$tmpdir"
+    fi
     __download_task_rpms "$tmpdir" "$@"
+    [ -z "$show_command_only" ] || return 0
     local f
     task_files=''
     for f in "$tmpdir"/*.rpm ; do
@@ -315,13 +324,24 @@ __epm_install_alt_task_files()
     local names="$1" f task_names=''
     load_helper epm-install
     __epm_download_alt_task_files "$@"
-    epm_install_files $task_files || return
-    # install packages missed in the task(s) (f.i., plain names from the repos) by names
-    for f in $task_files ; do
-        task_names="$task_names $(epm print name for package "$f")"
-    done
+    if [ -n "$show_command_only" ] ; then
+        [ -n "$task_files" ] || { warning "No packages available from task(s)"; return 1; }
+        printf 'EPM_BACKEND=%q ' "$PMTYPE"
+        __epm_repo_command epm $non_interactive install $task_files
+    else
+        epm_install_files $task_files || return
+        for f in $task_files ; do
+            task_names="$task_names $(epm print name for package "$f")"
+        done
+    fi
+    # Install packages missed in the task(s) by names.
     names="$(estrlist exclude "$task_names" "$names")"
-    [ -z "$names" ] || epm_install_names $names
+    [ -z "$names" ] && return 0
+    if [ -n "$show_command_only" ] ; then
+        epm_print_install_names_command $names
+    else
+        epm_install_names $names
+    fi
 }
 
 # hack: drop -devel packages from the task package list to avoid package provided by multiple packages
@@ -350,8 +370,10 @@ __epm_alt_task_drop_i586_dups()
 __epm_install_alt_task_list()
 {
     local installlist="$1" res
+    local __epm_task_preview="$show_command_only"
     shift
     load_helper epm-sh-backend
+    [ -z "$show_command_only" ] || load_helper epm-install-print-command
     if [ "$PMTYPE" != "apt-rpm" ] ; then
         # dnf without APT-RPM repos support: install task packages as files
         if ! __alt_dnf_supports_aptrpm ; then

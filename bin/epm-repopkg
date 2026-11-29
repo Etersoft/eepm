@@ -172,10 +172,20 @@ __download_task_rpms()
         local plan
         plan="$(fetch_url $ALTTASKURL/$task/plan/add-bin)" || continue
 
-        echo "$plan" | grep -E "	($DISTRARCH|noarch)	" | while IFS='	' read -r pname pver parch pfile ppath prest ; do
+        while IFS="$(printf '\t')" read -r pname pver parch pfile ppath prest ; do
+            [ "$parch" = "$DISTRARCH" ] || [ "$parch" = noarch ] || continue
             [ -n "$pkg_filter" ] && [ "$pname" != "$pkg_filter" ] && continue
-            docmd eget -O "$tmpdir/$pfile" "$ALTTASKURL/$task/$ppath" || warning "Failed to download $pfile"
-        done
+            if [ -n "$__epm_task_preview" ] ; then
+                estrlist contains "$pname" "$__epm_task_package_names" || continue
+                __epm_repo_command eget -O "$tmpdir/$pfile" "$ALTTASKURL/$task/$ppath"
+                task_files="$task_files $tmpdir/$pfile"
+                task_names="$task_names $pname"
+            else
+                docmd eget -O "$tmpdir/$pfile" "$ALTTASKURL/$task/$ppath" || warning "Failed to download $pfile"
+            fi
+        done <<EOF
+$plan
+EOF
     done
 }
 

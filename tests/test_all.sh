@@ -19,6 +19,8 @@ restore_epm()
 set -e -x
 set -o pipefail
 
+bash "$(dirname "$0")/test_install_task_show_command.sh"
+
 # removing $TESTPKG2 (erc) also removes etersoft-build-utils installed by CI,
 # install packages needed by epm explicitly so autoremove keeps them
 epm --auto install curl gettext
