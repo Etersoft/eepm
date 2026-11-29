@@ -68,7 +68,7 @@ epm_upgrade()
 {
     if [ -n "$exclude" ] ; then
         load_helper epm-mark
-        __epm_exclude_apply
+        __epm_exclude_apply || return 1
     fi
 
     __epm_upgrade_do "$@"

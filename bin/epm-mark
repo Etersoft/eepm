@@ -41,7 +41,7 @@ __alt_mark_hold()
         if is_wildcard "$i" ; then
             pkglist="$(epm qp --short "^$i")" || continue
             for pkg in $pkglist ; do
-                __alt_mark_hold_package $pkg
+                __alt_mark_hold_package $pkg || return 1
             done
             continue
         fi
@@ -50,7 +50,7 @@ __alt_mark_hold()
     [ -n "$names" ] || return 0
     pkglist="$(resolve_installed_packages $names)" || return 1
     for pkg in $pkglist ; do
-        __alt_mark_hold_package $pkg
+        __alt_mark_hold_package $pkg || return 1
     done
 }
 
@@ -418,20 +418,25 @@ __epm_exclude_apply()
 {
     [ -n "$exclude" ] || return 0
     __epm_exclude_holdlist=""
+    # Save the handler before applying holds, including a possible partial failure.
+    __epm_exclude_prev_handler="$(trap -p EXIT | sed -n "s/^trap -- '\(.*\)' EXIT$/\1/p")"
     local i
     for i in $exclude ; do
         if epm_mark_checkhold "$i" ; then
             info "Package $i is already on hold, skipping"
         else
             info "Putting package $i on hold ..."
-            ( epm_mark_hold "$i" )
+            if ! ( epm_mark_hold "$i" ) ; then
+                warning "Can't put excluded package $i on hold; transaction cancelled"
+                __epm_exclude_restore
+                return 1
+            fi
             __epm_exclude_holdlist="$__epm_exclude_holdlist $i"
         fi
     done
     __epm_exclude_holdlist="$(strip_spaces "$__epm_exclude_holdlist")"
     [ -n "$__epm_exclude_holdlist" ] || return 0
-    # chain EXIT trap: save previous handler
-    __epm_exclude_prev_handler="$(trap -p EXIT | sed -n "s/^trap -- '\(.*\)' EXIT$/\1/p")"
+    # Chain the previous EXIT handler.
     trap '__epm_exclude_restore; '"$__epm_exclude_prev_handler" EXIT
     trap '__epm_exclude_restore; exit 1' INT TERM
 }
