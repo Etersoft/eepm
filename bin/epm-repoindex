@@ -109,11 +109,13 @@ __epm_repoindex_alt()
         return
     fi
 
+    local res=0
     for arch in $archlist; do
         [ -d "$REPO_DIR/$arch/RPMS.$REPO_NAME" ] || continue
         mkdir -pv "$REPO_DIR/$arch/base/"
-        docmd genbasedir --bloat --progress $sign $default_key --topdir=$REPO_DIR $arch $REPO_NAME
+        docmd genbasedir --bloat --progress $sign $default_key --topdir=$REPO_DIR $arch $REPO_NAME || res=1
     done
+    return $res
 }
 
 __epm_repoindex_deb()
