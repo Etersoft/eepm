@@ -78,6 +78,7 @@ __epm_repo_pkgdel_alt()
             for i in $rd/$1* ; do
                 [ -e "$i" ] || continue
                 [ "$1" = "$(epm print name for package $i)" ] || continue
+                [ -z "$__repo_replace_arch" ] || [ "$__repo_replace_arch" = "$(epm print arch for package "$i")" ] || continue
                 rm -v "$i"
             done
         done
@@ -111,6 +112,7 @@ __epm_repo_pkgdel_rpmmd()
         for i in "$REPO_DIR"/$1*.rpm ; do
             [ -e "$i" ] || continue
             [ "$1" = "$(epm print name for package "$i")" ] || continue
+            [ -z "$__repo_replace_arch" ] || [ "$__repo_replace_arch" = "$(epm print arch for package "$i")" ] || continue
             rm -v "$i"
         done
         shift
@@ -126,6 +128,8 @@ __epm_repo_pkgupdate_alt()
     # Keep only the newest EVR for each name/architecture pair.
     local selected_dir candidate candidate_name candidate_arch candidate_epoch candidate_evr
     local selected_file selected_evr selected_package comparison
+    # pkgupdate replaces one architecture; standalone pkgdel still removes all.
+    local __repo_replace_arch
     selected_dir="$(mktemp -d)" || fatal "Cannot create temp directory"
 
     for candidate in "$@" ; do
@@ -148,6 +152,7 @@ __epm_repo_pkgupdate_alt()
         [ -s "$selected_file" ] || continue
         selected_package="$(sed -n '2p' "$selected_file")"
         candidate_name="$(epm print name for package "$selected_package")" || fatal
+        __repo_replace_arch="$(epm print arch for package "$selected_package")" || fatal
         __epm_repo_pkgdel_$__repo_kind "$dir" "$candidate_name"
         __epm_repo_pkgadd_$__repo_kind "$dir" "$selected_package"
     done
