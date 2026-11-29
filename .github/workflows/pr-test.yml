@@ -76,7 +76,7 @@ jobs:
                   /etc/apt/sources.list.d/debian.sources
               fi
               apt-get update
-              apt-get install -y git ca-certificates wget file coreutils
+              apt-get install -y git ca-certificates wget file coreutils zstd
               ;;
             fedora)
               dnf install -y git wget file 
