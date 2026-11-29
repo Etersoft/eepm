@@ -765,7 +765,7 @@ case "$1" in
         if [ "$1" = "all" ] ; then
             shift
             info "Checking for available updates ..."
-            list="$(short=1 __list_available_updates)"
+            list="$(short=1 __list_available_updates)" || fatal "Can't check for application updates"
             if [ -z "$list" ] ; then
                 info "All installed applications are up to date."
                 exit
