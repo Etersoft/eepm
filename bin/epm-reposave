@@ -46,7 +46,7 @@ __restore_alt_repo_lists()
     [ -d "$SAVELISTDIR/apt" ] || return 0
 
     mkdir -p /etc/apt/ /etc/apt/sources.list.d/
-    for i in $SAVELISTDIR/apt/sources.list $SAVELISTDIR/apt/sources.list.d/*.list ; do
+    for i in $SAVELISTDIR/apt/sources.list $SAVELISTDIR/apt/sources.list.d/*.list $SAVELISTDIR/apt/sources.list.d/*.sources ; do
         [ -s "$i" ] || continue
         local DD="$(echo "$i" | sed -e "s|$SAVELISTDIR|/etc|")"
         # restore only if there are differences
