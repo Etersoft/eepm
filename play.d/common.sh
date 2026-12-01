@@ -75,8 +75,9 @@ epm_major_version()
 #}
 
 # support for direct run a play script
-if [ -x "../bin/epm" ] ; then
-    export PATH="$(realpath ../bin):$PATH"
+# check relative to the script dir: from /tmp ../bin/epm is the system /bin/epm
+if [ -x "$(dirname "$0")/../bin/epm" ] ; then
+    export PATH="$(realpath "$(dirname "$0")/../bin"):$PATH"
 fi
 
 # add to all epm calls
