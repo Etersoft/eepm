@@ -107,7 +107,7 @@ waydroid_software_rendering () {
 	sed -i "s/ro.hardware.egl=.*/ro.hardware.egl=swiftshader/g" /var/lib/waydroid/waydroid_base.prop
 }
 
-case "${3}" in
+case "$(get_prescription_option "$@")" in
     '--gpu' )
         assure_root
         waydroid_select_gpu ;;

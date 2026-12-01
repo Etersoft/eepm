@@ -9,7 +9,7 @@ DESCRIPTION="Switch to using Nvidia proprietary driver"
 
 . $(dirname $0)/common.sh
 
-case "${3}" in
+case "$(get_prescription_option "$@")" in
 
     '--clean' )
         assure_root

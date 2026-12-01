@@ -27,6 +27,19 @@ assure_root()
 	is_root || fatal "run me only under root"
 }
 
+# print the first --option passed to the prescription
+# epm prescription runs: script --run [args], epm play runs: script --run version release [args]
+get_prescription_option()
+{
+    local arg
+    for arg in "$@" ; do
+        case "$arg" in
+            --run) ;;
+            --*) echo "$arg" ; return ;;
+        esac
+    done
+}
+
 
 # detect bash
 is_bash()

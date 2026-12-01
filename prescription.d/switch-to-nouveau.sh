@@ -17,7 +17,7 @@ done
 
 RUN_KERNEL="$(uname -r)" || fatal "Cannot determine the running kernel"
 
-case "${3}" in
+case "$(get_prescription_option "$@")" in
     '--clean' )
         rm -vf /etc/modprobe.d/blacklist-nouveau-x11.conf || fatal "Cannot remove NVIDIA blacklist"
         a= make-initrd -k "$RUN_KERNEL" || fatal "Cannot rebuild initramfs"
@@ -25,7 +25,7 @@ case "${3}" in
         exit 0
         ;;
     '' ) ;;
-    * ) fatal "Unknown argument: ${3}" ;;
+    * ) fatal "Unknown argument: $(get_prescription_option "$@")" ;;
 esac
 
 epm update || fatal "Cannot update package lists"
