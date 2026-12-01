@@ -351,6 +351,19 @@ __epm_install_alt_task_list()
 {
     local installlist="$1" res
     shift
+
+    # print commands only: don't update indexes or download/install packages
+    if [ -n "$show_command_only" ] ; then
+        local task
+        load_helper epm-install-print-command
+        for task in "$@" ; do
+            echo "epm repo add $task"
+        done
+        echo "epm update"
+        epm_print_install_names_command $installlist
+        return
+    fi
+
     load_helper epm-sh-backend
     if [ "$PMTYPE" != "apt-rpm" ] ; then
         # dnf without APT-RPM repos support: install task packages as files
