@@ -279,7 +279,12 @@ case $BASEDISTRNAME in
         return
         ;;
     "astra")
-        [ -n "$force" ] || fatal "It seems AstraLinux does no support autoremove correctly. You can rerun the command with --force option to get into trouble."
+        # apt-get autoremove proposes to remove the fly desktop on AstraLinux 1.7 and older (bug 16370), works on 1.8+
+        case "$DISTRVERSION" in
+            1.[0-7]|1.[0-7].*|2.*)
+                [ -n "$force" ] || fatal "It seems AstraLinux does no support autoremove correctly. You can rerun the command with --force option to get into trouble."
+                ;;
+        esac
         ;;
     *)
         ;;
