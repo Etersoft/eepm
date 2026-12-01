@@ -57,6 +57,6 @@ a= systemctl $args mask pulseaudio
 #systemctl reboot
 
 echo "Done."
-if [[ $args == '--global' ]]; then
+if [ "$args" = '--global' ] ; then
     echo 'Just you need restart your session to use Pipeware'
 fi
