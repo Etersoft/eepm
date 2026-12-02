@@ -19,7 +19,11 @@ epm install --skip-installed --no-remove libjbig || exit
 
 # fix hang up when can't find libjbig.so libjbig.so.2.1 libjbig.so.2.0 libjbig.so.0
 # source code: linux-UFRII-drv-v570-m17n/Sources/cnrdrvcups-lb-5.70-1.11.tar.xz/utar://cnrdrvcups-common-5.70/cnjbig/cnjbig.c
+# cnjbigufr2 (UFR II), cnjbigsfp (UFR II LT)
 if [ -f /usr/lib64/libjbig.so.1.6 ] ; then
-    subst 's|libjbig\.so\.2\.1|libjbig.so.1.6|' $BUILDROOT/usr/bin/cnjbigufr2 $SPEC
+    for i in $BUILDROOT/usr/bin/cnjbig* ; do
+        [ -f "$i" ] || continue
+        subst 's|libjbig\.so\.2\.1|libjbig.so.1.6|' "$i" $SPEC
+    done
 fi
 
