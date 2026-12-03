@@ -49,12 +49,22 @@ __ak_apt_parse_version()
     echo "$v $bt"
 }
 
+# Use a writable cache shared by the read-only queries in update-kernel.
+__ak_apt_cache()
+{
+    if [ -n "$ak_apt_cache_dir" ] ; then
+        a='' apt-cache $__EPM_APT_REPO_OPTIONS -o "Dir::Cache=$ak_apt_cache_dir" "$@"
+    else
+        a='' apt-cache $__EPM_APT_REPO_OPTIONS "$@"
+    fi
+}
+
 # print apt ids (name#version) for available in repo versions of the package
 __ak_apt_repo_ids()
 {
     local id
-    a='' apt-cache $__EPM_APT_REPO_OPTIONS pkgnames "$1#" 2>/dev/null | while read -r id ; do
-        a='' apt-cache $__EPM_APT_REPO_OPTIONS policy "$id" 2>/dev/null | grep -q -w 'pkglist$' && echo "$id"
+    __ak_apt_cache pkgnames "$1#" 2>/dev/null | while read -r id ; do
+        __ak_apt_cache policy "$id" 2>/dev/null | grep -q -w 'pkglist$' && echo "$id"
     done
 }
 
@@ -65,8 +75,13 @@ __ak_repo_versions()
         a='' $DNFCMD -q repoquery --qf '%{version}-%{release} %{buildtime}\n' "$1" 2>/dev/null
         return
     fi
+    __ak_apt_repo_ids "$1" | __ak_apt_versions_from_ids
+}
+
+__ak_apt_versions_from_ids()
+{
     local id
-    for id in $(__ak_apt_repo_ids "$1") ; do
+    while read -r id ; do
         __ak_apt_parse_version "${id#*#}"
     done
 }
@@ -79,7 +94,7 @@ __ak_repo_kernels()
         return
     fi
     local name id
-    for name in $(a='' apt-cache $__EPM_APT_REPO_OPTIONS pkgnames 'kernel-image-' 2>/dev/null | grep '#' | grep -v -- '-debuginfo#' | sed -e 's|#.*||' | sort -u) ; do
+    for name in $(__ak_apt_cache pkgnames 'kernel-image-' 2>/dev/null | grep '#' | grep -v -- '-debuginfo#' | sed -e 's|#.*||' | sort -u) ; do
         for id in $(__ak_apt_repo_ids "$name") ; do
             echo "$name $(__ak_apt_parse_version "${id#*#}")"
         done
@@ -87,7 +102,7 @@ __ak_repo_kernels()
 }
 
 # print "name version" of external modules in repo built for the kernel
-# args: flavour version
+# args: flavour version apt_repo_ids (unused by DNF)
 __ak_repo_modules()
 {
     local flavour="$1" version="$2"
@@ -96,11 +111,15 @@ __ak_repo_modules()
         return
     fi
     local id
-    id="$(__ak_apt_repo_ids "kernel-image-$flavour" | while read -r id ; do
-        [ "$(__ak_apt_parse_version "${id#*#}" | cut -d' ' -f1)" = "$version" ] && echo "$id"
-    done | head -n1)"
+    [ -n "$3" ] || return 0
+    id="$(printf '%s\n' "$3" | while read -r id ; do
+        if [ "$(__ak_apt_parse_version "${id#*#}" | cut -d' ' -f1)" = "$version" ] ; then
+            echo "$id"
+            break
+        fi
+    done)"
     [ -n "$id" ] || return 0
-    a='' apt-cache $__EPM_APT_REPO_OPTIONS whatdepends "$id" 2>/dev/null | grep "kernel-modules-.*-$flavour#" | \
+    __ak_apt_cache whatdepends "$id" 2>/dev/null | grep "kernel-modules-.*-$flavour#" | \
         sed -e 's|-[^-]*-[^-]*$||' -e 's|^ *||' | sort -u | while read -r id ; do
             echo "${id%%#*} $(__ak_apt_parse_version "${id#*#}" | cut -d' ' -f1)"
     done
@@ -478,6 +497,14 @@ epm_alt_update_kernel()
         epm --quiet repo status >/dev/null 2>&1 || warning "Your package database is not up to date. Run # epm update"
     fi
 
+    local ak_apt_cache_dir='' ak_system_cache=''
+    if ! __ak_is_dnf ; then
+        eval "$(apt-config $__EPM_APT_REPO_OPTIONS shell ak_system_cache Dir::Cache/f)"
+        if [ ! -w "$ak_system_cache" ] && ak_apt_cache_dir="$(mktemp -d)" ; then
+            remove_on_exit "$ak_apt_cache_dir"
+        fi
+    fi
+
     local uname_r current_flavour
     uname_r="$(__ak_uname_r)"
     if [ -n "$UPDATE_KERNEL_SYS_FLAVOUR" ] ; then
@@ -514,9 +541,13 @@ epm_alt_update_kernel()
     local kernel_flavour="${ak_flavour:-$current_flavour}"
 
     # get available kernels, switch to the next flavour if the current one is not available
-    local kernels
-    kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
-    if [ -z "$kernels" ] ; then
+    local kernels='' apt_kernel_ids=''
+    if __ak_is_dnf ; then
+        kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
+    else
+        apt_kernel_ids="$(__ak_apt_repo_ids "kernel-image-$kernel_flavour")"
+    fi
+    if [ -z "$kernels$apt_kernel_ids" ] ; then
         info 'There are no available kernels with flavour $kernel_flavour'
         [ -z "$ak_user_flavour" ] || fatal 'Remove $ak_user_flavour to attempt an automatic upgrade.'
         # compare kernel versions only: 6.6.58-un-def-alt1 is newer than 6.6.58-alt1 for rpm (ALT bug 51945)
@@ -527,7 +558,14 @@ epm_alt_update_kernel()
         kernel_flavour="$(__ak_next_flavours "$current_kver" | tail -n1)"
         [ -n "$kernel_flavour" ] || fatal "No newer flavours found. Use -t to select another flavour."
         info 'Upgrade to the next available flavour $kernel_flavour'
-        kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
+        if __ak_is_dnf ; then
+            kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
+        else
+            apt_kernel_ids="$(__ak_apt_repo_ids "kernel-image-$kernel_flavour")"
+        fi
+    fi
+    if [ -n "$apt_kernel_ids" ] ; then
+        kernels="$(printf '%s\n' "$apt_kernel_ids" | __ak_apt_versions_from_ids)"
     fi
 
     if [ -n "$ak_release" ] ; then
@@ -577,7 +615,7 @@ epm_alt_update_kernel()
 
     # available external modules for the target kernel ("name version")
     local allmodules allnames
-    allmodules="$(__ak_repo_modules "$kernel_flavour" "$kmaxver")"
+    allmodules="$(__ak_repo_modules "$kernel_flavour" "$kmaxver" "$apt_kernel_ids")"
     allnames="$(echo "$allmodules" | cut -d' ' -f1 | sed -e "s|^kernel-modules-||" -e "s|-$kernel_flavour\$||" | grep -v -- "-debuginfo\$" | sort -u)"
     local num_modules
     num_modules="$(echo $allnames | wc -w)"
