@@ -27,7 +27,8 @@ local CMD
 local string="$*"
 case $PMTYPE in
     apt-rpm|apt-dpkg)
-        CMD="apt-cache search --"
+        set_aptcache
+        CMD="$APTCACHE search --"
         ;;
     apm-rpm)
         docmd apm system search -- $string

@@ -87,7 +87,8 @@ case $PMTYPE in
         case $PMTYPE in
             apt-rpm)
                 local APTCACHEOUT
-            APTCACHEOUT="$(docmd apt-cache show $pkg_names)" || return
+            set_aptcache
+            APTCACHEOUT="$(docmd $APTCACHE show $pkg_names)" || return
             echo "$APTCACHEOUT" | awk 'BEGIN{desk=1}{if(/^Changelog:$/){desk=0} else if (desk==1) {print}}'
                 ;;
             packagekit)

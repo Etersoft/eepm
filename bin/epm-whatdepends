@@ -30,20 +30,21 @@ case "$BASEDISTRNAME:$PMTYPE" in
     "alt:apt-rpm"|"alt:apm-rpm")
         [ -n "$@" ] || fatal "Missed package name or some provides"
         pkg="$(print_name "$@")"
+        set_aptcache
 
         if [ -z "$verbose" ] ; then
-            showcmd apt-cache whatdepends $pkg
+            showcmd $APTCACHE whatdepends $pkg
             if [ -n "$short" ] ; then
 # TODO: use common converter from full name to short name
 # TODO: see print_pkgname
-                a= apt-cache whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)" | sed -e 's|[@:].*||' -e "s|-[0-9].*||g" -e 's|^ *||' -e 's/\.32bit//g'
+                a= $APTCACHE whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)" | sed -e 's|[@:].*||' -e "s|-[0-9].*||g" -e 's|^ *||' -e 's/\.32bit//g'
             else
                 load_helper epm-query
-                a= apt-cache whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)"
+                a= $APTCACHE whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)"
             fi
             return
         fi
-        CMD="apt-cache whatdepends"
+        CMD="$APTCACHE whatdepends"
         docmd $CMD $pkg
         return
         ;;
@@ -56,7 +57,8 @@ pkg="$(print_name $pkg_names)"
 # by package name
 case $PMTYPE in
     apt-rpm)
-        CMD="apt-cache whatdepends"
+        set_aptcache
+        CMD="$APTCACHE whatdepends"
         ;;
     apt-dpkg|aptitude-dpkg)
         CMD="apt-cache rdepends"

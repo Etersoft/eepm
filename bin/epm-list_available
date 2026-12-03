@@ -66,10 +66,11 @@ esac
 case $PMTYPE in
     apt-*)
         # TODO: use apt list
+        set_aptcache
         if [ -n "$short" ] ; then
-            docmd apt-cache search . | sed -e "s| .*||g"
+            docmd $APTCACHE search . | sed -e "s| .*||g"
         else
-            docmd apt-cache search .
+            docmd $APTCACHE search .
         fi
         ;;
     apm-rpm)
