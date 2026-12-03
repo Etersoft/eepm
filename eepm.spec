@@ -2,7 +2,7 @@
 
 %define _unpackaged_files_terminate_build 1
 Name: eepm
-Version: 3.64.74
+Version: 3.64.75
 Release: alt1
 
 Summary: Etersoft EPM package manager
@@ -184,6 +184,103 @@ EOF
 # metapackage, no files
 
 %changelog
+* Thu Dec 03 2026 Ivan Mazhukin <vanomj@altlinux.org> 3.64.75-alt1
+- epm play: added eclipse (Eclipse IDE, all EPP editions)
+- epm repack: pack a tar with yaml from packrules.list pack.d scripts without alien
+- epm-sh-functions: add get_elf_class(), detect ELF without the file utility
+- epm repack.d: use get_elf_class instead of the file utility
+- epm play sunshine: use the Fedora 43 build and epm play libicu77 instead of ICU from koji
+- epm repack Sunshine: support 2026.1127 (system Qt 6 tray, used libminiupnpc)
+- epm play: added solidcraft (eterbug #20288)
+- epm play: added anicraft (eterbug #20288)
+- epm play: added artcraft (eterbug #20288)
+- epm play: added materialcraft (eterbug #20288)
+- epm play: added texturecraft (eterbug #20288)
+- epm play: added yamusic-rs (eterbug #20302)
+- epm play gigaide: fix renamed upstream archive (eterbug #20340)
+- epm play renamemytvseries: fix download page and desktop launcher (eterbug #18588)
+- epm play figma-linux-next: use DEB on ALT (eterbug #20361)
+- epm repack portmaster2: fix service startup and GUI dependency (eterbug #20341)
+- epm play unigine-heaven, unigine-valley, unigine-superposition: fix download URLs (eterbug #20363)
+- epm play: add rutoken-plugin (rutoken plugin for digital signature in browsers)
+- epm play: add rtcontrolcenter (rutoken control center)
+- epm play: add rutoken-logon (os and domain logon with rutoken)
+- epm play: add kontur-plugin (kontur.plugin for cryptographic operations in skb kontur services)
+- epm play: add rms-viewer (rms remote access viewer)
+- epm play: add libicu71 (icu 71.1 runtime libraries for red os 8 apps)
+- epm play: add space-client (spacevm vdi thin client)
+- epm play: add breez (breez messenger client)
+- epm play: add sarma-player (sarma.player video player, demo version)
+- epm play: add cryptoarm-gost (file signing and encryption with gost cryptography)
+- epm play: add ideco-client (vpn and ztna client for ideco ngfw)
+- epm play: add distkontrol-usb-client (use usb devices over a network)
+- epm play: add nio-usb-client (nio-eusb usb hub over network client)
+- epm repack.d/common-java.sh: add ALT alternatives for JDK packages
+- epm play bellsoft-java11-full: switch to latest 11 from GitHub releases, add alternatives
+- epm play: add liberica-jdk (liberica jdk full with selectable lts version)
+- epm play: add axiomjdk-pro (axiom jdk pro with selectable lts version)
+- epm play: add pvs-studio (static code analyzer for c and c++)
+- epm play: add r7-graphics (r7 graphics diagram editor)
+- epm play: add nanolm (nanosoft license manager server for nanocad)
+- epm play: add t-flex-cad (t-flex cad parametric 2d/3d cad system)
+- epm-sh-create-rpm: escape '' in the file list generated from tarballs
+- epm play: add yuchat (corporate messenger)
+- epm play: add dion (video conferencing)
+- epm play: add joint (remote access, pro32connect/getscreen)
+- epm play: add svodly (personal and small business finance accounting)
+- epm play: add r7-fileexpress (r7 file-express, r7-disk desktop client)
+- epm play: add topomatic360 (bim/ifc model viewer)
+- epm play: add everty-desk (everty desk remote access, rustdesk based)
+- epm play: add trustviewer (free remote access)
+- epm play: add 10-strike-nmagent (10-strike network monitor agent service)
+- epm play: add artipic (raster graphics editor)
+- epm play: add cryptoarm-sign (digital signature and file encryption)
+- epm play: add vinteo-screencast (content sharing for vinteo videoconferencing)
+- epm play: add communigate-desktop (communigate pro desktop client, samoware successor)
+- epm play: add blitz-sc-plugin (blitz smart card plugin for browsers)
+- epm play: add pdfcommander (pdf viewer and editor)
+- epm play: add credo-viewer (tim credo viewer for credo projects)
+- epm play: add credo-3dviewer (tim credo 3d point cloud viewer)
+- epm play: add panorama-mini (gis panorama mini geographic information system)
+- epm play: add robbo-scratch (visual programming environment for robbo educational robotics)
+- epm play: add kesl (kaspersky endpoint security for linux, vendor package installed as is)
+- epm play: list vendor packages of SKIPREPACK apps as installed on rpm systems
+- epm full-upgrade: run epm play --update all with --force too (--force is inherited via EPM_OPTIONS)
+- epm upgrade, downgrade: abort when excluded package hold fails (eterbug #20444)
+- epm play: fail update all when version check fails (eterbug #20450)
+- epm repo pkgupdate: preserve other RPM architectures (eterbug #20447)
+- epm repo restore: restore deb822 sources files (eterbug #20448)
+- epm play tonkeeper: fix repacking on ALT Linux (eterbug #20457)
+- github ci: install zstd in Debian bootstrap (eterbug #18828)
+- epm repack: check Python ABI by CPython extension suffix (eterbug #20244)
+- epm repack: detect Python dependency package prefix (eterbug #20244)
+- epm repack: detect Python stdlib modules with a static fallback (eterbug #20244)
+- epm search: handle indented DNF5 results in short output
+- epm play portprotonqt: use upstream packages and fix Fedora dependencies
+- epm play: guard --print-url in install-only recipes (eterbug #20290)
+- epm pack protonup-qt: fix read-only AppImage permissions (eterbug #17377)
+- epm play abacusai: switch to standalone CLI package (eterbug #19029)
+- epm play: add abacusai-desktop (eterbug #19029)
+- epm play: added aws (eterbug #20478)
+- epm repo index: propagate architecture indexing failures (eterbug #20449)
+- epm-sh-functions: set_sudo: add run0 support (eterbug #20328)
+- serv edit: add run0 support
+- epm autoremove: allow on AstraLinux 1.8 and newer (eterbug #20410)
+- epm install: print commands for ALT task install with --show-command-only (eterbug #20446)
+- epm prescription: recognize options at any position (bug 20492)
+- epm prescription switch-to-pipewire: replace [[ bashism with POSIX test
+- epm prescription wine: recognize --only-i586 after play arguments
+- epm play.d/common.sh: look for bin/epm relative to the script dir, not the current dir
+- epm play: added mailcraft (eterbug #20483)
+- epm play: added notecraft (eterbug #20483)
+- epm play: add gigacode-cli (gigacode ai coding assistant cli)
+- epm play: add gigacode-desktop (gigacode ai assistant desktop app)
+- epm repack cnrdrvcups-ufr2-uk: patch libjbig soname in all cnjbig* binaries
+- epm play: add cnrdrvcups-ufr2lt (Canon UFR II LT printer driver)
+- epm repack cnrdrvcups-ufr2-uk: require libjbig.so.2.1 instead of installing it during repack
+- epm play: added herdr (eterbug #20530)
+- epm play: drop lolka
+
 * Wed Nov 25 2026 Ivan Mazhukin <vanomj@altlinux.org> 3.64.74-alt1
 - epm release-upgrade: Fedora: upgrade the running system via distro-sync --allowerasing by default, add --offline (system-upgrade download --allowerasing and reboot, not possible in containers and chroot), require dnf-plugin-system-upgrade only for dnf4
 - erc: extract Qt Installer Framework installers (.run) via embedded 7z components, do not treat them as makeself
