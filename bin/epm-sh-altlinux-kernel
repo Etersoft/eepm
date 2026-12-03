@@ -49,12 +49,34 @@ __ak_apt_parse_version()
     echo "$v $bt"
 }
 
+# A regular user can't read /var/cache/apt/pkgcache.bin (the dir is root:rpm 2770 on ALT),
+# so every apt-cache call rebuilds the cache in memory: seconds of CPU per call (Etersoft bug 20585).
+# Build the cache once per run in a temporary dir.
+__ak_apt_cache_options=''
+__ak_setup_apt_cache()
+{
+    __ak_is_dnf && return 0
+    is_root && return 0
+    # temporary apt config already has its own cache
+    [ -n "$__EPM_APT_REPO_OPTIONS" ] && return 0
+    [ -r /var/cache/apt/pkgcache.bin ] && return 0
+    local dir
+    dir="$(mktemp -d "${BIGTMPDIR:-/var/tmp}/eepm-apt-cache.XXXXXX")" || return 0
+    remove_on_exit "$dir"
+    __ak_apt_cache_options="-o Dir::Cache::pkgcache=$dir/pkgcache.bin -o Dir::Cache::srcpkgcache=$dir/srcpkgcache.bin"
+}
+
+__ak_apt_cache()
+{
+    a='' apt-cache $__EPM_APT_REPO_OPTIONS $__ak_apt_cache_options "$@"
+}
+
 # print apt ids (name#version) for available in repo versions of the package
 __ak_apt_repo_ids()
 {
     local id
-    a='' apt-cache $__EPM_APT_REPO_OPTIONS pkgnames "$1#" 2>/dev/null | while read -r id ; do
-        a='' apt-cache $__EPM_APT_REPO_OPTIONS policy "$id" 2>/dev/null | grep -q -w 'pkglist$' && echo "$id"
+    __ak_apt_cache pkgnames "$1#" 2>/dev/null | while read -r id ; do
+        __ak_apt_cache policy "$id" 2>/dev/null | grep -q -w 'pkglist$' && echo "$id"
     done
 }
 
@@ -79,7 +101,7 @@ __ak_repo_kernels()
         return
     fi
     local name id
-    for name in $(a='' apt-cache $__EPM_APT_REPO_OPTIONS pkgnames 'kernel-image-' 2>/dev/null | grep '#' | grep -v -- '-debuginfo#' | sed -e 's|#.*||' | sort -u) ; do
+    for name in $(__ak_apt_cache pkgnames 'kernel-image-' 2>/dev/null | grep '#' | grep -v -- '-debuginfo#' | sed -e 's|#.*||' | sort -u) ; do
         for id in $(__ak_apt_repo_ids "$name") ; do
             echo "$name $(__ak_apt_parse_version "${id#*#}")"
         done
@@ -100,7 +122,7 @@ __ak_repo_modules()
         [ "$(__ak_apt_parse_version "${id#*#}" | cut -d' ' -f1)" = "$version" ] && echo "$id"
     done | head -n1)"
     [ -n "$id" ] || return 0
-    a='' apt-cache $__EPM_APT_REPO_OPTIONS whatdepends "$id" 2>/dev/null | grep "kernel-modules-.*-$flavour#" | \
+    __ak_apt_cache whatdepends "$id" 2>/dev/null | grep "kernel-modules-.*-$flavour#" | \
         sed -e 's|-[^-]*-[^-]*$||' -e 's|^ *||' | sort -u | while read -r id ; do
             echo "${id%%#*} $(__ak_apt_parse_version "${id#*#}" | cut -d' ' -f1)"
     done
@@ -466,6 +488,7 @@ epm_alt_update_kernel()
         shift
     done
     [ -n "$release_arg" ] && __ak_parse_release "$release_arg"
+    __ak_setup_apt_cache
 
     if [ -n "$set_default" ] ; then
         __ak_set_default_kernel "$set_default"
