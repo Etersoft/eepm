@@ -40,7 +40,7 @@ SHAREDIR="$PROGDIR"
 # will replaced with /etc/eepm during install
 CONFIGDIR="$PROGDIR/../etc"
 
-export EPMVERSION="3.64.74"
+export EPMVERSION="3.64.75"
 
 # package, single (file), pipe, git
 EPMMODE="package"
@@ -575,7 +575,12 @@ set_sudo()
     fi
 
     if ! is_command $SUDO_CMD ; then
-        [ "$nofail" = "nofail" ] || SUDO="fatal 'For this operation run epm under root, or install and tune sudo (http://altlinux.org/sudo)'"
+        if is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
+            SUDO="run0"
+            SUDO_TESTED="0"
+            return "$SUDO_TESTED"
+        fi
+        [ "$nofail" = "nofail" ] || SUDO="fatal 'For this operation run epm under root, or configure sudo (http://altlinux.org/sudo), doas or run0'"
         SUDO_TESTED="2"
         return "$SUDO_TESTED"
     fi
@@ -1099,6 +1104,22 @@ eget()
     internal_tools_eget "$@"
 }
 
+get_elf_class()
+{
+    [ -f "$1" ] && [ -r "$1" ] || return 1
+    case "$(od -An -tx1 -N5 "$1" 2>/dev/null | tr -d ' \n')" in
+        7f454c4601)
+            echo 32
+            ;;
+        7f454c4602)
+            echo 64
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
 is_package_file()
 {
     local t
@@ -1149,7 +1170,7 @@ get_package_type()
             return
             ;;
         *)
-            if [ -r "$1" ] && file -L "$1" | grep -q " ELF " ; then
+            if get_elf_class "$1" >/dev/null ; then
                 echo "ELF"
                 return
             fi
@@ -3166,7 +3187,12 @@ case $BASEDISTRNAME in
         return
         ;;
     "astra")
-        [ -n "$force" ] || fatal "It seems AstraLinux does no support autoremove correctly. You can rerun the command with --force option to get into trouble."
+        # apt-get autoremove proposes to remove the fly desktop on AstraLinux 1.7 and older (bug 16370), works on 1.8+
+        case "$DISTRVERSION" in
+            1.[0-7]|1.[0-7].*|2.*)
+                [ -n "$force" ] || fatal "It seems AstraLinux does no support autoremove correctly. You can rerun the command with --force option to get into trouble."
+                ;;
+        esac
         ;;
     *)
         ;;
@@ -5089,7 +5115,7 @@ __epm_downgrade_dnf()
 epm_downgrade()
 {
     if [ -n "$exclude" ] ; then
-        __epm_exclude_apply
+        __epm_exclude_apply || return 1
     fi
 
     __epm_downgrade_do "$@"
@@ -6045,11 +6071,8 @@ confirm_action()
     confirm_action "Upgrade packages installed via epm play? [Y/n]" || full_upgrade_no_epm_play=1
     if [ -z "$full_upgrade_no_epm_play" ] ; then
         [ -n "$quiet" ] || echo
-        if [ -n "$force" ] ; then
-            docmd epm $dryrun play $ipfs --force #|| fatal "updating of applications installed via epm play is failed."
-        else
-            docmd epm $dryrun play $ipfs --update all #|| fatal "updating of applications installed via epm play is failed."
-        fi
+        # --force is passed to epm play via EPM_OPTIONS
+        docmd epm $dryrun play $ipfs --update all #|| fatal "updating of applications installed via epm play is failed."
     fi
 
 
@@ -7724,6 +7747,18 @@ __epm_install_alt_task_list()
 {
     local installlist="$1" res
     shift
+
+    # print commands only: don't update indexes or download/install packages
+    if [ -n "$show_command_only" ] ; then
+        local task
+        for task in "$@" ; do
+            echo "epm repo add $task"
+        done
+        echo "epm update"
+        epm_print_install_names_command $installlist
+        return
+    fi
+
     if [ "$PMTYPE" != "apt-rpm" ] ; then
         # dnf without APT-RPM repos support: install task packages as files
         if ! __alt_dnf_supports_aptrpm ; then
@@ -9003,7 +9038,7 @@ __alt_mark_hold()
         if is_wildcard "$i" ; then
             pkglist="$(epm qp --short "^$i")" || continue
             for pkg in $pkglist ; do
-                __alt_mark_hold_package $pkg
+                __alt_mark_hold_package $pkg || return 1
             done
             continue
         fi
@@ -9012,7 +9047,7 @@ __alt_mark_hold()
     [ -n "$names" ] || return 0
     pkglist="$(resolve_installed_packages $names)" || return 1
     for pkg in $pkglist ; do
-        __alt_mark_hold_package $pkg
+        __alt_mark_hold_package $pkg || return 1
     done
 }
 
@@ -9371,20 +9406,25 @@ __epm_exclude_apply()
 {
     [ -n "$exclude" ] || return 0
     __epm_exclude_holdlist=""
+    # Save the handler before applying holds, including a possible partial failure.
+    __epm_exclude_prev_handler="$(trap -p EXIT | sed -n "s/^trap -- '\(.*\)' EXIT$/\1/p")"
     local i
     for i in $exclude ; do
         if epm_mark_checkhold "$i" ; then
             info "Package $i is already on hold, skipping"
         else
             info "Putting package $i on hold ..."
-            ( epm_mark_hold "$i" )
+            if ! ( epm_mark_hold "$i" ) ; then
+                warning "Can't put excluded package $i on hold; transaction cancelled"
+                __epm_exclude_restore
+                return 1
+            fi
             __epm_exclude_holdlist="$__epm_exclude_holdlist $i"
         fi
     done
     __epm_exclude_holdlist="$(strip_spaces "$__epm_exclude_holdlist")"
     [ -n "$__epm_exclude_holdlist" ] || return 0
-    # chain EXIT trap: save previous handler
-    __epm_exclude_prev_handler="$(trap -p EXIT | sed -n "s/^trap -- '\(.*\)' EXIT$/\1/p")"
+    # Chain the previous EXIT handler.
     trap '__epm_exclude_restore; '"$__epm_exclude_prev_handler" EXIT
     trap '__epm_exclude_restore; exit 1' INT TERM
 }
@@ -10169,6 +10209,24 @@ __get_all_rpm_repacked_packages()
     a= rpmquery --queryformat "$FORMAT" -a | grep "EPM <support@e"
 }
 
+__get_rpm_skiprepack_packages()
+{
+    local pkg line
+    FORMAT="%{Name} %{Version} %{Packager}\n"
+    grep -l "^SKIPREPACK=" $psdir/*.sh 2>/dev/null | xargs -r grep -ohP "^PKGNAME=[\"']*\K[^\"' ]+" | LC_ALL=C sort -u | while read -r pkg ; do
+        line="$(a= rpmquery --queryformat "$FORMAT" "$pkg" 2>/dev/null)" || continue
+        # skip the package installed from the distro repo
+        epm status --thirdparty "$pkg" </dev/null >/dev/null 2>&1 || continue
+        echo "$line"
+    done
+}
+
+__get_all_rpm_play_packages()
+{
+    __get_all_rpm_repacked_packages
+    __get_rpm_skiprepack_packages
+}
+
 __filter_by_repacked_rpm_packages()
 {
     local i
@@ -10210,9 +10268,8 @@ __get_installed_table()
     remove_on_exit $pkglist
 
     if [ "$PKGFORMAT" = "rpm" ] ; then
-        # fast hack to get all repacked packages
-        # it misses all thirdparty packages installed as is
-        __get_all_rpm_repacked_packages | LC_ALL=C sort -u >$pkglist
+        # repacked packages (fast, by Packager) and vendor packages of SKIPREPACK apps
+        __get_all_rpm_play_packages | LC_ALL=C sort -u >$pkglist
         __list_app_packages_table $pkglist | LC_ALL=C sort -u >$tapt
         __filter_by_repacked_rpm_packages $tapt $pkglist
     else
@@ -10354,6 +10411,13 @@ __epm_play_install_one()
     shift
 
     if has_play_script "$prescription" ; then
+        if [ -n "$print_url" ] ; then
+            local result=0
+            __epm_play_run "$prescription" --run "$@" || result=$?
+            [ "$result" != 78 ] || echog '--print-url is not supported for $prescription.' >&2
+            return "$result"
+        fi
+
         #__is_app_installed "$prescription" && info "$$prescription is already installed (use --remove to remove)" && exit 1
         __epm_play_run "$prescription" --run "$@" && __save_installed_app "$prescription" || fatal "There was some error during install the application."
     else
@@ -10371,6 +10435,10 @@ __epm_play_install_one()
                 return $?
             fi
             return 1
+        fi
+        if [ -n "$print_url" ] ; then
+            echog '--print-url is not supported for $prescription.' >&2
+            return 78
         fi
         __epm_play_run "$prescription" --run "$@" || fatal "There was some error during run $prescription script."
     fi
@@ -10401,10 +10469,10 @@ __get_installed_table_with_versions()
     remove_on_exit $pkglist
 
     if [ "$PKGFORMAT" = "rpm" ] ; then
-        # pkglist: pkg version EPM <support@...>
-        __get_all_rpm_repacked_packages | LC_ALL=C sort -u >$pkglist
+        # pkglist: pkg version packager
+        __get_all_rpm_play_packages | LC_ALL=C sort -u >$pkglist
         __list_app_packages_table $pkglist | LC_ALL=C sort -u >$tapt
-        # join gives: pkg app version EPM <support@...>
+        # join gives: pkg app version packager
         LC_ALL=C join -11 -21 $tapt $pkglist | uniq | awk '{print $1, $2, $3}'
     else
         local verlist
@@ -10557,8 +10625,9 @@ __epm_play_install()
        return $RES
    fi
 
-
-   update_repo_if_needed
+   if [ -z "$print_url" ] ; then
+       update_repo_if_needed
+   fi
 
    # get all options
    options=''
@@ -10676,10 +10745,28 @@ if [ -z "$1" ] ; then
     exit
 fi
 
-[ "$ipfs" = "--ipfs" ] && __epm_play_initialize_ipfs
+local print_url=''
+for opt in "$@" ; do
+    if [ "$opt" = "--print-url" ] ; then
+        print_url=1
+        export EPM_OPTIONS="$EPM_OPTIONS --print-url"
+        break
+    fi
+done
+
+[ -z "$print_url" ] && [ "$ipfs" = "--ipfs" ] && __epm_play_initialize_ipfs
 
 
 while [ -n "$1" ] ; do
+if [ -n "$print_url" ] ; then
+    case "$1" in
+        --ipfs|--remove|--update|--upgrade)
+            local option="$1"
+            echog 'Cannot combine --print-url with $option.' >&2
+            return 1
+            ;;
+    esac
+fi
 case "$1" in
     -h|--help)
         epm_play_help
@@ -10732,7 +10819,7 @@ case "$1" in
         if [ "$1" = "all" ] ; then
             shift
             info "Checking for available updates ..."
-            list="$(short=1 __list_available_updates)"
+            list="$(short=1 __list_available_updates)" || fatal "Can't check for application updates"
             if [ -z "$list" ] ; then
                 info "All installed applications are up to date."
                 exit
@@ -10814,7 +10901,6 @@ case "$1" in
         ;;
     --print-url)
         shift
-        export EPM_OPTIONS="$EPM_OPTIONS --print-url"
         ;;
     -*)
         opt="$1"
@@ -11706,7 +11792,7 @@ epm_provides_files()
             local soname
             soname="$(LC_ALL=C a="" readelf -d "$pkg_files" 2>/dev/null | grep "(SONAME)" | sed -e 's|.*\[\(.*\)\]|\1|')"
             if [ -n "$soname" ] ; then
-                if file -L "$pkg_files" | grep -q " ELF 64-bit " ; then
+                if [ "$(get_elf_class "$pkg_files")" = "64" ] ; then
                     echo "$soname()(64bit)"
                 else
                     echo "$soname"
@@ -14598,6 +14684,11 @@ __prepare_source_package()
     # it is possible there are a few files, we don't support it
     [ -s "$returntarname" ] || fatal 'Can'\''t read result from pack: $returntarname is not a readable file.'
 
+    # a pack.d script from packrules.list can return a tar with yaml metadata: pack it directly, not via alien
+    if [ -z "$SUBGENERIC" ] && rhas "$returntarname" "\.(tar|tar\.gz|tar\.bz2|tar\.xz|tgz)$" && [ -r "$returntarname.eepm.yaml" ] ; then
+        SUBGENERIC='tar'
+    fi
+
     alpkg=$(basename $returntarname)
     # FIXME: looks like a hack with current dir
     if ! [ "$returntarname" -ef "$alpkg" ] ; then
@@ -16257,11 +16348,13 @@ __epm_repoindex_alt()
         return
     fi
 
+    local res=0
     for arch in $archlist; do
         [ -d "$REPO_DIR/$arch/RPMS.$REPO_NAME" ] || continue
         mkdir -pv "$REPO_DIR/$arch/base/"
-        docmd genbasedir --bloat --progress $sign $default_key --topdir=$REPO_DIR $arch $REPO_NAME
+        docmd genbasedir --bloat --progress $sign $default_key --topdir=$REPO_DIR $arch $REPO_NAME || res=1
     done
+    return $res
 }
 
 __epm_repoindex_deb()
@@ -17035,6 +17128,7 @@ __epm_repo_pkgdel_alt()
             for i in $rd/$1* ; do
                 [ -e "$i" ] || continue
                 [ "$1" = "$(epm print name for package $i)" ] || continue
+                [ -z "$__repo_replace_arch" ] || [ "$__repo_replace_arch" = "$(epm print arch for package "$i")" ] || continue
                 rm -v "$i"
             done
         done
@@ -17067,6 +17161,7 @@ __epm_repo_pkgdel_rpmmd()
         for i in "$REPO_DIR"/$1*.rpm ; do
             [ -e "$i" ] || continue
             [ "$1" = "$(epm print name for package "$i")" ] || continue
+            [ -z "$__repo_replace_arch" ] || [ "$__repo_replace_arch" = "$(epm print arch for package "$i")" ] || continue
             rm -v "$i"
         done
         shift
@@ -17082,6 +17177,8 @@ __epm_repo_pkgupdate_alt()
     # Keep only the newest EVR for each name/architecture pair.
     local selected_dir candidate candidate_name candidate_arch candidate_epoch candidate_evr
     local selected_file selected_evr selected_package comparison
+    # pkgupdate replaces one architecture; standalone pkgdel still removes all.
+    local __repo_replace_arch
     selected_dir="$(mktemp -d)" || fatal "Cannot create temp directory"
 
     for candidate in "$@" ; do
@@ -17104,6 +17201,7 @@ __epm_repo_pkgupdate_alt()
         [ -s "$selected_file" ] || continue
         selected_package="$(sed -n '2p' "$selected_file")"
         candidate_name="$(epm print name for package "$selected_package")" || fatal
+        __repo_replace_arch="$(epm print arch for package "$selected_package")" || fatal
         __epm_repo_pkgdel_$__repo_kind "$dir" "$candidate_name"
         __epm_repo_pkgadd_$__repo_kind "$dir" "$selected_package"
     done
@@ -17284,7 +17382,7 @@ __restore_alt_repo_lists()
     [ -d "$SAVELISTDIR/apt" ] || return 0
 
     mkdir -p /etc/apt/ /etc/apt/sources.list.d/
-    for i in $SAVELISTDIR/apt/sources.list $SAVELISTDIR/apt/sources.list.d/*.list ; do
+    for i in $SAVELISTDIR/apt/sources.list $SAVELISTDIR/apt/sources.list.d/*.list $SAVELISTDIR/apt/sources.list.d/*.sources ; do
         [ -s "$i" ] || continue
         local DD="$(echo "$i" | sed -e "s|$SAVELISTDIR|/etc|")"
         # restore only if there are differences
@@ -17506,13 +17604,17 @@ __epm_elf_requires()
     fi
 
     for i in $* ; do
-        if file -L "$i" | grep -q " ELF 32-bit " ; then
-            __epm_elf32_requires "$i"
-        elif file -L "$i" | grep -q " ELF 64-bit " ; then
-            __epm_elf64_requires "$i"
-        else
-            warning "Unknown ELF binary"
-        fi
+        case "$(get_elf_class "$i")" in
+            32)
+                __epm_elf32_requires "$i"
+                ;;
+            64)
+                __epm_elf64_requires "$i"
+                ;;
+            *)
+                warning 'Unknown ELF binary $i'
+                ;;
+        esac
     done
 }
 
@@ -18539,7 +18641,7 @@ __epm_search_make_grep()
     listN=$(__convert_glob__to_regexp "$listN")
 
     if [ -n "$short" ] ; then
-        echon " | sed -e \"s| .*||g\""
+        echon " | sed -e \"s|^[[:blank:]]*||\" -e \"s|[[:blank:]].*||\""
     fi
 
     [ -n "$listN" ] && echon " | grep -E -i -v -- \"$listN\""
@@ -20801,11 +20903,16 @@ __unpack_files_from_tarball()
 
     # append %files list to spec
     local specfile="$tmpbuilddir/$name.spec"
+    # '%' is escaped as '%%' (rpm expands macros in the file list)
     ( cd "$buildroot" && find . -mindepth 1 | sed 's|^\./|/|' | LANG=C sort | while read -r f ; do
+        local ef="$f"
+        case "$f" in
+            *%*) ef="$(printf '%s' "$f" | sed -e 's|%|%%|g')" ;;
+        esac
         if [ -d "$buildroot$f" ] && [ ! -L "$buildroot$f" ] ; then
-            echo "%dir \"$f\""
+            echo "%dir \"$ef\""
         else
-            echo "\"$f\""
+            echo "\"$ef\""
         fi
     done ) >> "$specfile"
 }
@@ -22565,7 +22672,7 @@ epm_upgrade_alt_tasks()
 epm_upgrade()
 {
     if [ -n "$exclude" ] ; then
-        __epm_exclude_apply
+        __epm_exclude_apply || return 1
     fi
 
     __epm_upgrade_do "$@"

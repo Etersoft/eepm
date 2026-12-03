@@ -34,7 +34,7 @@ SHAREDIR=$PROGDIR
 # will replaced with /etc/eepm during install
 CONFIGDIR=$PROGDIR/../etc
 
-EPMVERSION="3.64.74"
+EPMVERSION="3.64.75"
 
 # package, single (file), pipe, git
 EPMMODE="package"
@@ -566,7 +566,12 @@ set_sudo()
     fi
 
     if ! is_command $SUDO_CMD ; then
-        [ "$nofail" = "nofail" ] || SUDO="fatal 'For this operation run epm under root, or install and tune sudo (http://altlinux.org/sudo)'"
+        if is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
+            SUDO="run0"
+            SUDO_TESTED="0"
+            return "$SUDO_TESTED"
+        fi
+        [ "$nofail" = "nofail" ] || SUDO="fatal 'For this operation run epm under root, or configure sudo (http://altlinux.org/sudo), doas or run0'"
         SUDO_TESTED="2"
         return "$SUDO_TESTED"
     fi
@@ -1090,6 +1095,22 @@ eget()
     internal_tools_eget "$@"
 }
 
+get_elf_class()
+{
+    [ -f "$1" ] && [ -r "$1" ] || return 1
+    case "$(od -An -tx1 -N5 "$1" 2>/dev/null | tr -d ' \n')" in
+        7f454c4601)
+            echo 32
+            ;;
+        7f454c4602)
+            echo 64
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
 is_package_file()
 {
     local t
@@ -1140,7 +1161,7 @@ get_package_type()
             return
             ;;
         *)
-            if [ -r "$1" ] && file -L "$1" | grep -q " ELF " ; then
+            if get_elf_class "$1" >/dev/null ; then
                 echo "ELF"
                 return
             fi
@@ -1620,11 +1641,16 @@ serv_edit()
             $SYSTEMCTL is-active --quiet "$SERVICE" 2>/dev/null && wasactive=1
 
             # systemctl edit is interactive and uses $SYSTEMD_EDITOR/$EDITOR/$VISUAL;
-            # sudo resets the environment, so preserve those across it
+            # preserve those variables when elevating privileges
             local sudoenv=''
             [ "$SYSTEMCTL_RUNNER" = "docmd" ] || set_sudo
             case "$SUDO" in
                 sudo*) sudoenv='--preserve-env=SYSTEMD_EDITOR,EDITOR,VISUAL' ;;
+                run0)
+                    [ -n "$SYSTEMD_EDITOR" ] && sudoenv="$sudoenv --setenv=SYSTEMD_EDITOR"
+                    [ -n "$EDITOR" ] && sudoenv="$sudoenv --setenv=EDITOR"
+                    [ -n "$VISUAL" ] && sudoenv="$sudoenv --setenv=VISUAL"
+                    ;;
             esac
 
             # systemctl edit reloads the systemd manager (daemon-reload) by itself
