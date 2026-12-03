@@ -49,26 +49,15 @@ __ak_apt_parse_version()
     echo "$v $bt"
 }
 
-# A regular user can't read /var/cache/apt/pkgcache.bin (the dir is root:rpm 2770 on ALT),
-# so every apt-cache call rebuilds the cache in memory: seconds of CPU per call (Etersoft bug 20585).
-# Build the cache once per run in a temporary dir.
-__ak_apt_cache_options=''
+# apt-cache with fast access to the package cache for a regular user (see set_aptcache)
 __ak_setup_apt_cache()
 {
-    __ak_is_dnf && return 0
-    is_root && return 0
-    # temporary apt config already has its own cache
-    [ -n "$__EPM_APT_REPO_OPTIONS" ] && return 0
-    [ -r /var/cache/apt/pkgcache.bin ] && return 0
-    local dir
-    dir="$(mktemp -d "${BIGTMPDIR:-/var/tmp}/eepm-apt-cache.XXXXXX")" || return 0
-    remove_on_exit "$dir"
-    __ak_apt_cache_options="-o Dir::Cache::pkgcache=$dir/pkgcache.bin -o Dir::Cache::srcpkgcache=$dir/srcpkgcache.bin"
+    __ak_is_dnf || set_aptcache --tmpcache
 }
 
 __ak_apt_cache()
 {
-    a='' apt-cache $__EPM_APT_REPO_OPTIONS $__ak_apt_cache_options "$@"
+    a='' ${APTCACHE:-apt-cache} $__EPM_APT_REPO_OPTIONS "$@"
 }
 
 # print apt ids (name#version) for available in repo versions of the package

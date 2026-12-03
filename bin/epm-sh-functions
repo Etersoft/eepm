@@ -616,6 +616,35 @@ sudo_allowed()
     set_sudo nofail
 }
 
+# Set APTCACHE to the apt-cache command to use.
+# A regular user can't read /var/cache/apt/pkgcache.bin (the dir is root:rpm 2770 on ALT),
+# so every apt-cache call rebuilds the cache in memory: seconds of CPU per call (Etersoft bug 20585).
+# Use sudo without password (NOPASSWD or a cached password) to read the system cache.
+# Without it, with --tmpcache (for many apt-cache calls) build the cache once per run in a temporary dir.
+APTCACHE=''
+set_aptcache()
+{
+    [ -n "$APTCACHE" ] && return 0
+    APTCACHE='apt-cache'
+    is_root && return 0
+    [ -d /var/cache/apt ] || return 0
+    [ -r /var/cache/apt/pkgcache.bin ] && return 0
+    # temporary apt config (-c) has its own cache
+    [ -n "$__EPM_APT_REPO_OPTIONS" ] && return 0
+    # -N: do not extend the cached sudo password (sudo >= 1.9; with older sudo the check fails)
+    if [ -z "$EPMNOSUDO" ] && is_command $SUDO_CMD && $SUDO_CMD -n -N true 2>/dev/null ; then
+        APTCACHE="$SUDO_CMD -n -N apt-cache"
+        return 0
+    fi
+    [ "$1" = "--tmpcache" ] || return 0
+    [ -z "$APT_CONFIG" ] || return 0
+    local dir
+    dir="$(mktemp -d "${BIGTMPDIR:-/var/tmp}/eepm-apt-cache.XXXXXX")" || return 0
+    remove_on_exit "$dir"
+    printf 'Dir::Cache::pkgcache "%s";\nDir::Cache::srcpkgcache "%s";\n' "$dir/pkgcache.bin" "$dir/srcpkgcache.bin" > "$dir/apt.conf" || return 0
+    export APT_CONFIG="$dir/apt.conf"
+}
+
 # wait for n seconds (if possible) during executing command
 # args: seconds command
 withtimeout()
