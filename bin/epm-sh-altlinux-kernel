@@ -60,10 +60,28 @@ __ak_apt_cache()
     a='' ${APTCACHE:-apt-cache} $__EPM_APT_REPO_OPTIONS "$@"
 }
 
+# remembered apt ids of one package (see __ak_remember_repo_ids)
+__ak_repo_ids_name=''
+__ak_repo_ids=''
+
+# query apt ids of the package once: the kernel image is looked up both
+# for kernel versions and for its external modules
+__ak_remember_repo_ids()
+{
+    __ak_is_dnf && return 0
+    __ak_repo_ids_name=''
+    __ak_repo_ids="$(__ak_apt_repo_ids "$1")"
+    __ak_repo_ids_name="$1"
+}
+
 # print apt ids (name#version) for available in repo versions of the package
 __ak_apt_repo_ids()
 {
     local id
+    if [ -n "$__ak_repo_ids_name" ] && [ "$1" = "$__ak_repo_ids_name" ] ; then
+        [ -z "$__ak_repo_ids" ] || echo "$__ak_repo_ids"
+        return 0
+    fi
     __ak_apt_cache pkgnames "$1#" 2>/dev/null | while read -r id ; do
         __ak_apt_cache policy "$id" 2>/dev/null | grep -q -w 'pkglist$' && echo "$id"
     done
@@ -527,6 +545,7 @@ epm_alt_update_kernel()
 
     # get available kernels, switch to the next flavour if the current one is not available
     local kernels
+    __ak_remember_repo_ids "kernel-image-$kernel_flavour"
     kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
     if [ -z "$kernels" ] ; then
         info 'There are no available kernels with flavour $kernel_flavour'
@@ -539,6 +558,7 @@ epm_alt_update_kernel()
         kernel_flavour="$(__ak_next_flavours "$current_kver" | tail -n1)"
         [ -n "$kernel_flavour" ] || fatal "No newer flavours found. Use -t to select another flavour."
         info 'Upgrade to the next available flavour $kernel_flavour'
+        __ak_remember_repo_ids "kernel-image-$kernel_flavour"
         kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
     fi
 
