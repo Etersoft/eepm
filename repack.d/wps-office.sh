@@ -33,12 +33,13 @@ remove_file $PRODUCTDIR/office6/wpscloudsvr
 # linked with missed libkappessframework.so()(64bit)
 remove_file $PRODUCTDIR/office6/addons/pdfbatchcompression/libpdfbatchcompressionapp.so
 
+# Drop optional AI plugins that depend on the unshipped libksailite.so.
+remove_file "$PRODUCTDIR/office6/libksaiengine.so*"
+remove_file "$PRODUCTDIR/office6/libksaitoolkits.so*"
+
 # https://github.com/NixOS/nixpkgs/commit/da74ad3a905aa45ee6e4f8b4b69b56930195adcb
 # Use system libjpeg
 remove_file "$PRODUCTDIR/office6/libjpeg.so*"
-
-# Fix theme system on WPS Office 11
-is_stdcpp_enough "12.1" && remove_file "$PRODUCTDIR/office6/libstdc++.so*"
 
 # Unneeded installer and Peony integration are the only users of system Qt5.
 remove_file "$PRODUCTDIR/office6/KPacketInstall"
@@ -67,12 +68,13 @@ case $(epm print info -d) in
         ;;
 esac
 
-# libmysqlclient.so.18 - required by libFontWatermark.so for database connectivity in font watermarking features
-ignore_lib_requires "libmysqlclient.so.18"
+# The font watermark plugin depends on libmysqlclient.so.18.
+remove_file "$PRODUCTDIR/office6/libFontWatermark.so"
 
-# Fix wps deprecated python2 command
-# https://aur.archlinux.org/cgit/aur.git/tree/fix-wps-python-parse.patch?h=wps-office-cn
-subst 's/python -c '\''import sys, urllib; print urllib.unquote(sys.argv\[1\])'\''/python3 -c '\''import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))'\''/' $BUILDROOT/usr/bin/wps
+# Drop obsolete UOF read/write shims; keep the bundled libuof.so itself.
+remove_file "$PRODUCTDIR/office6/libetuofrw.so"
+remove_file "$PRODUCTDIR/office6/libwppuofrw.so"
+remove_file "$PRODUCTDIR/office6/libwpsuofrw.so"
 
 # ошибка: Macro %20sequence not found
 remove_file $PRODUCTDIR/office6/mui/zh_CN/resource/help/etrainbow/images/Ribbon/custom_%20sequence.gif
@@ -127,5 +129,13 @@ EOF
 for f in wps et wpp wpspdf; do
     bin_file="$BUILDROOT/usr/bin/$f"
     [ -f "$bin_file" ] || fatal "Missing $bin_file"
-    sed -i '2i . /opt/kingsoft/wps-office/office6/init-wps-config.sh' "$bin_file"
+    # WPS bundles X11-only Qt, so under Wayland it uses XWayland. If
+    # QT_IM_MODULE is unset or empty, derive it from XMODIFIERS (e.g. @im=fcitx).
+    # This helps when Fcitx 5 is configured for Wayland but input does not
+    # work in WPS. Unlike the +fcitx5xwayland variant of wps-office-repack,
+    # this does not force fcitx or change GTK_IM_MODULE or SDL_IM_MODULE.
+    # https://github.com/Rongronggg9/wps-office-repack/blob/main/src/fcitx5xwayland.sh
+    sed -i -e '1a export QT_IM_MODULE="${QT_IM_MODULE:-${XMODIFIERS#@im=}}"' \
+        -e '2i . /opt/kingsoft/wps-office/office6/init-wps-config.sh' "$bin_file" \
+        || fatal "Failed to patch $bin_file"
 done
