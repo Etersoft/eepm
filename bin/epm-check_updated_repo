@@ -186,9 +186,15 @@ update_repo_if_needed()
 # save manually installed packages
 save_installed_packages()
 {
+    local list="$epm_vardir/installed-via-epm"
+    local new
     [ -d $epm_vardir ] || return 0
+    new="$(estrlist list "$@")"
+    # add only names not saved yet, keep packages from previous installs
+    [ -s "$list" ] && new="$(echo "$new" | grep -v -x -F -f "$list")"
+    [ -n "$new" ] || return 0
     set_sudo
-    estrlist list "$@" | sudorun tee $epm_vardir/installed-via-epm >/dev/null
+    echo "$new" | sudorun tee -a "$list" >/dev/null
 }
 
 check_manually_installed()
