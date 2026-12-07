@@ -67,7 +67,8 @@ case $PMTYPE in
         fi
         [ -z "$pkg_names" ] && return
         is_installed $pkg_names && docmd dpkg -p $pkg_names && return
-        docmd apt-cache show $pkg_names
+        set_aptcache
+        docmd $APTCACHE show $pkg_names
         ;;
     apm-rpm)
         if [ -n "$direct" ] ; then

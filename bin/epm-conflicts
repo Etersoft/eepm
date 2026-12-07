@@ -51,7 +51,8 @@ case $PMTYPE in
             CMD="rpm -q --conflicts"
         else
             EXTRA_SHOWDOCMD=' | grep "Conflicts:"'
-            docmd apt-cache show $pkg_names | grep "Conflicts:"
+            set_aptcache
+            docmd $APTCACHE show $pkg_names | grep "Conflicts:"
             return
         fi
 
@@ -81,7 +82,8 @@ case $PMTYPE in
             return
         else
             EXTRA_SHOWDOCMD=' | grep "Conflicts:"'
-            docmd apt-cache show $pkg_names | grep "Conflicts:"
+            set_aptcache
+            docmd $APTCACHE show $pkg_names | grep "Conflicts:"
             return
         fi
         ;;

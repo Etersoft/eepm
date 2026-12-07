@@ -50,7 +50,8 @@ epm_info_suggests_names()
                 docmd rpm -q --suggests $pkg_names
             else
                 EXTRA_SHOWDOCMD=' | grep "Suggests:"'
-                docmd apt-cache show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
             fi
             ;;
         apt-dpkg|aptitude-dpkg)
@@ -59,7 +60,8 @@ epm_info_suggests_names()
                 a='' dpkg -s $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
             else
                 EXTRA_SHOWDOCMD=' | grep "Suggests:"'
-                docmd apt-cache show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
             fi
             ;;
         dnf-rpm|dnf5-rpm)

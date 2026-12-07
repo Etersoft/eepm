@@ -61,7 +61,8 @@ case $PMTYPE in
         CMD="$APTCACHE whatdepends"
         ;;
     apt-dpkg|aptitude-dpkg)
-        CMD="apt-cache rdepends"
+        set_aptcache
+        CMD="$APTCACHE rdepends"
         ;;
     aptitude-dpkg)
         CMD="aptitude why"

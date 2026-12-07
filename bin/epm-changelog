@@ -22,8 +22,9 @@ load_helper epm-query
 __epm_changelog_apt()
 {
     local i
+    set_aptcache
     for i in $@ ; do
-        docmd apt-cache show $i | grep -A 1000 "^Changelog:"
+        docmd $APTCACHE show $i | grep -A 1000 "^Changelog:"
     done
 }
 

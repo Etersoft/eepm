@@ -23,7 +23,8 @@ __epm_orphan_altrpm()
         docmd $DNFCMD -q repoquery --qf '%{name}\n' --extras
         return
     fi
-    docmd apt-cache list-extras
+    set_aptcache
+    docmd $APTCACHE list-extras
 }
 
 epm_autoorphans()

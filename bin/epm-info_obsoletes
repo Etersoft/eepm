@@ -50,7 +50,8 @@ epm_info_obsoletes_names()
                 docmd rpm -q --obsoletes $pkg_names
             else
                 EXTRA_SHOWDOCMD=' | grep "Obsoletes:"'
-                docmd apt-cache show $pkg_names | grep "^Obsoletes:" | sed "s|^Obsoletes:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Obsoletes:" | sed "s|^Obsoletes:||g"
             fi
             ;;
         apt-dpkg|aptitude-dpkg)
@@ -59,7 +60,8 @@ epm_info_obsoletes_names()
                 a='' dpkg -s $pkg_names | grep "^Replaces:" | sed "s|^Replaces:||g"
             else
                 EXTRA_SHOWDOCMD=' | grep "Replaces:"'
-                docmd apt-cache show $pkg_names | grep "^Replaces:" | sed "s|^Replaces:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Replaces:" | sed "s|^Replaces:||g"
             fi
             ;;
         dnf-rpm|dnf5-rpm)

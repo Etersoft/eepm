@@ -78,10 +78,11 @@ case $PMTYPE in
             CMD="rpm -q --provides"
         else
             EXTRA_SHOWDOCMD=' | grep "Provides:"'
+            set_aptcache
             if [ -n "$short" ] ; then
-                docmd apt-cache show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||' -e 's| .*||'
+                docmd $APTCACHE show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||' -e 's| .*||'
             else
-                docmd apt-cache show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||'
+                docmd $APTCACHE show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||'
             fi
             return
         fi
@@ -143,7 +144,8 @@ case $PMTYPE in
             return
         else
             EXTRA_SHOWDOCMD=' | grep "Provides:"'
-            docmd apt-cache show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' | grep -v "^Provides:"
+            set_aptcache
+            docmd $APTCACHE show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' | grep -v "^Provides:"
             return
         fi
         ;;

@@ -42,7 +42,8 @@ __epm_whatprovides_installed()
         *-dpkg)
             # get providers list from apt-cache and filter to installed
             local providers
-            providers="$(apt-cache showpkg $pkg 2>/dev/null | sed -n '/^Reverse Provides:/,$ {/^Reverse Provides:/d; p}' | awk '{print $1}' | sort -u)"
+            set_aptcache
+            providers="$($APTCACHE showpkg $pkg 2>/dev/null | sed -n '/^Reverse Provides:/,$ {/^Reverse Provides:/d; p}' | awk '{print $1}' | sort -u)"
             [ -n "$providers" ] || return 1
             local p
             for p in $providers ; do
