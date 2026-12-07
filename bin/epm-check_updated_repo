@@ -183,13 +183,33 @@ update_repo_if_needed()
 
 }
 
+# print package names for the args: names as is, package names for package files
+__epm_installed_names()
+{
+    local i
+    for i in "$@" ; do
+        if [ ! -f "$i" ] ; then
+            echo "$i"
+            continue
+        fi
+        case "$i" in
+            *.rpm)
+                a='' rpm -qp --queryformat '%{NAME}\n' "$i" 2>/dev/null
+                ;;
+            *.deb)
+                a='' dpkg-deb --show --showformat='${Package}\n' "$i" 2>/dev/null
+                ;;
+        esac
+    done
+}
+
 # save manually installed packages
 save_installed_packages()
 {
     local list="$epm_vardir/installed-via-epm"
     local new
     [ -d $epm_vardir ] || return 0
-    new="$(estrlist list "$@")"
+    new="$(__epm_installed_names "$@" | grep -v '^$')"
     # add only names not saved yet, keep packages from previous installs
     [ -s "$list" ] && new="$(echo "$new" | grep -v -x -F -f "$list")"
     [ -n "$new" ] || return 0
