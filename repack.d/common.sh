@@ -249,6 +249,8 @@ mark_config_noreplace()
 {
     local file="$1"
     [ -n "$file" ] || return
+    # drop %config added for deb conffiles
+    subst "s|^%config \"$file\"$|\"$file\"|" $SPEC
     subst "s|\"$file\"|%config(noreplace) \"$file\"|" $SPEC
     subst "s|^$file$|%config(noreplace) $file|" $SPEC
 }
