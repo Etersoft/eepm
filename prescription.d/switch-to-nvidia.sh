@@ -78,9 +78,9 @@ EOF
         [ -f "$file" ] && rm -f "$file"
     done
 
-    epm install --skip-installed nvidia-settings nvidia-vaapi-driver ocl-nvidia libcuda vulkan-tools libnvidia-encode libnvidia-ngx libnvidia-opencl libvulkan1 nvidia-modprobe \
-        nvidia-xconfig libvulkan1 libcudadebugger libnvcuvid libnvidia-api \
-        libnvidia-fbc libnvidia-ml libnvidia-nvvm libnvidia-ptxjitcompiler libnvoptix nvidia-smi libxnvctrl0 libnvidia-ngx
+    # libnvidia-encode, libnvidia-ngx, libnvidia-opencl, libnvidia-api, libnvidia-fbc, libnvidia-nvvm, libcudadebugger: no such packages in ALT (altbug #61627)
+    epm install --skip-installed nvidia-settings nvidia-vaapi-driver ocl-nvidia libcuda vulkan-tools libvulkan1 nvidia-modprobe \
+        nvidia-xconfig libnvcuvid libnvidia-ml libnvidia-ptxjitcompiler libnvoptix nvidia-smi libxnvctrl0
 
     epm prescription i586-fix
 fi
