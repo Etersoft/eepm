@@ -133,7 +133,8 @@ commit_git()
 {
     cd "$1" || return
     [ -d .git ] || git init
-    git add *
+    # -A: record removed files too (an error log is removed after a successful run)
+    git add -A .
     git commit -m "updated"
 }
 
