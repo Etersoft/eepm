@@ -19,6 +19,14 @@ case "$(epm print info -p)" in
         ;;
 esac
 
+# some gu-st.ru CDN nodes (NGENIX) keep a stale file forever under the plain URL,
+# query string makes the node fetch the actual file from origin
+if [ "$VERSION" = "*" ] ; then
+    PKGURL="$PKGURL?v=$(date +%Y%m%d)"
+else
+    PKGURL="$PKGURL?v=$VERSION"
+fi
+
 install_pack_pkgurl || fatal
 
 echo
