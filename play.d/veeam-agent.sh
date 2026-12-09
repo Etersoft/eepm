@@ -8,9 +8,9 @@ URL="https://www.veeam.com/linux-backup-free.html"
 
 . $(dirname $0)/common.sh
 
-# Veeam ships as several rpms (veeam, veeam-libs, blksnap, blksnap-ueficert);
+# Veeam ships as several rpms (veeam, veeam-libs, blksnap, veeam-ueficert);
 # allow repack to produce all of them.
-export EEPM_INTERNAL_PKGNAME='veeam veeam-libs blksnap blksnap-ueficert'
+export EEPM_INTERNAL_PKGNAME='veeam veeam-libs blksnap veeam-ueficert'
 
 # NOTE: Veeam suspended operations in Russia in 2022, and repository.veeam.com
 # answers HTTP 403 from Russian networks. From a RU egress the download/repo
@@ -20,7 +20,8 @@ export EEPM_INTERNAL_PKGNAME='veeam veeam-libs blksnap blksnap-ueficert'
 # Snapshot module: modern kernels (>= 5.10) use 'blksnap' (built via DKMS);
 # the legacy 'veeamsnap' module (kernels <= 5.18) is gone from the el9 repo.
 
-REPOBASE="https://repository.veeam.com/backup/linux/agent/rpm/el"
+# Veeam Agent 13 lives in a separate agent-13 repo (agent/ stays at 6.x)
+REPOBASE="https://repository.veeam.com/backup/linux/agent-13/rpm/el"
 KEYURL="https://repository.veeam.com/keys/RPM-E6FBD664"
 
 # pick el8 / el9 repo branch by distro base version (default 9)
@@ -42,26 +43,40 @@ case "$(epm print info -g)" in
         # blksnap is a DKMS source package, so it needs dkms + kernel headers
         # + gcc to build the module for the running ALT kernel.
         epm assure dkms
-        # DKMS build tools for blksnap; headers for the running ALT kernel are
-        # also required (kernel-headers-modules-<flavour>).
-        epm assure gcc make perl
+        epm assure gcc
+        epm assure make
+        epm assure perl
 
-        [ "$VERSION" = "*" ] && VERSION="6.3.2.1405"
-        [ -n "$RELEASE" ] || RELEASE="1"
+        # headers for the running kernel: 6.12.45-6.12-alt1 -> 6.12
+        kflavour="$(uname -r)"
+        kflavour="${kflavour#*-}"
+        kflavour="${kflavour%-*}"
+        epm install --skip-installed "kernel-headers-modules-$kflavour" || info 'Cannot install kernel headers for the running kernel'
+
+        REPOURL="$REPOBASE/9/x86_64"
+        if [ "$VERSION" = "*" ] ; then
+            file="$(get_rpm_repo_latest_file "$REPOURL" 'veeam-[0-9][^/]*\.el9\.x86_64\.rpm')"
+            [ -n "$file" ] || fatal "Can't get latest version of $PKGNAME from $REPOURL"
+            VERSION="$(echo "$file" | sed -E 's/^veeam-(.*)-[0-9]+\.el9\.x86_64\.rpm$/\1/')"
+        fi
+        [ -n "$RELEASE" ] && [ "$RELEASE" != "*" ] || RELEASE="1"
 
         # native rpm install skips repack, so force it: repack.d/{veeam,blksnap}.sh
         # rewrite the RHEL-style Requires into ALT-resolvable soname Requires.
         epm repack --install \
-            "$REPOBASE/9/x86_64/veeam-libs-$VERSION-$RELEASE.x86_64.rpm" \
-            "$REPOBASE/9/x86_64/veeam-$VERSION-$RELEASE.el9.x86_64.rpm" \
-            "$REPOBASE/9/x86_64/blksnap-$VERSION-$RELEASE.noarch.rpm" \
-            "$REPOBASE/9/x86_64/blksnap-ueficert-$VERSION-$RELEASE.noarch.rpm"
+            "$REPOURL/veeam-libs-$VERSION-$RELEASE.x86_64.rpm" \
+            "$REPOURL/veeam-$VERSION-$RELEASE.el9.x86_64.rpm" \
+            "$REPOURL/blksnap-$VERSION-$RELEASE.noarch.rpm" \
+            "$REPOURL/veeam-ueficert-$VERSION-$RELEASE.noarch.rpm" || exit
+
+        # blksnap-ueficert was renamed to veeam-ueficert in Veeam Agent 13
+        epm installed blksnap-ueficert && epm remove blksnap-ueficert
 
         # repack strips package scripts, so the blksnap DKMS source is not
         # auto-registered: register and build it for the running kernel.
-        # Needs matching kernel headers (kernel-headers-modules-<flavour>).
-        sudocmd dkms add -m blksnap -v "$VERSION" 2>/dev/null
-        sudocmd dkms install -m blksnap -v "$VERSION" -k "$(uname -r)" 2>/dev/null || true
+        esu dkms add -m blksnap -v "$VERSION" 2>/dev/null
+        esu dkms install -m blksnap -v "$VERSION" -k "$(uname -r)" || \
+            info 'blksnap module is not built for the running kernel: update the kernel (epm kernel update), reboot and run dkms autoinstall'
         ;;
     *)
         fatal "Unsupported package backend for $PKGNAME: $(epm print info -g). Ask application vendor for a support."
@@ -72,7 +87,7 @@ cat <<EOF
 
 Note:
 Veeam Agent is configured and run interactively by:
-    # veeamconfig
+    # veeam
 
 To manage the veeamservice systemd unit:
     # serv veeamservice on
