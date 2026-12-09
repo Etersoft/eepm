@@ -31,6 +31,8 @@ esac
 
 pkgtype="$(epm print info -p)"
 
-PKGURL="$(eget --list --latest https://www.hamrick.com/alternate-versions.html "$file*.$pkgtype" )"
+# the current version is under files/, older ones under oldfiles/
+# (--latest would pick oldfiles/ by URL sorting)
+PKGURL="$(eget --list https://www.hamrick.com/alternate-versions.html "$file*.$pkgtype" | grep -v '/oldfiles/' | head -n1)"
 
 install_pkgurl
