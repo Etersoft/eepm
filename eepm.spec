@@ -2,7 +2,7 @@
 
 %define _unpackaged_files_terminate_build 1
 Name: eepm
-Version: 3.64.75
+Version: 3.64.76
 Release: alt1
 
 Summary: Etersoft EPM package manager
@@ -184,6 +184,29 @@ EOF
 # metapackage, no files
 
 %changelog
+* Wed Dec 09 2026 Ivan Mazhukin <vanomj@altlinux.org> 3.64.76-alt1
+- serv: fix --show-command-only (eterbug #20291)
+- epm update-kernel: build apt cache once per run for a regular user (eterbug #20585)
+- epm-sh-functions: add set_aptcache: read apt cache via passwordless sudo for a regular user, use it in update-kernel (eterbug #20585)
+- epm search, info, policy, whatdepends, list: use set_aptcache for fast apt-cache access by a regular user (eterbug #20585)
+- epm play davinci-resolve: add automatic Blackmagic download
+- epm update-kernel: query apt ids of the kernel image once (eterbug #20585)
+- epm repack opencode-desktop: support ai.opencode binary (since 2.4.5), do not duplicate Categories
+- epm: use set_aptcache for the rest of apt-cache calls (show, depends, rdepends, showpkg, list-extras, list-nodeps) (eterbug #20585)
+- epm play opencadstudio: added aarch64 builds
+- epm play wps-office: update int to 12 (eterbug #20630)
+- epm-check_updated_repo: save_installed_packages: append to installed-via-epm instead of overwriting
+- epm-check_updated_repo: save_installed_packages: save package names instead of package file paths
+- epm play: add sejda-desktop (Sejda PDF Desktop editor)
+- epm play: add android-sdk (Android SDK Command-line Tools)
+- epm repack.d/common.sh: mark_config_noreplace: replace config from deb conffiles
+- epm play: add gitflic-server (GitFlic self-hosted server, free on-premise build)
+- epm repack epson-inkjet-printer-201401w: link PPD dir to /usr/share/ppd
+- epm prescription switch-to-nvidia: drop packages missing in ALT repo (altbug #61627)
+- epm play: add epson-inkjet-printer-201401w (Epson L130/L220/L310/L360/L455 series printer driver)
+- epm play: add devilutionx (Diablo and Hellfire engine port, https://github.com/Etersoft/eepm/issues/874)
+- epm play gosplugin: add query string to bypass stale CDN cache (gh #877)
+
 * Thu Dec 03 2026 Ivan Mazhukin <vanomj@altlinux.org> 3.64.75-alt1
 - epm play: added eclipse (Eclipse IDE, all EPP editions)
 - epm repack: pack a tar with yaml from packrules.list pack.d scripts without alien
