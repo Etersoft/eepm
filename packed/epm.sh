@@ -40,7 +40,7 @@ SHAREDIR="$PROGDIR"
 # will replaced with /etc/eepm during install
 CONFIGDIR="$PROGDIR/../etc"
 
-export EPMVERSION="3.64.75"
+export EPMVERSION="3.64.76"
 
 # package, single (file), pipe, git
 EPMMODE="package"
@@ -574,6 +574,16 @@ set_sudo()
         return "$SUDO_TESTED"
     fi
 
+    if [ "$nofail" = "preview" ] ; then
+        # Show the intended escalation without invoking sudo or asking for credentials.
+        SUDO="$SUDO_CMD"
+        if ! is_command $SUDO_CMD && is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
+            SUDO="run0"
+        fi
+        SUDO_TESTED="0"
+        return 0
+    fi
+
     if ! is_command $SUDO_CMD ; then
         if is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
             SUDO="run0"
@@ -620,6 +630,30 @@ set_sudo()
 sudo_allowed()
 {
     set_sudo nofail
+}
+
+APTCACHE=''
+set_aptcache()
+{
+    [ -n "$APTCACHE" ] && return 0
+    APTCACHE='apt-cache'
+    is_root && return 0
+    [ -d /var/cache/apt ] || return 0
+    [ -r /var/cache/apt/pkgcache.bin ] && return 0
+    # temporary apt config (-c) has its own cache
+    [ -n "$__EPM_APT_REPO_OPTIONS" ] && return 0
+    # -N: do not extend the cached sudo password (sudo >= 1.9; with older sudo the check fails)
+    if [ -z "$EPMNOSUDO" ] && is_command $SUDO_CMD && $SUDO_CMD -n -N true 2>/dev/null ; then
+        APTCACHE="$SUDO_CMD -n -N apt-cache"
+        return 0
+    fi
+    [ "$1" = "--tmpcache" ] || return 0
+    [ -z "$APT_CONFIG" ] || return 0
+    local dir
+    dir="$(mktemp -d "${BIGTMPDIR:-/var/tmp}/eepm-apt-cache.XXXXXX")" || return 0
+    remove_on_exit "$dir"
+    printf 'Dir::Cache::pkgcache "%s";\nDir::Cache::srcpkgcache "%s";\n' "$dir/pkgcache.bin" "$dir/srcpkgcache.bin" > "$dir/apt.conf" || return 0
+    export APT_CONFIG="$dir/apt.conf"
 }
 
 withtimeout()
@@ -2788,7 +2822,8 @@ __epm_orphan_altrpm()
         docmd $DNFCMD -q repoquery --qf '%{name}\n' --extras
         return
     fi
-    docmd apt-cache list-extras
+    set_aptcache
+    docmd $APTCACHE list-extras
 }
 
 epm_autoorphans()
@@ -2951,8 +2986,9 @@ __epm_autoremove_altrpm_pp()
 
     local flag=
 
-    showcmd "apt-cache list-nodeps | grep -E -- \"$libexclude\""
-    fullpkgs=$(a= apt-cache list-nodeps | grep -E -- "$libexclude" )
+    set_aptcache
+    showcmd "$APTCACHE list-nodeps | grep -E -- \"$libexclude\""
+    fullpkgs=$(a= $APTCACHE list-nodeps | grep -E -- "$libexclude" )
     pkgs=$(skip_manually_installed $fullpkgs)
 
     if [ -n "$dryrun" ] ; then
@@ -3019,8 +3055,9 @@ __epm_autoremove_altrpm_lib()
     esac
 
     # https://www.altlinux.org/APT_в_ALT_Linux/Советы_по_использованию#apt-cache_list-nodeps
-    showcmd "apt-cache list-nodeps | grep -E -- \"$libgrep\""
-    fullpkgs=$(a= apt-cache list-nodeps | grep -E -- "$libgrep" \
+    set_aptcache
+    showcmd "$APTCACHE list-nodeps | grep -E -- \"$libgrep\""
+    fullpkgs=$(a= $APTCACHE list-nodeps | grep -E -- "$libgrep" \
         | sed -e "s/[-\.]32bit$//g" \
         | grep -E -v -- "$develrule" \
         | grep -E -v -- "-(debuginfo)$" \
@@ -3294,8 +3331,9 @@ esac
 __epm_changelog_apt()
 {
     local i
+    set_aptcache
     for i in $@ ; do
-        docmd apt-cache show $i | grep -A 1000 "^Changelog:"
+        docmd $APTCACHE show $i | grep -A 1000 "^Changelog:"
     done
 }
 
@@ -3893,11 +3931,36 @@ update_repo_if_needed()
 
 }
 
+__epm_installed_names()
+{
+    local i
+    for i in "$@" ; do
+        if [ ! -f "$i" ] ; then
+            echo "$i"
+            continue
+        fi
+        case "$i" in
+            *.rpm)
+                a='' rpm -qp --queryformat '%{NAME}\n' "$i" 2>/dev/null
+                ;;
+            *.deb)
+                a='' dpkg-deb --show --showformat='${Package}\n' "$i" 2>/dev/null
+                ;;
+        esac
+    done
+}
+
 save_installed_packages()
 {
+    local list="$epm_vardir/installed-via-epm"
+    local new
     [ -d $epm_vardir ] || return 0
+    new="$(__epm_installed_names "$@" | grep -v '^$')"
+    # add only names not saved yet, keep packages from previous installs
+    [ -s "$list" ] && new="$(echo "$new" | grep -v -x -F -f "$list")"
+    [ -n "$new" ] || return 0
     set_sudo
-    estrlist list "$@" | sudorun tee $epm_vardir/installed-via-epm >/dev/null
+    echo "$new" | sudorun tee -a "$list" >/dev/null
 }
 
 check_manually_installed()
@@ -4073,7 +4136,8 @@ case $PMTYPE in
             CMD="rpm -q --conflicts"
         else
             EXTRA_SHOWDOCMD=' | grep "Conflicts:"'
-            docmd apt-cache show $pkg_names | grep "Conflicts:"
+            set_aptcache
+            docmd $APTCACHE show $pkg_names | grep "Conflicts:"
             return
         fi
 
@@ -4103,7 +4167,8 @@ case $PMTYPE in
             return
         else
             EXTRA_SHOWDOCMD=' | grep "Conflicts:"'
-            docmd apt-cache show $pkg_names | grep "Conflicts:"
+            set_aptcache
+            docmd $APTCACHE show $pkg_names | grep "Conflicts:"
             return
         fi
         ;;
@@ -6368,7 +6433,8 @@ case $PMTYPE in
         fi
         [ -z "$pkg_names" ] && return
         is_installed $pkg_names && docmd dpkg -p $pkg_names && return
-        docmd apt-cache show $pkg_names
+        set_aptcache
+        docmd $APTCACHE show $pkg_names
         ;;
     apm-rpm)
         if [ -n "$direct" ] ; then
@@ -6388,7 +6454,8 @@ case $PMTYPE in
         case $PMTYPE in
             apt-rpm)
                 local APTCACHEOUT
-            APTCACHEOUT="$(docmd apt-cache show $pkg_names)" || return
+            set_aptcache
+            APTCACHEOUT="$(docmd $APTCACHE show $pkg_names)" || return
             echo "$APTCACHEOUT" | awk 'BEGIN{desk=1}{if(/^Changelog:$/){desk=0} else if (desk==1) {print}}'
                 ;;
             packagekit)
@@ -6604,7 +6671,8 @@ epm_info_obsoletes_names()
                 docmd rpm -q --obsoletes $pkg_names
             else
                 EXTRA_SHOWDOCMD=' | grep "Obsoletes:"'
-                docmd apt-cache show $pkg_names | grep "^Obsoletes:" | sed "s|^Obsoletes:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Obsoletes:" | sed "s|^Obsoletes:||g"
             fi
             ;;
         apt-dpkg|aptitude-dpkg)
@@ -6613,7 +6681,8 @@ epm_info_obsoletes_names()
                 a='' dpkg -s $pkg_names | grep "^Replaces:" | sed "s|^Replaces:||g"
             else
                 EXTRA_SHOWDOCMD=' | grep "Replaces:"'
-                docmd apt-cache show $pkg_names | grep "^Replaces:" | sed "s|^Replaces:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Replaces:" | sed "s|^Replaces:||g"
             fi
             ;;
         dnf-rpm|dnf5-rpm)
@@ -6683,7 +6752,8 @@ epm_info_recommends_names()
                 docmd rpm -q --recommends $pkg_names
             else
                 EXTRA_SHOWDOCMD=' | grep "Recommends:"'
-                docmd apt-cache show $pkg_names | grep "^Recommends:" | sed "s|^Recommends:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Recommends:" | sed "s|^Recommends:||g"
             fi
             ;;
         apt-dpkg|aptitude-dpkg)
@@ -6692,7 +6762,8 @@ epm_info_recommends_names()
                 a='' dpkg -s $pkg_names | grep "^Recommends:" | sed "s|^Recommends:||g"
             else
                 EXTRA_SHOWDOCMD=' | grep "Recommends:"'
-                docmd apt-cache show $pkg_names | grep "^Recommends:" | sed "s|^Recommends:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Recommends:" | sed "s|^Recommends:||g"
             fi
             ;;
         dnf-rpm|dnf5-rpm)
@@ -6762,7 +6833,8 @@ epm_info_suggests_names()
                 docmd rpm -q --suggests $pkg_names
             else
                 EXTRA_SHOWDOCMD=' | grep "Suggests:"'
-                docmd apt-cache show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
             fi
             ;;
         apt-dpkg|aptitude-dpkg)
@@ -6771,7 +6843,8 @@ epm_info_suggests_names()
                 a='' dpkg -s $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
             else
                 EXTRA_SHOWDOCMD=' | grep "Suggests:"'
-                docmd apt-cache show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
+                set_aptcache
+                docmd $APTCACHE show $pkg_names | grep "^Suggests:" | sed "s|^Suggests:||g"
             fi
             ;;
         dnf-rpm|dnf5-rpm)
@@ -8671,10 +8744,11 @@ esac
 case $PMTYPE in
     apt-*)
         # TODO: use apt list
+        set_aptcache
         if [ -n "$short" ] ; then
-            docmd apt-cache search . | sed -e "s| .*||g"
+            docmd $APTCACHE search . | sed -e "s| .*||g"
         else
-            docmd apt-cache search .
+            docmd $APTCACHE search .
         fi
         ;;
     apm-rpm)
@@ -11134,7 +11208,8 @@ pkg_names=$(__epm_get_hilevel_name $pkg_names)
 case $PMTYPE in
     apt-*)
         # FIXME: returns TRUE ever on missed package
-        docmd apt-cache policy $pkg_names
+        set_aptcache
+        docmd $APTCACHE policy $pkg_names
         return
         ;;
 esac
@@ -11823,10 +11898,11 @@ case $PMTYPE in
             CMD="rpm -q --provides"
         else
             EXTRA_SHOWDOCMD=' | grep "Provides:"'
+            set_aptcache
             if [ -n "$short" ] ; then
-                docmd apt-cache show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||' -e 's| .*||'
+                docmd $APTCACHE show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||' -e 's| .*||'
             else
-                docmd apt-cache show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||'
+                docmd $APTCACHE show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' -e 's|Provides: ||'
             fi
             return
         fi
@@ -11885,7 +11961,8 @@ case $PMTYPE in
             return
         else
             EXTRA_SHOWDOCMD=' | grep "Provides:"'
-            docmd apt-cache show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' | grep -v "^Provides:"
+            set_aptcache
+            docmd $APTCACHE show $pkg_names | grep "Provides:" | sed -e 's|, |\n|g' | grep -v "^Provides:"
             return
         fi
         ;;
@@ -17669,13 +17746,14 @@ case $PMTYPE in
             __epm_alt_rpm_requires $pkg_names
             return
         else
+            set_aptcache
             if [ -n "$verbose" ] ; then
-                CMD="apt-cache depends"
+                CMD="$APTCACHE depends"
             else
                 if [ -n "$short" ] ; then
-                    LC_ALL=C docmd apt-cache depends $pkg_names | grep "Depends:" | sed -e 's|, |\n|g' -e "s|.*Depends: ||" -e "s|<\(.*\)>|\1|" | __epm_filter_out_base_alt_reqs | sed -e "s| .*||"
+                    LC_ALL=C docmd $APTCACHE depends $pkg_names | grep "Depends:" | sed -e 's|, |\n|g' -e "s|.*Depends: ||" -e "s|<\(.*\)>|\1|" | __epm_filter_out_base_alt_reqs | sed -e "s| .*||"
                 else
-                    LC_ALL=C docmd apt-cache depends $pkg_names | grep "Depends:" | sed -e 's|, |\n|g' -e "s|.*Depends: ||" -e "s|<\(.*\)>|\1|" | __epm_filter_out_base_alt_reqs
+                    LC_ALL=C docmd $APTCACHE depends $pkg_names | grep "Depends:" | sed -e 's|, |\n|g' -e "s|.*Depends: ||" -e "s|<\(.*\)>|\1|" | __epm_filter_out_base_alt_reqs
                 fi
                 return
             fi
@@ -17744,7 +17822,8 @@ case $PMTYPE in
             a='' dpkg -s $pkg_names | grep "^Depends:" | sed "s|^Depends:||g"
             return
         else
-            CMD="apt-cache depends"
+            set_aptcache
+            CMD="$APTCACHE depends"
         fi
         ;;
     emerge)
@@ -18475,7 +18554,8 @@ local CMD
 local string="$*"
 case $PMTYPE in
     apt-rpm|apt-dpkg)
-        CMD="apt-cache search --"
+        set_aptcache
+        CMD="$APTCACHE search --"
         ;;
     apm-rpm)
         docmd apm system search -- $string
@@ -19489,11 +19569,36 @@ __ak_apt_parse_version()
     echo "$v $bt"
 }
 
+__ak_setup_apt_cache()
+{
+    __ak_is_dnf || set_aptcache --tmpcache
+}
+
+__ak_apt_cache()
+{
+    a='' ${APTCACHE:-apt-cache} $__EPM_APT_REPO_OPTIONS "$@"
+}
+
+__ak_repo_ids_name=''
+__ak_repo_ids=''
+
+__ak_remember_repo_ids()
+{
+    __ak_is_dnf && return 0
+    __ak_repo_ids_name=''
+    __ak_repo_ids="$(__ak_apt_repo_ids "$1")"
+    __ak_repo_ids_name="$1"
+}
+
 __ak_apt_repo_ids()
 {
     local id
-    a='' apt-cache $__EPM_APT_REPO_OPTIONS pkgnames "$1#" 2>/dev/null | while read -r id ; do
-        a='' apt-cache $__EPM_APT_REPO_OPTIONS policy "$id" 2>/dev/null | grep -q -w 'pkglist$' && echo "$id"
+    if [ -n "$__ak_repo_ids_name" ] && [ "$1" = "$__ak_repo_ids_name" ] ; then
+        [ -z "$__ak_repo_ids" ] || echo "$__ak_repo_ids"
+        return 0
+    fi
+    __ak_apt_cache pkgnames "$1#" 2>/dev/null | while read -r id ; do
+        __ak_apt_cache policy "$id" 2>/dev/null | grep -q -w 'pkglist$' && echo "$id"
     done
 }
 
@@ -19516,7 +19621,7 @@ __ak_repo_kernels()
         return
     fi
     local name id
-    for name in $(a='' apt-cache $__EPM_APT_REPO_OPTIONS pkgnames 'kernel-image-' 2>/dev/null | grep '#' | grep -v -- '-debuginfo#' | sed -e 's|#.*||' | sort -u) ; do
+    for name in $(__ak_apt_cache pkgnames 'kernel-image-' 2>/dev/null | grep '#' | grep -v -- '-debuginfo#' | sed -e 's|#.*||' | sort -u) ; do
         for id in $(__ak_apt_repo_ids "$name") ; do
             echo "$name $(__ak_apt_parse_version "${id#*#}")"
         done
@@ -19535,7 +19640,7 @@ __ak_repo_modules()
         [ "$(__ak_apt_parse_version "${id#*#}" | cut -d' ' -f1)" = "$version" ] && echo "$id"
     done | head -n1)"
     [ -n "$id" ] || return 0
-    a='' apt-cache $__EPM_APT_REPO_OPTIONS whatdepends "$id" 2>/dev/null | grep "kernel-modules-.*-$flavour#" | \
+    __ak_apt_cache whatdepends "$id" 2>/dev/null | grep "kernel-modules-.*-$flavour#" | \
         sed -e 's|-[^-]*-[^-]*$||' -e 's|^ *||' | sort -u | while read -r id ; do
             echo "${id%%#*} $(__ak_apt_parse_version "${id#*#}" | cut -d' ' -f1)"
     done
@@ -19874,6 +19979,7 @@ epm_alt_update_kernel()
         shift
     done
     [ -n "$release_arg" ] && __ak_parse_release "$release_arg"
+    __ak_setup_apt_cache
 
     if [ -n "$set_default" ] ; then
         __ak_set_default_kernel "$set_default"
@@ -19923,6 +20029,7 @@ epm_alt_update_kernel()
 
     # get available kernels, switch to the next flavour if the current one is not available
     local kernels
+    __ak_remember_repo_ids "kernel-image-$kernel_flavour"
     kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
     if [ -z "$kernels" ] ; then
         info 'There are no available kernels with flavour $kernel_flavour'
@@ -19935,6 +20042,7 @@ epm_alt_update_kernel()
         kernel_flavour="$(__ak_next_flavours "$current_kver" | tail -n1)"
         [ -n "$kernel_flavour" ] || fatal "No newer flavours found. Use -t to select another flavour."
         info 'Upgrade to the next available flavour $kernel_flavour'
+        __ak_remember_repo_ids "kernel-image-$kernel_flavour"
         kernels="$(__ak_repo_versions "kernel-image-$kernel_flavour")"
     fi
 
@@ -22929,17 +23037,18 @@ case "$BASEDISTRNAME:$PMTYPE" in
     "alt:apt-rpm"|"alt:apm-rpm")
         [ -n "$@" ] || fatal "Missed package name or some provides"
         pkg="$(print_name "$@")"
+        set_aptcache
 
         if [ -z "$verbose" ] ; then
-            showcmd apt-cache whatdepends $pkg
+            showcmd $APTCACHE whatdepends $pkg
             if [ -n "$short" ] ; then
-                a= apt-cache whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)" | sed -e 's|[@:].*||' -e "s|-[0-9].*||g" -e 's|^ *||' -e 's/\.32bit//g'
+                a= $APTCACHE whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)" | sed -e 's|[@:].*||' -e "s|-[0-9].*||g" -e 's|^ *||' -e 's/\.32bit//g'
             else
-                a= apt-cache whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)"
+                a= $APTCACHE whatdepends $pkg | grep "^  [^ ]" | sed -e "s|[0-9]*:||" | grep -E -v "(i586-|-debuginfo)"
             fi
             return
         fi
-        CMD="apt-cache whatdepends"
+        CMD="$APTCACHE whatdepends"
         docmd $CMD $pkg
         return
         ;;
@@ -22951,10 +23060,12 @@ pkg="$(print_name $pkg_names)"
 
 case $PMTYPE in
     apt-rpm)
-        CMD="apt-cache whatdepends"
+        set_aptcache
+        CMD="$APTCACHE whatdepends"
         ;;
     apt-dpkg|aptitude-dpkg)
-        CMD="apt-cache rdepends"
+        set_aptcache
+        CMD="$APTCACHE rdepends"
         ;;
     aptitude-dpkg)
         CMD="aptitude why"
@@ -23039,7 +23150,8 @@ __epm_whatprovides_installed()
         *-dpkg)
             # get providers list from apt-cache and filter to installed
             local providers
-            providers="$(apt-cache showpkg $pkg 2>/dev/null | sed -n '/^Reverse Provides:/,$ {/^Reverse Provides:/d; p}' | awk '{print $1}' | sort -u)"
+            set_aptcache
+            providers="$($APTCACHE showpkg $pkg 2>/dev/null | sed -n '/^Reverse Provides:/,$ {/^Reverse Provides:/d; p}' | awk '{print $1}' | sort -u)"
             [ -n "$providers" ] || return 1
             local p
             for p in $providers ; do

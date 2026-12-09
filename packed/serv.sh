@@ -34,7 +34,7 @@ SHAREDIR=$PROGDIR
 # will replaced with /etc/eepm during install
 CONFIGDIR=$PROGDIR/../etc
 
-EPMVERSION="3.64.75"
+EPMVERSION="3.64.76"
 
 # package, single (file), pipe, git
 EPMMODE="package"
@@ -565,6 +565,16 @@ set_sudo()
         return "$SUDO_TESTED"
     fi
 
+    if [ "$nofail" = "preview" ] ; then
+        # Show the intended escalation without invoking sudo or asking for credentials.
+        SUDO="$SUDO_CMD"
+        if ! is_command $SUDO_CMD && is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
+            SUDO="run0"
+        fi
+        SUDO_TESTED="0"
+        return 0
+    fi
+
     if ! is_command $SUDO_CMD ; then
         if is_command run0 && [ -r /dev/tty ] && [ -w /dev/tty ] ; then
             SUDO="run0"
@@ -611,6 +621,30 @@ set_sudo()
 sudo_allowed()
 {
     set_sudo nofail
+}
+
+APTCACHE=''
+set_aptcache()
+{
+    [ -n "$APTCACHE" ] && return 0
+    APTCACHE='apt-cache'
+    is_root && return 0
+    [ -d /var/cache/apt ] || return 0
+    [ -r /var/cache/apt/pkgcache.bin ] && return 0
+    # temporary apt config (-c) has its own cache
+    [ -n "$__EPM_APT_REPO_OPTIONS" ] && return 0
+    # -N: do not extend the cached sudo password (sudo >= 1.9; with older sudo the check fails)
+    if [ -z "$EPMNOSUDO" ] && is_command $SUDO_CMD && $SUDO_CMD -n -N true 2>/dev/null ; then
+        APTCACHE="$SUDO_CMD -n -N apt-cache"
+        return 0
+    fi
+    [ "$1" = "--tmpcache" ] || return 0
+    [ -z "$APT_CONFIG" ] || return 0
+    local dir
+    dir="$(mktemp -d "${BIGTMPDIR:-/var/tmp}/eepm-apt-cache.XXXXXX")" || return 0
+    remove_on_exit "$dir"
+    printf 'Dir::Cache::pkgcache "%s";\nDir::Cache::srcpkgcache "%s";\n' "$dir/pkgcache.bin" "$dir/srcpkgcache.bin" > "$dir/apt.conf" || return 0
+    export APT_CONFIG="$dir/apt.conf"
 }
 
 withtimeout()
@@ -1589,7 +1623,9 @@ serv_disable()
 {
     local SERVICE="$1"
 
-    is_service_autostart $SERVICE || { info 'Service $SERVICE already disabled for startup' && return ; }
+    if [ -z "$show_command_only" ] ; then
+        is_service_autostart $SERVICE || { info 'Service $SERVICE already disabled for startup' && return ; }
+    fi
 
     case $SERVICETYPE in
         service-chkconfig|service-upstart)
@@ -1629,7 +1665,7 @@ serv_edit()
             # editing only a drop-in is pointless for a unit that already lives in
             # /etc/systemd/system, so edit the full file there (unless args given)
             if [ -z "$*" ] ; then
-                case "$($SYSTEMCTL show -p FragmentPath "$SERVICE" 2>/dev/null | sed -e 's|.*=||')" in
+                case "$($SYSTEMCTL $SYSTEMCTL_ARGS show -p FragmentPath "$SERVICE" 2>/dev/null | sed -e 's|.*=||')" in
                     /etc/systemd/system/*)
                         set -- --full
                         ;;
@@ -1638,12 +1674,12 @@ serv_edit()
 
             # remember if the service is running, to apply the change afterwards
             local wasactive=''
-            $SYSTEMCTL is-active --quiet "$SERVICE" 2>/dev/null && wasactive=1
+            $SYSTEMCTL $SYSTEMCTL_ARGS is-active --quiet "$SERVICE" 2>/dev/null && wasactive=1
 
             # systemctl edit is interactive and uses $SYSTEMD_EDITOR/$EDITOR/$VISUAL;
             # preserve those variables when elevating privileges
-            local sudoenv=''
-            [ "$SYSTEMCTL_RUNNER" = "docmd" ] || set_sudo
+            local SUDO='' sudoenv=''
+            [ "$SYSTEMCTL_RUNNER" = "docmd" ] || set_sudo ${show_command_only:+preview}
             case "$SUDO" in
                 sudo*) sudoenv='--preserve-env=SYSTEMD_EDITOR,EDITOR,VISUAL' ;;
                 run0)
@@ -1654,11 +1690,11 @@ serv_edit()
             esac
 
             # systemctl edit reloads the systemd manager (daemon-reload) by itself
-            docmd $SUDO $sudoenv $SYSTEMCTL edit "$@" "$SERVICE" || return
+            docmd $SUDO $sudoenv $SYSTEMCTL $SYSTEMCTL_ARGS edit "$@" "$SERVICE" || return
 
             # the new unit settings take effect only after a restart
             if [ -n "$wasactive" ] ; then
-                info "Restarting $SERVICE to apply the changes ..."
+                [ -n "$show_command_only" ] || info "Restarting $SERVICE to apply the changes ..."
                 run_systemctl restart "$SERVICE"
             fi
             ;;
@@ -1675,7 +1711,9 @@ serv_enable()
 {
     local SERVICE="$1"
 
-    is_service_autostart $SERVICE && info 'Service $SERVICE is already enabled for startup' && return
+    if [ -z "$show_command_only" ] ; then
+        is_service_autostart $SERVICE && info 'Service $SERVICE is already enabled for startup' && return
+    fi
 
     case $SERVICETYPE in
         service-chkconfig)
@@ -1700,8 +1738,10 @@ serv_enable()
             sudocmd rc-update add $1 default
             ;;
         runit)
-            assure_exists $SERVICE
-            [ -r "/etc/sv/$SERVICE" ] || fatal "Can't find /etc/sv/$SERVICE"
+            if [ -z "$show_command_only" ] ; then
+                assure_exists $SERVICE
+                [ -r "/etc/sv/$SERVICE" ] || fatal "Can't find /etc/sv/$SERVICE"
+            fi
             sudocmd ln -s /etc/sv/$SERVICE /var/service/
             ;;
         *)
@@ -1719,6 +1759,10 @@ serv_exists()
 
     case $SERVICETYPE in
         systemd)
+            if [ -n "$show_command_only" ] ; then
+                run_systemctl cat "$SERVICE" "$@"
+                return
+            fi
             # too direct way: test -s /lib/systemd/system/dm.service
             run_systemctl cat "$SERVICE" "$@" >/dev/null 2>/dev/null
             ;;
@@ -1756,7 +1800,7 @@ serv_list()
             sudocmd service --status-all
             ;;
         systemd)
-            if [ -n "$short" ] ; then
+            if [ -n "$short" ] && [ -z "$show_command_only" ] ; then
                 run_systemctl list-units --type=service "$@" | grep '\.service' | sed -e 's|\.service.*||' -e 's|^ *||'
             else
                 run_systemctl list-units --type=service "$@"
@@ -1766,6 +1810,10 @@ serv_list()
             sudocmd rc-status
             ;;
         *)
+            if [ -n "$show_command_only" ] ; then
+                serv_list_all "$@"
+                return
+            fi
             # hack to improve list speed
             [ "$UID" = 0 ] || { sudocmd $PROGDIR/serv --quiet list ; return ; }
             for i in $(quiet=1 serv_list_all) ; do
@@ -1779,6 +1827,19 @@ serv_list()
 
 serv_list_all()
 {
+    if [ -n "$show_command_only" ] ; then
+        case $SERVICETYPE in
+            service-chkconfig|service-upstart)
+                sudocmd chkconfig --list
+                [ -z "$ANYSERVICE" ] || sudocmd anyservice --quiet list
+                return 0
+                ;;
+            service-initd|service-update)
+                sudocmd ls $INITDIR/
+                return
+                ;;
+        esac
+    fi
     case $SERVICETYPE in
         service-chkconfig|service-upstart)
             if [ -n "$short" ] ; then
@@ -1805,7 +1866,7 @@ serv_list_all()
             fi
             ;;
         systemd)
-            if [ -n "$short" ] ; then
+            if [ -n "$short" ] && [ -z "$show_command_only" ] ; then
                 run_systemctl list-unit-files --type=service "$@" | sed -e 's|\.service.*||' | grep -v 'unit files listed' | grep -v '^$'
             else
                 run_systemctl list-unit-files --type=service "$@"
@@ -1846,6 +1907,14 @@ serv_list_failed()
 
 serv_list_startup()
 {
+    if [ -n "$show_command_only" ] ; then
+        if [ "$SERVICETYPE" = "systemd" ] ; then
+            run_systemctl list-unit-files --type=service --state=enabled "$@"
+        else
+            serv_list_all "$@"
+        fi
+        return
+    fi
     case $SERVICETYPE in
         systemd)
             #sudocmd systemctl list-unit-files
@@ -1924,6 +1993,11 @@ serv_off()
 {
     local SERVICE="$1"
 
+    if [ -n "$show_command_only" ] ; then
+        serv_stop "$SERVICE" || return
+        serv_disable "$SERVICE"
+        return
+    fi
     is_service_running $SERVICE && { serv_stop $SERVICE || return ; }
     is_service_autostart $SERVICE || { info 'Service $SERVICE already disabled for startup' && return ; }
     serv_disable $SERVICE
@@ -1937,7 +2011,9 @@ serv_on()
     local SERVICE="$1"
     serv_enable "$SERVICE" || return
     # start if need
-    is_service_running $SERVICE && info 'Service $SERVICE is already running' && return
+    if [ -z "$show_command_only" ] ; then
+        is_service_running $SERVICE && info 'Service $SERVICE is already running' && return
+    fi
     serv_start $SERVICE
 }
 
@@ -2054,26 +2130,41 @@ is_service_running()
     # TODO: real status can be checked only with grep output
     case $SERVICETYPE in
         service-chkconfig|service-upstart)
-            if is_anyservice $1 ; then
-                OUTPUT="$(sudorun anyservice $1 status 2>/dev/null)" || return 1
-                echo "$OUTPUT" | grep -q "is stopped" && return 1
-                return 0
-            fi
-            OUTPUT="$(sudorun service $1 status 2>/dev/null)" || return 1
-            echo "$OUTPUT" | grep -q "is stopped" && return 1
-            return 0
+            local service_cmd=service
+            is_anyservice "$SERVICE" && service_cmd=anyservice
+            set -- "$service_cmd" "$SERVICE" status
             ;;
         service-initd|service-update)
-            sudorun $INITDIR/$1 status >/dev/null 2>/dev/null
+            set -- "$INITDIR/$SERVICE" status
             ;;
         systemd)
-            $SYSTEMCTL $SYSTEMCTL_ARGS status $1 >/dev/null 2>/dev/null
+            if [ -n "$show_command_only" ] ; then
+                run_systemctl is-active --quiet "$SERVICE"
+            else
+                $SYSTEMCTL $SYSTEMCTL_ARGS is-active --quiet "$SERVICE" >/dev/null 2>&1
+            fi
+            return
             ;;
         runit)
-            sudorun sv status "$SERVICE" >/dev/null 2>/dev/null
+            set -- sv status "$SERVICE"
             ;;
         *)
             fatal "Have no suitable command for $SERVICETYPE in is_service_running()"
+            ;;
+    esac
+
+    if [ -n "$show_command_only" ] ; then
+        sudocmd "$@"
+        return
+    fi
+
+    case $SERVICETYPE in
+        service-chkconfig|service-upstart)
+            OUTPUT="$(sudorun "$@" 2>/dev/null)" || return 1
+            ! echo "$OUTPUT" | grep -q "is stopped"
+            ;;
+        *)
+            sudorun "$@" >/dev/null 2>&1
             ;;
     esac
 }
@@ -2109,7 +2200,9 @@ is_service_autostart()
 
 serv_status()
 {
-    is_service_autostart $1 && echo "Service $1 is scheduled to run on startup" || echo "Service $1 will NOT run on startup"
+    if [ -z "$show_command_only" ] ; then
+        is_service_autostart $1 && echo "Service $1 is scheduled to run on startup" || echo "Service $1 will NOT run on startup"
+    fi
 
     local SERVICE="$1"
     shift
@@ -2122,7 +2215,7 @@ serv_status()
             fi
             sudocmd service $SERVICE status "$@"
             ;;
-        service-update)
+        service-initd|service-update)
             sudocmd $INITDIR/$SERVICE status "$@"
             ;;
         systemd)
@@ -2217,7 +2310,9 @@ serv_try_restart()
             ;;
         *)
             info "Fallback to restart..."
-            is_service_running $SERVICE || { info "Service $SERVICE is not running, restart skipping…" ; return 0 ; }
+            if [ -z "$show_command_only" ] ; then
+                is_service_running $SERVICE || { info "Service $SERVICE is not running, restart skipping…" ; return 0 ; }
+            fi
             serv_restart "$SERVICE" "$@"
             ;;
     esac
@@ -2235,14 +2330,13 @@ serv_usage()
     local SERVICE="$1"
     shift
     case $SERVICETYPE in
-        service-chkconfig|service-upstart)
+        service-chkconfig|service-upstart|service-initd|service-update)
             # CHECKME: many services print out usage in stderr, it conflicts with printout command
-            #sudocmd service $SERVICE 2>&1
-            sudorun service $SERVICE 2>&1
-            ;;
-        service-initd|service-update)
-            #sudocmd /etc/init.d/$SERVICE 2>&1
-            sudorun service $SERVICE 2>&1
+            if [ -n "$show_command_only" ] ; then
+                sudocmd service "$SERVICE" 2>&1
+            else
+                sudorun service "$SERVICE" 2>&1
+            fi
             ;;
         systemd)
             run_systemctl "$SERVICE" 2>&1
@@ -3601,7 +3695,7 @@ done
 serv_main()
 {
 
-INITDIR=/etc/init.d
+INITDIR=${INITDIR:-/etc/init.d}
 
 check_tty
 
@@ -3638,6 +3732,7 @@ ANYSERVICE=$(print_command_path anyservice)
 # TODO: done it on anyservice part
 is_anyservice()
 {
+    [ -n "$show_command_only" ] && return 1
     [ -n "$ANYSERVICE" ] || return
     [ -n "$1" ] || return
     # check if anyservice is exists and checkd returns true
@@ -3818,6 +3913,7 @@ check_option()
 # Check if daemon-reload is needed and run it automatically
 check_daemon_reload()
 {
+        [ -n "$show_command_only" ] && return 0
         local service="$1"
         [ -z "$service" ] && return 0
         # Check NeedDaemonReload property (read-only, no sudo needed)
@@ -3876,6 +3972,23 @@ for opt in "$@" ; do
     [ -z "$service_name" ] && service_name=$opt && continue
     params="$params $opt"
 done
+
+if [ -n "$show_command_only" ] ; then
+    docmd()
+    {
+        showcmd "$*$EXTRA_SHOWDOCMD"
+        return 0
+    }
+
+    sudocmd()
+    {
+        set_sudo preview
+        showcmd "${SUDO:+$SUDO }$*"
+        return 0
+    }
+
+    sudorun() { :; }
+fi
 
 if [ "$systemctl_scope" = "user" ]; then
     if [ "$SERVICETYPE" != "systemd" ]; then
