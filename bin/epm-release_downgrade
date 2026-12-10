@@ -67,7 +67,7 @@ epm_release_downgrade()
     case $BASEDISTRNAME in
     "alt")
         [ "$PMTYPE" = "apt-rpm" ] || fatal 'Release switching on ALT is supported only with apt-rpm (not $PMTYPE) yet'
-        __epm_ru_update || fatal
+        DISTRVERSION="$(__normalize_alt_release "$DISTRVERSION")"
 
         # try to detect current release by repo
         if [ "$DISTRVERSION" = "Sisyphus" ] || [ "$DISTRVERSION" = "Deferred" ] || [ -z "$DISTRVERSION" ] ; then
@@ -82,18 +82,18 @@ epm_release_downgrade()
         TARGET=""
         [ -n "$3" ] && fatal "Too many args: $*"
         if [ -n "$2" ] ; then
-            DISTRVERSION="$1"
+            DISTRVERSION="$(__normalize_alt_release "$1")"
             info "Force current distro version as $DISTRVERSION"
             TARGET="$2"
         elif [ -n "$1" ] ; then
             TARGET="$1"
         fi
 
-        [ -n "$TARGET" ] || TARGET="$(get_prev_release $DISTRVERSION)"
+        TARGET="$(__normalize_alt_release "$TARGET")"
+        [ -n "$TARGET" ] || TARGET="$(get_prev_release "$DISTRVERSION")"
 
-        __alt_repofix
-
-        __switch_alt_to_distro $DISTRVERSION $TARGET && info 'Done. The system has been successfully downgraded to the previous release $TARGET.'
+        __switch_alt_to_distro "$DISTRVERSION" "$TARGET" || return
+        info 'Done. The system has been successfully downgraded to the previous release $TARGET.'
 
         return 0
         ;;

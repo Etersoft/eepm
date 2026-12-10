@@ -328,11 +328,121 @@ __do_upgrade()
     fatal 'Check the errors and run "# epm release-upgrade $TO" after fix.'
 }
 
+__normalize_alt_release()
+{
+    case "$1" in
+        sisyphus) echo Sisyphus ;;
+        deferred) echo Deferred ;;
+        *) printf '%s\n' "$1" ;;
+    esac
+}
+
+# Each row lists a source branch, its migration procedure and the available
+# targets for that procedure. A dash preserves the legacy source-only cases.
+__alt_release_routes()
+{
+    EPM_RELEASE_FROM="$1" awk '
+        $1 == ENVIRON["EPM_RELEASE_FROM"] {
+            for (i = 3; i <= NF; i++)
+                print $2, $i
+        }
+    ' <<'EOF'
+p6        upgrade_p7               - p7
+t6        upgrade_p7               p7
+c6        upgrade_p7               c7
+p7        upgrade_p8               - p8
+t7        upgrade_p8               p8
+c7        upgrade_p8               c8
+c8        upgrade_c8               - c8.1 c8.2
+c8.1      upgrade_c8               - c8.2
+c8.2      upgrade_c8               -
+p8        switch_p8_to_c8          c8 c8.1 c8.2
+p8        upgrade_p9               - p9
+t8        upgrade_p9               p9
+c8        upgrade_p9               c9 p9
+c8.1      upgrade_p9               p9
+c8.2      upgrade_p9               p9
+p9        upgrade_p9               p9 c9f2
+p9        upgrade_p10              - p10
+p10       upgrade_p10              p10
+p10       upgrade_p11              p11
+c10f1     upgrade_c10              c10f2
+c10f2     upgrade_c10              c10f3
+p9        downgrade_p8             p8
+c8.1      downgrade_p8             c8 p8
+p8        downgrade_p8             p8
+p9        downgrade_to_c8          c8 c8.1 c8.2
+p10       downgrade_p9             p9
+p11       downgrade_p9             p9
+Sisyphus  downgrade_rolling        p8 p9 p10 p11 c8 c8.1 c9f2 c10f1 c10f2 c10f3
+Deferred  downgrade_rolling        p8 p9 p10 p11 c8 c8.1 c9f2 c10f1 c10f2 c10f3
+p11       upgrade_p11_to_deferred  Deferred
+p8        switch_rolling           Sisyphus Deferred
+p9        switch_rolling           Sisyphus Deferred
+p10       switch_rolling           Sisyphus Deferred
+p11       switch_rolling           Sisyphus
+Sisyphus  switch_rolling           Sisyphus Deferred
+Deferred  switch_rolling           Deferred Sisyphus
+EOF
+}
+
+# Rank partial names and misspellings using a case-insensitive edit distance.
+__alt_release_suggestions()
+{
+    EPM_RELEASE_QUERY="$1" awk '
+        function distance(query, target,    row, i, j, diagonal, above, cost) {
+            for (j = 0; j <= length(target); j++)
+                row[j] = j
+            for (i = 1; i <= length(query); i++) {
+                diagonal = row[0]
+                row[0] = i
+                for (j = 1; j <= length(target); j++) {
+                    above = row[j]
+                    cost = diagonal + (substr(query, i, 1) != substr(target, j, 1))
+                    if (cost > above + 1)
+                        cost = above + 1
+                    if (cost > row[j - 1] + 1)
+                        cost = row[j - 1] + 1
+                    row[j] = cost
+                    diagonal = above
+                }
+            }
+            return row[length(target)]
+        }
+        BEGIN { query = tolower(ENVIRON["EPM_RELEASE_QUERY"]) }
+        NF == 2 && $2 != "-" && length(query) {
+            target = tolower($2)
+            score = distance(query, target)
+            if (index(target, query) == 1 || score <= 1 + (length(query) >= 5))
+                print score, $2
+        }
+    ' | LC_ALL=C sort -k1,1n -k2,2 -u | head -n 3 | cut -d ' ' -f 2 | paste -sd ' ' -
+}
+
 # TODO: install new conf without signs?
 __switch_alt_to_distro()
 {
     local TO="$2"
     local FROM="$1"
+    local routes route
+    routes="$(__alt_release_routes "$FROM")"
+    route="$(printf '%s\n' "$routes" | EPM_RELEASE_TARGET="${TO:--}" awk '
+        $2 == ENVIRON["EPM_RELEASE_TARGET"] { print $1; exit }
+    ')"
+    if [ -z "$route" ] || [ "$TO" = "-" ] ; then
+        if [ "$FROM" = "$TO" ] ; then
+            info 'It seems your system is already $DISTRNAME $TO'
+        else
+            warning 'Have no idea how to switch from $DISTRNAME $FROM to $DISTRNAME $TO.'
+            local similar
+            similar="$(printf '%s\n' "$routes" | __alt_release_suggestions "$TO")"
+            [ -z "$similar" ] || warning 'Did you mean one of these targets? $similar'
+        fi
+        return 1
+    fi
+
+    __epm_ru_update || fatal
+    __alt_repofix
     info
 
     local repo_already_switched=""
@@ -343,8 +453,8 @@ __switch_alt_to_distro()
 
     try_change_alt_repo
 
-    case "$*" in
-        "p6"|"p6 p7"|"t6 p7"|"c6 c7")
+    case "$route" in
+        upgrade_p7)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -356,7 +466,7 @@ __switch_alt_to_distro()
             docmd epm update-kernel
             info "Run epm release-upgrade again for update to p8"
             ;;
-        "p7"|"p7 p8"|"t7 p8"|"c7 c8")
+        upgrade_p8)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -369,7 +479,7 @@ __switch_alt_to_distro()
             docmd epm update-kernel || fatal
             info "Run epm release-upgrade again for update to p9"
             ;;
-        "c8"|"c8.1"|"c8.2"|"c8 c8.1"|"c8.1 c8.2"|"c8 c8.2")
+        upgrade_c8)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -381,7 +491,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        "p8 c8"|"p8 c8.1"|"p8 c8.2")
+        switch_p8_to_c8)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -398,7 +508,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        "p8"|"p8 p9"|"t8 p9"|"c8 c9"|"c8 p9"|"c8.1 p9"|"c8.2 p9"|"p9 p9"|"p9 c9f2")
+        upgrade_p9)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -415,7 +525,7 @@ __switch_alt_to_distro()
             docmd epm update-kernel || fatal
             info "Run epm release-upgrade again for update to p10"
             ;;
-        "p9"|"p9 p10"|"p10 p10")
+        upgrade_p10)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info "Upgrade all packages to current $FROM repository"
@@ -430,7 +540,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel -t std-def || fatal
             ;;
-        "p10 p11")
+        upgrade_p11)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info "Upgrade all packages to current $FROM repository"
@@ -446,7 +556,7 @@ __switch_alt_to_distro()
             # will update to kernel 6.6
             docmd epm update-kernel -t 6.12 || fatal
             ;;
-        "c10f1 c10f2"|"c10f2 c10f3")
+        upgrade_c10)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info "Upgrade all packages to current $FROM repository"
@@ -463,7 +573,7 @@ __switch_alt_to_distro()
             # will update to kernel 6.6
             docmd epm update-kernel || fatal
             ;;
-        "p9 p8"|"c8.1 c8"|"c8.1 p8"|"p8 p8")
+        downgrade_p8)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -479,7 +589,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "p9 c8"|"p9 c8.1"|"p9 c8.2")
+        downgrade_to_c8)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -495,7 +605,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "p10 p9"|"p11 p9")
+        downgrade_p9)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -507,8 +617,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "Sisyphus p8"|"Sisyphus p9"|"Sisyphus p10"|"Sisyphus p11"|"Sisyphus c8"|"Sisyphus c8.1"|"Sisyphus c9f2"|"Sisyphus c10f1"|"Sisyphus c10f2"|"Sisyphus c10f3"|\
-        "Deferred p8"|"Deferred p9"|"Deferred p10"|"Deferred p11"|"Deferred c8"|"Deferred c8.1"|"Deferred c9f2"|"Deferred c10f1"|"Deferred c10f2"|"Deferred c10f3")
+        downgrade_rolling)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -521,7 +630,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "p11 Deferred")
+        upgrade_p11_to_deferred)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info 'Upgrade all packages to current $FROM repository'
@@ -541,8 +650,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        "p8 Sisyphus"|"p9 Sisyphus"|"p10 Sisyphus"|"p11 Sisyphus"|"Sisyphus Sisyphus"|\
-        "p8 Deferred"|"p9 Deferred"|"p10 Deferred"|"Deferred Deferred"|"Sisyphus Deferred"|"Deferred Sisyphus")
+        switch_rolling)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -567,16 +675,6 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        *)
-            if [ "$FROM" = "$TO" ] ; then
-                info 'It seems your system is already $DISTRNAME $TO'
-            else
-                warning 'Unknown distro version. Have no idea how to switch from $DISTRNAME $FROM to $DISTRNAME $TO.'
-            fi
-            end_change_alt_repo
-            info "Try run f.i. '# epm release-upgrade p10' or '# epm release-downgrade p9' or '# epm release-upgrade Deferred' or '# epm release-upgrade Sisyphus'"
-            info "Also possible you need install altlinux-release-p? package for correct distro version detecting"
-            return 1
     esac
     docmd epm clean
     docmd epm update
@@ -636,18 +734,18 @@ __fedora_release_upgrade()
 epm_release_upgrade()
 {
     local offline_upgrade=''
-    local i args=''
+    local i
     for i in "$@" ; do
+        shift
         case "$i" in
             --offline)
                 offline_upgrade=1
                 ;;
             *)
-                args="$args $i"
+                set -- "$@" "$i"
                 ;;
         esac
     done
-    set -- $args
 
     assure_root
     assure_safe_run
@@ -662,7 +760,7 @@ epm_release_upgrade()
     "alt")
         [ "$PMTYPE" = "apt-rpm" ] || fatal 'Release switching on ALT is supported only with apt-rpm (not $PMTYPE) yet'
         [ "$FULLDISTRNAME" = "ALT Atomic" ] && fatal "Use epm upgrade for update to the new image."
-        __epm_ru_update || fatal
+        DISTRVERSION="$(__normalize_alt_release "$DISTRVERSION")"
 
         # TODO: remove this hack (or move it to distro_info)
         # try to detect current release by repo
@@ -678,26 +776,22 @@ epm_release_upgrade()
         TARGET=""
         [ -n "$3" ] && fatal 'Too many args: $*'
         if [ -n "$2" ] ; then
-            DISTRVERSION="$1"
+            DISTRVERSION="$(__normalize_alt_release "$1")"
             info 'Force current distro version as $DISTRVERSION'
             TARGET="$2"
         elif [ -n "$1" ] ; then
             TARGET="$1"
         fi
 
-        case "$TARGET" in
-            deferred) TARGET="Deferred" ;;
-            sisyphus) TARGET="Sisyphus" ;;
-        esac
+        TARGET="$(__normalize_alt_release "$TARGET")"
 
         [ "$TARGET" = "Sisyphus" ] && info "Check also https://www.altlinux.org/Update/Sisyphus"
         [ "$TARGET" = "Deferred" ] && info "Check also https://www.altlinux.org/Update/Sisyphus"
 
-        [ -n "$TARGET" ] || TARGET="$(get_next_release $DISTRVERSION)"
+        [ -n "$TARGET" ] || TARGET="$(get_next_release "$DISTRVERSION")"
 
-        __alt_repofix
-
-        __switch_alt_to_distro $DISTRVERSION $TARGET && info 'Done. The system has been successfully upgraded to the next release $TO.'
+        __switch_alt_to_distro "$DISTRVERSION" "$TARGET" || return
+        info 'Done. The system has been successfully upgraded to the next release $TARGET.'
 
         return 0
         ;;
