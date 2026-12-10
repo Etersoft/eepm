@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     container:
       image: alt:sisyphus
 
@@ -20,6 +21,7 @@ jobs:
 
     steps:
       - name: install packages
+        timeout-minutes: 10
         run: |
             sed -i 's|http://ftp.altlinux.org/pub/distributions/ALTLinux|http://download.etersoft.ru/pub/ALTLinux|g' \
               /etc/apt/sources.list.d/alt.list
@@ -29,8 +31,10 @@ jobs:
             epm --auto install etersoft-build-utils rpm-build-intro su sudo gear glibc-pthread
 
       - uses: actions/checkout@v2
+        timeout-minutes: 5
 
       - name: build
+        timeout-minutes: 5
         run: |
             echo "%_allow_root_build 1" > ${HOME}/.rpmmacros
             echo "%_topdir ${HOME}/RPM" >> ${HOME}/.rpmmacros
@@ -38,10 +42,12 @@ jobs:
             rpmbb
 
       - name: install
+        timeout-minutes: 5
         run: |
             apt-get install -y ${HOME}/RPM/RPMS/noarch/eepm-3*.rpm
             epm update
 
       - name: testsuite
+        timeout-minutes: 10
         run: |
             tests/test_all.sh

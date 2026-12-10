@@ -22,9 +22,10 @@ set -o pipefail
 bash "$(dirname "$0")/test_exclude_hold.sh"
 bash "$(dirname "$0")/test_serv_show_command_only.sh"
 
-# removing $TESTPKG2 (erc) also removes etersoft-build-utils installed by CI,
-# install packages needed by epm explicitly so autoremove keeps them
+# Removing erc also removes etersoft-build-utils. APT-RPM keeps its already
+# installed dependencies marked as automatic even after an explicit install.
 epm --auto install curl gettext
+epm mark manual curl gettext
 
 # Section 1: Basic info commands (never break the system)
 epm --version
@@ -63,6 +64,10 @@ done
 epm --auto autoremove
 
 epm --auto autoremove --direct
+
+for cmd in curl gettext envsubst ; do
+    command -v "$cmd"
+done
 
 epm --auto autoorphans
 
