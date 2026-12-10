@@ -7,6 +7,7 @@ TESTDIR="$(mktemp -d)"
 trap 'rm -rf "$TESTDIR"' EXIT
 mkdir -p "$TESTDIR/macros.d"
 APT_ALL_SOURCES_LIST="$TESTDIR/sources.list"
+FULLDISTRNAME=ALTLinux
 load_helper() { :; }
 fatal() { echo "FATAL: $*" >&2; exit 1; }
 info() { :; }
@@ -189,6 +190,21 @@ for command in epm_release_upgrade epm_release_downgrade ; do
         [ "$(sed -n '2p' "$TESTDIR/steps")" = 'switch Deferred' ]
     )
 done
+
+# Ximper switches repositories without replacing its APT configuration or branding.
+(
+    FULLDISTRNAME="Etersoft Ximper"
+    DISTRVERSION=Sisyphus
+    write_repo Sisyphus
+    : > "$TESTDIR/steps"
+    epm_release_downgrade Deferred
+    grep -qx 'switch Deferred' "$TESTDIR/steps"
+    grep -qx 'epm --no-remove downgrade' "$TESTDIR/steps"
+    grep -qx 'epm --no-remove update-kernel' "$TESTDIR/steps"
+    if grep -Eq '^epm (install|fix|upgrade|remove)( |$)' "$TESTDIR/steps" ; then
+        fatal 'Ximper entered the generic release package replacement'
+    fi
+)
 
 # Suggestions use only valid transitions and do not start package operations.
 warning() { eval "echo \"$*\"" >&2; }
