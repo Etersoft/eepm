@@ -441,6 +441,10 @@ __switch_alt_to_distro()
         return 1
     fi
 
+    if [ "$FULLDISTRNAME" = "Etersoft Ximper" ] && [ "$TO" = "Deferred" ] ; then
+        route=downgrade_ximper
+    fi
+
     __epm_ru_update || fatal
     __alt_repofix
     info
@@ -649,6 +653,14 @@ __switch_alt_to_distro()
             __switch_repo_to "$TO"
             __check_system "$TO"
             docmd epm update-kernel || fatal
+            ;;
+        downgrade_ximper)
+            # Keep Ximper's apt-conf-deferred, branding and metapackages.
+            confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
+            __switch_repo_to "$TO"
+            end_change_alt_repo
+            docmd epm $force_yes $non_interactive --no-remove downgrade || fatal "Check the error and run '# epm downgrade'"
+            docmd epm --no-remove update-kernel || fatal
             ;;
         switch_rolling)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
