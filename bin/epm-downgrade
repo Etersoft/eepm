@@ -31,7 +31,7 @@ __epm_add_alt_apt_downgrade_preferences()
     set_sudo
     [ -r /etc/apt/preferences ] && fatal "/etc/apt/preferences already exists, check it and remove."
     sudo_remove_on_exit /etc/apt/preferences
-    cat <<EOF | sudocmd tee /etc/apt/preferences >/dev/null
+    cat <<EOF | sudocmd tee /etc/apt/preferences >/dev/null || return
 # classic repo
 Package: *
 Pin: release c=classic
@@ -62,7 +62,7 @@ __epm_add_deb_apt_downgrade_preferences()
     set_sudo
     [ -r /etc/apt/preferences ] && fatal "/etc/apt/preferences already exists, check it and remove"
     sudo_remove_on_exit /etc/apt/preferences
-    cat <<EOF | sudorun tee /etc/apt/preferences >/dev/null
+    cat <<EOF | sudorun tee /etc/apt/preferences >/dev/null || return
 Package: *
 Pin: release a=stable
 Pin-Priority: 1001
@@ -79,9 +79,13 @@ EOF
     return 0
 }
 
-__epm_remove_apt_downgrade_preferences()
+__epm_run_apt_downgrade()
 {
-    sudocmd rm -f /etc/apt/preferences
+    local status=0 cleanup_status=0
+    "$@" || status=$?
+    sudocmd rm -f /etc/apt/preferences || cleanup_status=$?
+    [ "$status" -eq 0 ] || return "$status"
+    return "$cleanup_status"
 }
 
 # archive/date [package1] [package2]
@@ -96,9 +100,7 @@ __epm_downgrade_to_alt_archive()
     load_helper epm-sh-backend
     load_helper epm-upgrade
     __use_tmp_apt_for_branch archive "$(echo "$DISTRVERSION" | tr '[:upper:]' '[:lower:]')" "$datestr" || return 1
-    epm_upgrade "$@"
-    __epm_remove_apt_downgrade_preferences
-    return
+    __epm_run_apt_downgrade epm_upgrade "$@"
 }
 
 __epm_downgrade_dnf()
@@ -184,8 +186,7 @@ __epm_downgrade_do()
         if [ -n "$pkg_names" ] ; then
             __epm_add_alt_apt_downgrade_preferences || return
             load_helper epm-install
-            (pkg_names=$(get_only_installed_packages $pkg_names) epm_install)
-            __epm_remove_apt_downgrade_preferences
+            (pkg_names=$(get_only_installed_packages $pkg_names) __epm_run_apt_downgrade epm_install)
         elif [ -n "$pkg_files" ] ; then
             load_helper epm-install
             local pkgs=''
@@ -199,8 +200,7 @@ __epm_downgrade_do()
         else
             __epm_add_alt_apt_downgrade_preferences || return
             load_helper epm-upgrade
-            epm_upgrade "$@"
-            __epm_remove_apt_downgrade_preferences
+            __epm_run_apt_downgrade epm_upgrade "$@"
         fi
         return
         ;;
@@ -217,11 +217,10 @@ __epm_downgrade_do()
         [ -n "$download_only" ] && APTOPTIONS="$APTOPTIONS -d"
         __epm_add_deb_apt_downgrade_preferences || return
         if [ -n "$pkg_filenames" ] ; then
-            sudocmd apt-get $APTOPTIONS install $pkg_filenames
+            __epm_run_apt_downgrade sudocmd apt-get $APTOPTIONS install $pkg_filenames
         else
-            sudocmd apt-get $APTOPTIONS dist-upgrade
+            __epm_run_apt_downgrade sudocmd apt-get $APTOPTIONS dist-upgrade
         fi
-        __epm_remove_apt_downgrade_preferences
         ;;
     yum-rpm)
         # can do update repobase automagically
