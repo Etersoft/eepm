@@ -387,7 +387,7 @@ __epm_play_install_one()
         if [ -n "$print_url" ] ; then
             local result=0
             __epm_play_run "$prescription" --run "$@" || result=$?
-            [ "$result" != 78 ] || echog '--print-url is not supported for $prescription.' >&2
+            [ "$result" != 78 ] || echog 'The --print-url option is not supported for $prescription.' >&2
             return "$result"
         fi
 
@@ -410,7 +410,7 @@ __epm_play_install_one()
             return 1
         fi
         if [ -n "$print_url" ] ; then
-            echog '--print-url is not supported for $prescription.' >&2
+            echog 'The --print-url option is not supported for $prescription.' >&2
             return 78
         fi
         __epm_play_run "$prescription" --run "$@" || fatal "There was some error during run $prescription script."
