@@ -95,7 +95,7 @@ __epm_addrepo_add_alt_repo()
 
     local i
     for i in $(get_archlist) ; do
-        epm repo add "rpm $sign $repourl/$i $comp"
+        epm repo add "rpm $sign $repourl/$i $comp" || return
     done
 
 }
@@ -721,9 +721,9 @@ __epm_addrepo_altlinux()
             epm install --scripts "https://download.etersoft.ru/pub/Etersoft/XimperLinux/Current/Additives/$DISTRARCH/RPMS.addon/ximper-repos-[0-9]*.$DISTRARCH.rpm"
             return 0
             ;;
-        deferred)
+        deferred|Deferred)
             __epm_addrepo_add_alt_repo "sisyphus" "https://download.etersoft.ru/pub Etersoft/Sisyphus/Deferred" "classic"
-            return 0
+            return
             ;;
         deferred.org)
             [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
