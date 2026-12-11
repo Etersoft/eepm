@@ -9,15 +9,21 @@ URL="https://trueconf.ru"
 
 . $(dirname $0)/common.sh
 
-warn_version_is_not_supported
+distr="$(epm print info -e)"
+case "$distr" in
+    ALTLinux/p11|ALTLinux/Sisyphus) ;;
+    *) warn_version_is_not_supported ;;
+esac
 
 distrversion=$(epm print info -v)
-case "$(epm print info -e)" in
-    ALTLinux/Sisyphus)
-        PKGURL="https://mirror.trueconf.ru/altlinux/p11/x86_64/RPMS.non-free/trueconf-server-${VERSION}*.x86_64.rpm"
-        ;;
-    ALTLinux/p11)
-        PKGURL="https://mirror.trueconf.ru/altlinux/p11/x86_64/RPMS.non-free/trueconf-server-${VERSION}*.x86_64.rpm"
+case "$distr" in
+    ALTLinux/p11|ALTLinux/Sisyphus)
+        repo="https://mirror.trueconf.ru/altlinux/p11/x86_64/RPMS.non-free"
+        if [ "$VERSION" = "*" ] ; then
+            PKGURL="$(eget --list --latest "$repo/" 'trueconf-server-*-altp11.x86_64.rpm')"
+        else
+            PKGURL="$repo/trueconf-server-$VERSION-altp11.x86_64.rpm"
+        fi
         ;;
     ALTLinux/p10)
         PKGURL="https://mirror.trueconf.ru/altlinux/p10/x86_64/RPMS.non-free/trueconf-server-${VERSION}*.x86_64.rpm"
@@ -48,6 +54,39 @@ case "$(epm print info -e)" in
         fatal "$(epm print info -e) is not supported"
 esac
 
-# TODO: repack?
-# --repack includes --noscripts
+[ -n "$PKGURL" ] || fatal "Can't get the TrueConf Server package URL"
+if [ -n "$print_url" ] ; then
+    printf '%s\n' "$PKGURL"
+    exit
+fi
+
+case "$distr: $EPM_OPTIONS " in
+    ALTLinux/Sisyphus:*' --download-only '*) ;;
+    ALTLinux/Sisyphus:*)
+        # The vendor builds for p11. Fetch missing versioned Boost packages
+        # from p11 together with the server, without adding a repository.
+        cd_to_temp_dir
+        [ -n "$PKGDIR" ] || fatal "Can't create a temporary directory for TrueConf Server"
+        eget -O trueconf-server.rpm "$PKGURL" || fatal "Can't download TrueConf Server"
+        requirements="$(a='' rpm -qp --requires trueconf-server.rpm)" || fatal "Can't read TrueConf Server requirements"
+        packages=""
+        for package in $(printf '%s\n' "$requirements" | awk '$1 ~ /^libboost_[a-z0-9_]+[0-9]+\.[0-9]+\.[0-9]+$/ {print $1}' | sort -u); do
+            epm installed "$package" >/dev/null 2>&1 || packages="$packages $package"
+        done
+        set --
+        if [ -n "$packages" ] ; then
+            boost_repo="https://mirror.yandex.ru/altlinux/p11/branch/x86_64/RPMS.classic/"
+            boost_rpms="$(eget --list "$boost_repo" 'libboost_*.x86_64.rpm')" ||
+                fatal "Can't list ALT p11 Boost packages"
+            for package in $packages; do
+                url="$(printf '%s\n' "$boost_rpms" | awk -F/ -v prefix="$package-" 'index($NF, prefix) == 1' | sort -V | tail -n 1)"
+                [ -n "$url" ] || fatal "Can't find $package in ALT p11"
+                set -- "$@" "$url"
+            done
+        fi
+        epm install "$PWD/trueconf-server.rpm" "$@"
+        exit
+        ;;
+esac
+
 epm install "$PKGURL" || exit
