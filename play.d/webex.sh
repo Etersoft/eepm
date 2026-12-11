@@ -14,6 +14,16 @@ pkgtype="$(epm print info -p)"
 
 case "$pkgtype" in
     rpm)
+        # Webex's Qt multimedia plugin still needs FFmpeg 7.
+        if [ -z "$print_url" ] ; then
+            for lib in libavformat.so.61 libavcodec.so.61 libavutil.so.59 libswresample.so.5 libswscale.so.8 ; do
+                [ -r "/usr/lib64/ffmpeg7/$lib" ] && continue
+                is_soname_present "$lib" && continue
+                epm status --installable "$lib()(64bit)" 2>/dev/null && continue
+                epm play ffmpeg7 || fatal
+                break
+            done
+        fi
         PKGURL="https://binaries.webex.com/WebexDesktop-CentOS-Official-Package/Webex.rpm"
         ;;
     deb)
