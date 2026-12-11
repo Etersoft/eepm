@@ -8,7 +8,10 @@ URL="$4"
 
 . $(dirname $0)/common.sh
 
-[ "$(basename $TAR)" = "teamspeak-client.tar.gz" ] || fatal "Unsupported $TAR"
+case "$(basename "$TAR")" in
+    teamspeak-client.tar.gz|teamspeak-client.tar.xz) ;;
+    *) fatal "Unsupported $TAR" ;;
+esac
 
 if [ -z "$VERSION" ] ; then
     VERSION=$(basename $(dirname "$URL") | sed -e "s|-beta|.beta|")
