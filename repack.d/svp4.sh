@@ -32,7 +32,14 @@ Exec=$PRODUCT %f
 Icon=svp-manager4.png
 EOF
 
-add_requires mpv libqt5-concurrent
+add_requires mpv
+qt6_libs="$(LC_ALL=C readelf -d "$BUILDROOT$PRODUCTDIR/SVPManager" |
+    sed -n 's|.*Shared library: \[\(libQt6[^]]*\)\].*|\1|p')"
+if [ -n "$qt6_libs" ] ; then
+    add_unirequires $qt6_libs
+else
+    add_requires libqt5-concurrent
+fi
 add_unirequires libPythonQt.so.0 "python3(vapoursynth)" libmediainfo.so.0
 ignore_lib_requires libPythonQt.so.1 libPythonQt.so.3 libnvinfer.so.10
 add_bin_link_command $PRODUCT $PRODUCTDIR/SVPManager
