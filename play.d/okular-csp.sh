@@ -1,6 +1,11 @@
 #!/bin/sh
 
 PKGNAME=okular-csp
+distr_info="$(dirname "$0")/../bin/distr_info"
+[ -x "$distr_info" ] || distr_info=distr_info
+case "$("$distr_info" -e)" in
+    ALTLinux/p11|ALTLinux/Sisyphus) PKGNAME=okular-gost ;;
+esac
 # TODO: okular-gost contains ugly hack with libcurl
 SKIPREPACK=1
 SUPPORTEDARCHES="x86_64"
@@ -12,7 +17,7 @@ REPOURL="https://packages.lab50.net"
 # TODO: remove repo too
 case "$1" in
     "--remove")
-        epm remove $(epm qp $PKGNAME-) $(epm qp poppler-csp-) okular-gost
+        epm remove $(epm qp okular-csp-) $(epm qp poppler-csp-) okular-gost
         epm repo remove okular
         exit
         ;;
@@ -54,7 +59,7 @@ esac
 
 
 # CryptoPro needed for install
-if ! epm qp "cprocsp-" >/dev/null ; then
+if [ "$PKGNAME" = okular-csp ] && ! epm qp "cprocsp-" >/dev/null ; then
     # TODO: install ecryptomgr here and check ecryptomgr status cryptopro
     fatal "Install CryptoPro before (install ecryptomgr package and check https://github.com/Etersoft/ecryptomgr )"
 # TODO: check:
@@ -67,11 +72,21 @@ pkgsystem=$(epm print info -g)
 
 case $vendor in
     alt)
-        epm installed lsb-cprocsp-capilite-64 || fatal "lsb-cprocsp-capilite-64 is not installed. Use 'ecryptomgr install cryptopro' to install it."
-        epm installed cprocsp-pki-cades-64 || fatal "cprocsp-pki-cades-64 is not installed. Use 'ecryptomgr install cades' to install it."
+        package="$PKGNAME"
+        if [ "$PKGNAME" = okular-gost ] ; then
+            # The vendor separates the viewer from its CryptoPro integration.
+            if epm installed lsb-cprocsp-capilite-64 cprocsp-pki-cades-64 cprocsp-rdr-gui-gtk-64 >/dev/null 2>&1 ; then
+                package=okular-csp
+            else
+                info 'Installing Okular GOST. PDF signing requires CryptoPro CSP and CAdES.'
+            fi
+        else
+            epm installed lsb-cprocsp-capilite-64 || fatal "lsb-cprocsp-capilite-64 is not installed. Use 'ecryptomgr install cryptopro' to install it."
+            epm installed cprocsp-pki-cades-64 || fatal "cprocsp-pki-cades-64 is not installed. Use 'ecryptomgr install cades' to install it."
+        fi
         epm repo addkey "$REPOURL/lab50.gpg"
         epm repo add --disabled --name lab50 "rpm [lab50] $REPOURL/okular/alt $distrib/x86_64 okulargost"
-        epm install lab50/$PKGNAME $additional_packages
+        epm install "lab50/$package" $additional_packages
         exit
         ;;
 esac
