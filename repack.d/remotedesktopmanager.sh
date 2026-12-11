@@ -10,6 +10,10 @@ PRODUCT=remotedesktopmanager
 PRODUCTDIR=/opt/$PRODUCT
 PRODUCTCUR=RemoteDesktopManager
 
+# Keep the existing RPM package name when repacking the lowercase DEB.
+subst "s|^Name:.*|Name: $PRODUCTCUR|" "$SPEC"
+add_conflicts remotedesktopmanager
+
 move_file /bin/$PRODUCT /usr/bin/$PRODUCT
 
 subst "s|/usr/lib/devolutions/RemoteDesktopManager/RemoteDesktopManager|$PRODUCTDIR/$PRODUCTCUR|" $BUILDROOT/usr/bin/$PRODUCT
