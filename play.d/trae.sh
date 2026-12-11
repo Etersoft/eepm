@@ -10,7 +10,9 @@ URL="https://www.trae.ai/"
 
 # the vendor builds the download URL at runtime and has no public "latest" link,
 # so pin a known stable version as the default (a specific version can be requested)
-[ "$VERSION" = "*" ] && VERSION="2.3.44884"
+if [ "$VERSION" = "*" ] || [ -n "$CHECKED_VERSION" ] ; then
+    VERSION="2.3.44884"
+fi
 
 PKGURL="https://lf-cdn.trae.ai/obj/trae-ai-us/pkg/app/releases/stable/$VERSION/linux/Trae-linux-x64.deb"
 
