@@ -15,3 +15,6 @@ fix_desktop_file "$PRODUCTDIR/$PRODUCTCUR" $PRODUCT
 
 add_bin_link_command $PRODUCT "$PRODUCTDIR/$PRODUCTCUR"
 add_bin_link_command $PRODUCTCUR "$PRODUCTDIR/$PRODUCTCUR"
+
+# Flutter ships libdartjni even though the Linux GUI runs without a JVM.
+ignore_lib_requires 'libjvm.so()(64bit)'
