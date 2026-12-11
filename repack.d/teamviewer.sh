@@ -23,3 +23,10 @@ remove_dir /opt/teamviewer/tv_bin/xdg-utils
 
 remove_file /opt/teamviewer/tv_bin/script/teamviewerd.sysv
 
+# Newer builds ship shell plugins without the matching bundled Qt library.
+qt_dir="$PRODUCTDIR/tv_bin/RTlib/qt"
+if [ ! -f "$BUILDROOT$qt_dir/lib/libQt6WlShellIntegration.so.6" ] &&
+   [ ! -f "$BUILDROOT$PRODUCTDIR/tv_bin/RTlib/libQt6WlShellIntegration.so.6" ] ; then
+    remove_dir "$qt_dir/plugins/wayland-shell-integration"
+fi
+
