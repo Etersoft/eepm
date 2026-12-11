@@ -1,5 +1,5 @@
 #!/bin/sh
-PKGNAME="RemoteDesktopManager remotedesktopmanager"
+PKGNAME=RemoteDesktopManager
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Centralize, Manage and Secure Remote Connections"
@@ -11,6 +11,9 @@ URL="https://devolutions.net/remote-desktop-manager/downloadfree/"
 pkgtype="$(epm print info -p)"
 debarch="$(epm print info --debian-arch)"
 rpmarch="$(epm print info -a)"
+
+# ALT's rpm2cpio fails to unpack the upstream RPM; repack the DEB instead.
+[ "$(epm print info -s)" = "alt" ] && pkgtype=deb
 
 if [ "$VERSION" = "*" ] ; then
     VERSION=$(fetch_url https://devolutions.net/remote-desktop-manager/release-notes/linux/ | grep -o 'data-rn-version="[0-9.]*"' | head -n 1 | sed 's|.*="||;s|"||')
