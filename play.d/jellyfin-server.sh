@@ -12,7 +12,7 @@ warn_version_is_not_supported
 
 arch=$(epm print info -a)
 
-PKGURL=$(eget --list --latest "https://download1.rpmfusion.org/free/fedora/releases/42/Everything/$arch/os/Packages/j/" "jellyfin-server*$arch.rpm")
+PKGURL=$(eget --list --latest "https://download1.rpmfusion.org/free/fedora/updates/43/$arch/j/" "jellyfin-server-$VERSION-*.$arch.rpm")
 
 install_pkgurl || exit
 
