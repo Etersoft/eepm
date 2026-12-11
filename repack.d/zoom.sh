@@ -15,11 +15,7 @@ remove_file /opt/zoom/Qt/qml/Qt/labs/lottieqt/liblottieqtplugin.so
 remove_file /opt/zoom/Qt/qml/QtQuick/Scene3D/libqtquickscene3dplugin.so
 remove_file /opt/zoom/Qt/qml/QtQuick/Scene2D/libqtquickscene2dplugin.so
 remove_file /opt/zoom/Qt/plugins/platforms/libqeglfs.so
-remove_file /opt/zoom/Qt/plugins/egldeviceintegrations/libqeglfs-*.so
-# bug
-remove_file /opt/zoom/Qt/plugins/egldeviceintegrations/libqeglfs-kms-egldevice-integration.so
-remove_file /opt/zoom/Qt/plugins/egldeviceintegrations/libqeglfs-x11-integration.so
-remove_file /opt/zoom/Qt/plugins/egldeviceintegrations/libqeglfs-emu-integration.so
+remove_file '/opt/zoom/Qt/plugins/egldeviceintegrations/libqeglfs-*.so'
 
 remove_file /opt/zoom/Qt/plugins/audio/libqt*.so
 # bug?
