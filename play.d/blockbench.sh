@@ -9,8 +9,12 @@ URL="https://blockbench.net"
 
 
 pkgtype=$(epm print info -p)
-case $pkgtype in
-    rpm)
+case "$(epm print info -e):$pkgtype" in
+    ALTLinux/*:rpm)
+        # Older ALT releases cannot extract the stripped CPIO payload in the upstream RPM.
+        ext="deb"
+        ;;
+    *:rpm)
         ext="rpm"
         ;;
     *)
