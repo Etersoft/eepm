@@ -10,6 +10,9 @@ TIPS="Run 'epm play telegram=beta' to install beta version of the Telegram clien
 
 . $(dirname $0)/common.sh
 
+# The checked version can be 0 when there is no recorded beta build.
+[ "$CHECKED_VERSION" = 0 ] && VERSION="*"
+
 # override only checked version and latest version
 if [ -n "$CHECKED_VERSION" ] || [ "$VERSION" = "*" ] ; then
     if ! is_glibc_enough 2.28 ; then
