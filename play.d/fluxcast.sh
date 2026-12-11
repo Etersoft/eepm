@@ -9,7 +9,12 @@ URL="https://github.com/IlyaP358/fluxcast"
 . $(dirname $0)/common.sh
 
 if [ "$VERSION" = "*" ] ; then
-    VERSION="$(get_github_tag "$URL")" || fatal "Can't get FluxCast version"
+    release_url="$(eget --get-real-url "$URL/releases/latest")"
+    case "$release_url" in
+        "$URL"/releases/tag/v[0-9]*) VERSION="${release_url##*/v}" ;;
+        *) VERSION="$(get_github_tag "$URL")" ;;
+    esac
+    [ -n "$VERSION" ] || fatal "Can't get FluxCast version"
 fi
 
 release_url="$URL/releases/download/v$VERSION"
