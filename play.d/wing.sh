@@ -3,6 +3,7 @@
 PKGNAME=wing-personal10
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
+RELEASE="$3"
 DESCRIPTION="Wing Python IDE Personal from the official site"
 URL="https://wingware.com/"
 
@@ -21,19 +22,19 @@ else
     DIRVERSION=$VERSION.0
 fi
 
+[ "$RELEASE" = "*" ] && RELEASE=0
 arch=$(epm print info --distro-arch)
 
 pkgtype=$(epm print info -p)
 case $pkgtype in
     rpm)
-        mask="$PKGNAME-${VERSION}-*.$arch.rpm"
+        file="$PKGNAME-${VERSION}-$RELEASE.$arch.rpm"
         ;;
     deb)
-        mask="${PKGNAME}_${VERSION}-*_$arch.deb"
+        file="${PKGNAME}_${VERSION}-${RELEASE}_$arch.deb"
         ;;
 esac
 
-PKGURL="$(eget --list --latest $BASEURL/$DIRVERSION/ "$mask")"
-#PKGURL="https://wingware.com/pub/wing-personal/$VERSION/$mask"
+PKGURL="$BASEURL/$DIRVERSION/$file"
 
 install_pkgurl
