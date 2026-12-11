@@ -2,7 +2,6 @@
 
 TAR="$1"
 RETURNTARNAME="$2"
-FPRODUCT="Telegram"
 
 . $(dirname $0)/common.sh
 
@@ -12,10 +11,12 @@ erc --here $TAR || fatal
 # (TODO: get basename via erc
 PKGNAME="$(basename $TAR .zip | sed -e "s|_linux||" -e "s|_\([0-9]\)|-\1|")"
 
-f=$FPRODUCT
-[ -f "$(echo */$FPRODUCT)" ] && f="$(echo */$FPRODUCT)"
-
-install -D -m755 $f opt/$PRODUCT/$PRODUCT || fatal
+for f in 64Gram Telegram */64Gram */Telegram ; do
+    [ -f "$f" ] || continue
+    install -D -m755 "$f" "opt/$PRODUCT/$PRODUCT" || fatal
+    break
+done
+[ -f "opt/$PRODUCT/$PRODUCT" ] || fatal "Can't find the 64Gram executable in $TAR"
 
 IPFS_ICONS_URL="ipfs://QmSK7oGm1A1jpsrk9oZFe7HbhSQb2BEZBKNxon55dXVjwo?filename=telegram-icons.tar"
 if eget $IPFS_ICONS_URL && erc telegram-icons.tar ; then
