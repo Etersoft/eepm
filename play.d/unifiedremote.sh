@@ -30,6 +30,10 @@ case "$pkgtype-$arch" in
         ;;
 esac
 
-PKGURL="https://www.unifiedremote.com/download/$file"
+PKGURL="$(eget --get-real-url "https://www.unifiedremote.com/download/$file")"
+case "$PKGURL" in
+    *.rpm|*.deb) ;;
+    *) fatal "Can't resolve the Unified Remote package download" ;;
+esac
 
 install_pkgurl
