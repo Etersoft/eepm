@@ -8,8 +8,6 @@ URL="https://github.com/ChrisDKN/Amethyst-Mod-Manager"
 
 . $(dirname $0)/common.sh
 
-epm assure dwarfsextract dwarfs-tools || fatal
-
 if [ "$VERSION" = "*" ] ; then
     PKGURL=$(get_github_url "$URL" "AmethystModManager-$VERSION-x86_64.AppImage")
 else

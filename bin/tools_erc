@@ -179,13 +179,18 @@ extract_appimage()
 	local subdir="$2"
 	local offset
 
-	offset=$(LC_ALL=C grep -aboP 'DWARFS(?=[\x00-\x1f]{2})' "$arc" 2>/dev/null \
+	# A zero major version can occur in the runtime's own copy of the magic string.
+	offset=$(LC_ALL=C grep -aboP 'DWARFS(?=[\x01-\x1f][\x00-\x1f])' "$arc" 2>/dev/null \
 		| head -1 | cut -d: -f1)
 	if [ -n "$offset" ] ; then
-		is_command dwarfsextract \
-			|| fatal "dwarfsextract is required to extract DwarFS AppImage files"
 		mkdir -p "$subdir" || fatal "Could not create extraction directory $subdir"
-		docmd dwarfsextract -i "$arc" -o "$subdir" -O "$offset"
+		if is_command dwarfsextract && docmd dwarfsextract -i "$arc" -o "$subdir" -O "$offset" ; then
+			return 0
+		fi
+		# uruntime includes an extractor matching the image's filesystem version.
+		chmod +x "$arc" || fatal "Can't make $arc executable"
+		docmd "$arc" --appimage-dwarfsextract -i "$arc" -o "$subdir" -O "$offset" --log-level error \
+			|| fatal "Could not extract DwarFS filesystem from $arc"
 		return
 	fi
 
