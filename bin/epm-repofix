@@ -225,20 +225,15 @@ __try_fix_apt_source_list()
 
 __fix_alt_sources_list()
 {
-    # for beauty spaces
-    local SUBST_ALT_RULE1='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/ ]*(Sisyphus)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
-    local SUBST_ALT_RULE2='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/ ]*('$__alt_branch_reg'[/ ]branch)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
+    # Move the separator after the mirror prefix, keeping URL and distribution distinct.
+    local SUBST_PREFIX='s!([[:alpha:]]+:[^[:blank:]]+)[[:blank:]]+(pub(/distributions)?|distributions)/!\1/\2 !'
+    local SUBST_ALT_RULE1='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/[:blank:]]*(Sisyphus)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
+    local SUBST_ALT_RULE2='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/[:blank:]]*('$__alt_branch_reg'[/ ]branch)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
     local i
 
     for i in "$@" ; do
         [ -s "$i" ] || continue
-        #perl -i.bak -pe "$SUBST_ALT_RULE" $i
-        # TODO: only for uncommented strings
-        #sed -i -r -e "$SUBST_ALT_RULE" $i
-        regexp_subst "/^ *#/! s| pub|/pub|" $i
-        regexp_subst "/^ *#/! s| distributions|/distributions|" $i
-        regexp_subst "/^ *#/! $SUBST_ALT_RULE1" $i
-        regexp_subst "/^ *#/! $SUBST_ALT_RULE2" $i
+        regexp_subst "/^[[:blank:]]*#/! { $SUBST_PREFIX; $SUBST_ALT_RULE1; $SUBST_ALT_RULE2; }" "$i"
 
         # don't restore repo sign
         continue
