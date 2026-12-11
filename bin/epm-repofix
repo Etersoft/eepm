@@ -29,7 +29,7 @@ __replace_text_in_alt_repo()
         [ -s "$i" ] || continue
         # TODO: don't change file if untouched
         #grep -q -- "$1" "$i" || continue
-        regexp_subst "$1" "$i"
+        regexp_subst "/^[[:blank:]]*#/! { $1; }" "$i"
     done
 }
 
@@ -72,18 +72,18 @@ __replace_alt_version_in_repo()
     epm --quiet repo list | sed -E -e "s|($1)|{\1}->{$2}|g" | grep -E --color -- "$1"
     # ask and replace only we will have changes
     if epm --quiet repo list | grep -E -q -- "$1" ; then
-        __replace_text_in_alt_repo "/^ *#/! s!$1!$2!g"
+        __replace_text_in_alt_repo "s!$1!$2!g"
     fi
 }
 
 __alt_replace_sign_name()
 {
     local TO="$1"
-    __replace_text_in_alt_repo "/^ *#/! s!\[alt\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[sisyphus\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[updates\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[cert[789]\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[[tcp][1-3]?[0-9][.f]?[0-9]?\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[alt\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[sisyphus\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[updates\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[cert[789]\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[[tcp][1-3]?[0-9][.f]?[0-9]?\]!$TO!g"
 }
 
 __alt_repofix()
@@ -102,10 +102,8 @@ __alt_branch_reg='[tcp][1-3]?[0-9][.f]?[0-9]?'
 #__switch_repo_to()
 epm_reposwitch()
 {
-    local TO="$1"
-    [ -n "$TO" ] || fatal "run repo switch with arg (p9, p10, Sisyphus, Deferred)"
-    [ "$TO" = "sisyphus" ] && TO="Sisyphus"
-    [ "$TO" = "deferred" ] && TO="Deferred"
+    local TO="$1" deferred=''
+    [ -n "$TO" ] || fatal "run repo switch with arg (p9, p10, Sisyphus, Deferred, deferred-beta)"
 
     case "$TO" in
         --help)
@@ -114,11 +112,25 @@ epm_reposwitch()
             ;;
         --list)
             [ -z "$quiet" ] && message "Possible repo switch targets:"
-            echo "p8 p9 p10 p11 c8 c9 c10f1 c10f2 Deferred Sisyphus"
+            echo "p8 p9 p10 p11 c8 c9 c10f1 c10f2 Deferred deferred-beta Sisyphus"
             return
             ;;
         -*)
             fatal 'Unknown option $TO'
+            ;;
+        sisyphus|Sisyphus)
+            TO=Sisyphus
+            ;;
+        deferred|Deferred)
+            TO=Deferred
+            deferred=Deferred
+            ;;
+        deferred-beta|Deferred-BETA)
+            TO=deferred-beta
+            deferred=Deferred_BETA
+            ;;
+        *)
+            echo "$TO" | grep -q -E "^${__alt_branch_reg}$" || fatal 'Unsupported target form $TO. Use --list to get all targets.'
             ;;
     esac
 
@@ -126,33 +138,31 @@ epm_reposwitch()
 
     __alt_dnf_uses_apt_sources || case $PMTYPE in
         dnf-rpm|dnf5-rpm)
-            echo "$TO" | grep -q -E "^(${__alt_branch_reg}|Sisyphus|Deferred)$" || fatal 'Unsupported target form $TO. Use --list to get all targets.'
+            if [ -n "$deferred" ] && [ "$DISTRVERSION" != "Sisyphus" ] ; then
+                fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
+            fi
             __epm_reposwitch_alt_dnf "$TO"
             return
             ;;
     esac
 
-    # Deferred is based on Sisyphus, replaces Sisyphus URLs with Deferred
-    if [ "$TO" = "Deferred" ] ; then
+    if [ -n "$deferred" ] ; then
+        # repo change matches and removes the old mirror using single spaces.
+        __replace_text_in_alt_repo "/^rpm[[:blank:]].*(Sisyphus|$__alt_branch_reg\/branch)\// s![[:blank:]]+! !g"
         # Deferred is available on Etersoft mirrors, not on arbitrary ALT mirrors.
         epm --quiet repo change etersoft || fatal "Can't switch to the Etersoft mirror"
-        # first normalize branch repos to Sisyphus
-        __replace_alt_version_in_repo "$__alt_branch_reg/branch/" "Sisyphus/"
-        # replace Sisyphus with Deferred path
-        __replace_text_in_alt_repo "/^ *#/! s![/ ]ALTLinux[/ ]Sisyphus/! Etersoft/Sisyphus/Deferred/!g"
-        __alt_repofix "Sisyphus"
-        rm -fv /etc/rpm/macros.d/{p10,p11}
-        echo "%_priority_distbranch sisyphus" >/etc/rpm/macros.d/priority_distbranch
-        return
+        TO=Sisyphus
     fi
 
-    # restore Deferred URLs back to Sisyphus before switching
-    __replace_text_in_alt_repo "/^ *#/! s!Etersoft/Sisyphus/Deferred/!ALTLinux/Sisyphus/!g"
+    # Etersoft can be part of either the base URL or the distribution path.
+    __replace_text_in_alt_repo "s![/[:blank:]]Etersoft[/[:blank:]]+Sisyphus/Deferred(_BETA)?/! ALTLinux/Sisyphus/!g"
 
     if [ "$TO" = "Sisyphus" ] ; then
         __replace_alt_version_in_repo "$__alt_branch_reg/branch/" "$TO/"
+        if [ -n "$deferred" ] ; then
+            __replace_text_in_alt_repo "s![/[:blank:]]ALTLinux[/[:blank:]]+Sisyphus/! Etersoft/Sisyphus/$deferred/!g"
+        fi
     else
-        echo "$TO" | grep -q -E "${__alt_branch_reg}" || fatal 'Unsupported target form $TO. Use --list to get all targets.'
         __replace_alt_version_in_repo "Sisyphus/" "$TO/branch/"
         __replace_alt_version_in_repo "$__alt_branch_reg/branch/" "$TO/branch/"
     fi
@@ -168,10 +178,10 @@ __alt_set_priority_distbranch()
 {
     local TO="$1"
     case $TO in
-        "p10"|"p11"|"Sisyphus"|"Deferred")
+        "p10"|"p11"|"Sisyphus"|"Deferred"|"deferred-beta")
             rm -fv /etc/rpm/macros.d/{p10,p11}
 
-            [ "$TO" = "Sisyphus" ] || [ "$TO" = "Deferred" ] && TO="sisyphus"
+            [ "$TO" = "p10" ] || [ "$TO" = "p11" ] || TO="sisyphus"
 
             echo "%_priority_distbranch $TO" >/etc/rpm/macros.d/priority_distbranch
             ;;
@@ -194,7 +204,7 @@ __epm_reposwitch_alt_dnf()
     local f
     for f in /etc/yum.repos.d/alt-*.repo ; do
         case "$(basename "$f" .repo)" in
-            alt-sisyphus|alt-p[0-9]*|alt-c[0-9]*|alt-deferred)
+            alt-sisyphus|alt-p[0-9]*|alt-c[0-9]*|alt-deferred|alt-deferred-beta)
                 rm -f $verbose "$f"
                 ;;
         esac
@@ -235,10 +245,10 @@ __fix_alt_sources_list()
         #perl -i.bak -pe "$SUBST_ALT_RULE" $i
         # TODO: only for uncommented strings
         #sed -i -r -e "$SUBST_ALT_RULE" $i
-        regexp_subst "/^ *#/! s| pub|/pub|" $i
-        regexp_subst "/^ *#/! s| distributions|/distributions|" $i
-        regexp_subst "/^ *#/! $SUBST_ALT_RULE1" $i
-        regexp_subst "/^ *#/! $SUBST_ALT_RULE2" $i
+        regexp_subst "/^[[:blank:]]*#/! s| pub|/pub|" $i
+        regexp_subst "/^[[:blank:]]*#/! s| distributions|/distributions|" $i
+        regexp_subst "/^[[:blank:]]*#/! $SUBST_ALT_RULE1" $i
+        regexp_subst "/^[[:blank:]]*#/! $SUBST_ALT_RULE2" $i
 
         # don't restore repo sign
         continue
