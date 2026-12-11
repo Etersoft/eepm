@@ -1,6 +1,6 @@
 #!/bin/sh
 
-PKGNAME=pro32connect
+PKGNAME=joint
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Joint (PRO32 Connect, Getscreen) - remote access to computers from the official site'
