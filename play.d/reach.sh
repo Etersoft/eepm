@@ -3,6 +3,7 @@
 PKGNAME=reach
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
+RELEASE="$3"
 DESCRIPTION=" A modern, cross-platform SSH client and remote management tool."
 URL="https://github.com/alexandrosnt/Reach"
 
@@ -10,7 +11,8 @@ URL="https://github.com/alexandrosnt/Reach"
 
 case $(epm print info -p) in
     rpm)
-        mask="Reach-${VERSION}-*.x86_64.rpm"
+        [ "$RELEASE" = "*" ] && RELEASE=1
+        mask="Reach-${VERSION}-${RELEASE}.x86_64.rpm"
         ;;
     *)
         mask="Reach_${VERSION}_amd64.deb"
@@ -18,9 +20,9 @@ case $(epm print info -p) in
 esac
 
 if [ "$VERSION" = "*" ] ; then
-    PKGURL=$(get_github_url "https://github.com/alexandrosnt/Reach" "$mask")
+    PKGURL=$(get_github_url "$URL" "$mask")
 else
-    PKGURL="https://github.com/alexandrosnt/Reach/releases/download/v${VERSION}/$mask"
+    PKGURL="$URL/releases/download/v${VERSION}/$mask"
 fi
 
 install_pkgurl
