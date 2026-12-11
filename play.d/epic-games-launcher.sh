@@ -6,6 +6,11 @@ VERSION="$2"
 DESCRIPTION="Epic Games Launcher from the official site"
 URL="https://launcher.epicgames.com/"
 
+get_remove_packages()
+{
+    epm installed EpicGamesLauncher >/dev/null 2>&1 && echo EpicGamesLauncher
+}
+
 . $(dirname $0)/common.sh
 
 # version is like 0.97.0+g4f63cc1 (build hash is a part of the download path)
