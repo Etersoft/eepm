@@ -1267,6 +1267,14 @@ get_help()
     done
 }
 
+is_alt_atomic()
+{
+    case "$FULLDISTRNAME" in
+        "ALT Atomic"|"ALT Atomic "*) return 0 ;;
+    esac
+    return 1
+}
+
 set_bigtmpdir()
 {
     # TODO: improve BIGTMPDIR conception

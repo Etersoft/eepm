@@ -324,7 +324,7 @@ epm_download()
                 __epm_download_alt_tasks "$@"
                 return
             fi
-            if [ "$PMTYPE" = "apt-rpm" ] ; then
+            if [ "$PMTYPE" = "apt-rpm" ] || [ "$PMTYPE" = "apm-rpm" ] ; then
                 __epm_download_alt $*
                 return
             fi

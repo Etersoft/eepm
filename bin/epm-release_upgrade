@@ -770,8 +770,8 @@ epm_release_upgrade()
 
     case $BASEDISTRNAME in
     "alt")
+        is_alt_atomic && fatal "Use epm upgrade for update to the new image."
         [ "$PMTYPE" = "apt-rpm" ] || fatal 'Release switching on ALT is supported only with apt-rpm (not $PMTYPE) yet'
-        [ "$FULLDISTRNAME" = "ALT Atomic" ] && fatal "Use epm upgrade for update to the new image."
         DISTRVERSION="$(__normalize_alt_release "$DISTRVERSION")"
 
         # TODO: remove this hack (or move it to distro_info)

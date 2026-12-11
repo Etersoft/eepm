@@ -139,7 +139,7 @@ pkgmanager()
 local CMD
 
 case $DISTRO_NAME in
-    "ALT Atomic")
+    "ALT Atomic"|"ALT Atomic "*)
         echo "apm-rpm" && return
         ;;
 esac

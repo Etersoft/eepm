@@ -23,7 +23,13 @@ epm_commit()
 
 case $PMTYPE in
     apm-rpm)
-        sudocmd apm system image apply
+        if [ -n "$dryrun" ] ; then
+            showcmd apm system image apply $(subst_option non_interactive --force)
+            return 0
+        else
+            sudocmd flock /etc/apm/.eepm-image.lock apm system image apply \
+                $(subst_option non_interactive --force)
+        fi
         ;;
     *)
         fatal 'Have no suitable command for $PMTYPE in epm_commit()'

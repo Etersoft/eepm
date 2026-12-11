@@ -1,0 +1,229 @@
+#!/usr/bin/python3
+
+import argparse
+import filecmp
+import fcntl
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import uuid
+
+from ruamel.yaml import YAML, YAMLError
+
+
+RECIPES = "eepm-local-packages"
+INCLUDE_NAME = "EPM local packages"
+REPOSITORY = "eepm-local-repo"
+COMPONENT = "addon"
+yaml = YAML()
+yaml.preserve_quotes = True
+
+
+def read_config(path):
+    with path.open() as stream:
+        config = yaml.load(stream)
+    if config is None:
+        return {}
+    if not isinstance(config, dict):
+        raise ValueError(f"{path} must contain a YAML mapping")
+    return config
+
+
+def write_config(path, config):
+    mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644
+    stream = tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False)
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            yaml.dump(config, stream)
+            os.fchmod(stream.fileno(), mode)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def run(*argv, **kwargs):
+    return subprocess.run(argv, check=True, **kwargs)
+
+
+def packages_to_stage(files):
+    packages = {}
+    for path in files:
+        fields = "%{NAME}\t%{EVR}\t%{VERSION}-%{RELEASE}\t%{ARCH}"
+        result = run("rpm", "-qp", "--qf", fields, path, stdout=subprocess.PIPE, text=True)
+        name, evr, version_release, arch = result.stdout.split("\t")
+        if not all((name, evr, version_release, arch)) or any(
+            character.isspace() or character in "/=" for character in name + evr + version_release + arch
+        ):
+            raise ValueError(f"invalid RPM metadata for {path}")
+        if name in packages:
+            raise ValueError(f"multiple RPM files requested for {name}")
+        filename = f"{name}-{version_release}.{arch}.rpm"
+        repo_arch = "i586" if arch in ("i386", "i486", "i586", "i686") else arch
+        packages[name] = (f"{name}={evr}", Path(repo_arch) / f"RPMS.{COMPONENT}" / filename, path)
+    return packages
+
+
+def recipe_for(repository, selectors):
+    if not selectors:
+        return {"modules": []}
+    sources = [
+        f"rpm file:{arch.parent.parent} {arch.parent.name} {COMPONENT}"
+        for arch in sorted(repository.glob(f"*/RPMS.{COMPONENT}"))
+    ]
+    return {"modules": [
+        {"name": "EPM local repository", "type": "repos", "body": {"custom": sources}},
+        {"name": "Install EPM packages", "type": "packages", "body": {"install": list(selectors.values())}},
+    ]}
+
+
+def find_include(config):
+    for module in config.get("modules") or []:
+        if module.get("type") == "include" and module.get("name") == INCLUDE_NAME:
+            return module
+    return None
+
+
+def load_recipe(resources, include):
+    if include is None:
+        return None, {}
+    target, = include["body"]["targets"]
+    relative = Path(target)
+    if relative.parent != Path(RECIPES):
+        raise ValueError(f"unexpected EPM recipe path: {target}")
+    recipe = resources / relative
+    modules = read_config(recipe)["modules"]
+    if not modules:
+        return None, {}
+    source = modules[0]["body"]["custom"][0].split()[1]
+    repository = Path(source.removeprefix("file:"))
+    if repository.parent != resources / REPOSITORY:
+        raise ValueError(f"unexpected EPM repository path: {repository}")
+    selectors = {entry.split("=", 1)[0]: entry for entry in modules[1]["body"]["install"]}
+    return repository, selectors
+
+
+def save_recipe(image_path, config, include, resources, repository, selectors):
+    # APM compares image.yml to detect changes. A new include target also
+    # keeps the previous configuration usable until image.yml is replaced.
+    recipe = Path(RECIPES) / f"{uuid.uuid4().hex}.yml"
+    write_config(resources / recipe, recipe_for(repository, selectors))
+    if include is None:
+        include = {"type": "include", "name": INCLUDE_NAME}
+        if config.get("modules") is None:
+            config["modules"] = []
+        config["modules"].append(include)
+    include["body"] = {"targets": [str(recipe)]}
+    write_config(image_path, config)
+
+
+def stage(config_dir, epm, files):
+    packages = packages_to_stage(files)
+    image_path = config_dir / "image.yml"
+    if not image_path.exists():
+        run("apm", "system", "image", "status", stdout=subprocess.DEVNULL, cwd="/")
+
+    config = read_config(image_path)
+    resources = config_dir / "resources"
+    include = find_include(config)
+    previous_repo, pending = load_recipe(resources, include)
+
+    if previous_repo and all(
+        pending.get(name) == selector
+        and (previous_repo / relative).is_file()
+        and filecmp.cmp(previous_repo / relative, source, shallow=False)
+        for name, (selector, relative, source) in packages.items()
+    ):
+        return
+
+    (resources / RECIPES).mkdir(parents=True, exist_ok=True)
+    repository = resources / REPOSITORY / uuid.uuid4().hex
+    try:
+        run(epm, "repo", "create", repository, COMPONENT, cwd="/")
+        if previous_repo:
+            for package in previous_repo.glob(f"*/RPMS.{COMPONENT}/*.rpm"):
+                os.link(package, repository / package.relative_to(previous_repo))
+        for name, (selector, relative, source) in packages.items():
+            destination = repository / relative
+            if not destination.parent.is_dir():
+                raise ValueError(f"the local repository does not support architecture {relative.parts[0]}")
+            destination.unlink(missing_ok=True)
+            shutil.copyfile(source, destination)
+            destination.chmod(0o644)
+            pending[name] = selector
+        run(epm, "repo", "index", repository, COMPONENT, cwd="/")
+        save_recipe(image_path, config, include, resources, repository, pending)
+    except Exception:
+        shutil.rmtree(repository, ignore_errors=True)
+        raise
+
+
+def remove(config_dir, names, simulate, yes, depends=False, skip_missed=False):
+    image_path = config_dir / "image.yml"
+    resources = config_dir / "resources"
+    config = read_config(image_path) if image_path.exists() else {}
+    include = find_include(config)
+    repository, pending = load_recipe(resources, include)
+    managed = [name for name in names if name in pending]
+    other = [name for name in names if name not in pending]
+    if skip_missed:
+        other = [
+            name for name in other
+            if subprocess.run(("rpm", "-q", "--", name), stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, check=False).returncode == 0
+        ]
+    if other:
+        options = [
+            flag for flag, enabled in (("--simulate", simulate), ("--yes", yes), ("--depends", depends))
+            if enabled
+        ]
+        run("apm", "system", "remove", *options, "--", *other, cwd="/")
+    if managed:
+        if simulate:
+            print("Packages to remove from the next image: " + ", ".join(managed))
+            return
+        for name in managed:
+            pending.pop(name, None)
+        save_recipe(image_path, config, include, resources, repository, pending)
+        print("Use 'epm commit' and reboot to remove the packages from the system image")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("epm")
+    commands = parser.add_subparsers(dest="command", required=True)
+    install = commands.add_parser("install")
+    install.add_argument("files", nargs="+", type=Path)
+    uninstall = commands.add_parser("remove")
+    uninstall.add_argument("--simulate", action="store_true")
+    uninstall.add_argument("--yes", action="store_true")
+    uninstall.add_argument("--depends", action="store_true")
+    uninstall.add_argument("--skip-missed", action="store_true")
+    uninstall.add_argument("names", nargs="+")
+    args = parser.parse_args()
+
+    config_dir = Path("/etc/apm")
+    apm_config = config_dir / "config.yml"
+    if args.command == "install" and apm_config.exists():
+        config = read_config(apm_config)
+        if any(config.get(key) and Path(config[key]) != config_dir / name
+               for key, name in (("pathImageFile", "image.yml"), ("pathResourcesDir", "resources"))):
+            raise ValueError("the EPM local repository requires the standard APM image and resources paths")
+
+    with (config_dir / ".eepm-image.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.command == "install":
+            stage(config_dir, args.epm, [path.resolve(strict=True) for path in args.files])
+        else:
+            remove(config_dir, args.names, args.simulate, args.yes, args.depends, args.skip_missed)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, YAMLError, subprocess.CalledProcessError) as error:
+        sys.exit(f"APM image configuration: {error}")

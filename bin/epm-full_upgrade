@@ -79,7 +79,7 @@ confirm_action()
 }
 
     atomic=
-    [ "$FULLDISTRNAME" = "ALT Atomic" ] && atomic=1
+    is_alt_atomic && atomic=1
     if [ -n "$atomic" ] ; then
         full_upgrade_no_update=1
         full_upgrade_no_upgrade=1
@@ -174,11 +174,15 @@ confirm_action()
     fi
 
 
-    if [ "$FULLDISTRNAME" = "ALT Atomic" ] ; then
+    if [ -n "$atomic" ] ; then
         confirm_action "Update system image? [Y/n]" || full_upgrade_no_atomic_image_update=1
         if [ -z "$full_upgrade_no_atomic_image_update" ] ; then
             [ -n "$quiet" ] || echo
-            sudocmd apm system image update
+            if [ -n "$dryrun" ] ; then
+                showcmd apm system image update
+            else
+                sudocmd apm system image update || return
+            fi
         fi
     fi
 

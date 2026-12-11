@@ -20,9 +20,6 @@
 # Load use_local_repo from environment variable if set
 [ -n "$EPM_USE_LOCAL_REPO" ] && use_local_repo="$EPM_USE_LOCAL_REPO"
 
-# Enable local repo for ALT Atomic systems
-[ "$FULLDISTRNAME" = "ALT Atomic" ] && use_local_repo=1
-
 epm_install_files_alt_via_repo()
 {
     local files="$*"
@@ -66,6 +63,15 @@ epm_install_files_alt()
     if [ -n "$save_only" ] ; then
         echo
         cp -v $files "$EPMCURDIR"
+        return
+    fi
+
+    if [ "$PMTYPE" = "apm-rpm" ] && [ -z "$put_to_repo" ] ; then
+        __epm_check_if_src_rpm "$@"
+        __epm_check_vendor "$@"
+        epm repack --check-repack-rule "$@"
+        load_helper epm-sh-apm
+        epm_apm_stage_files "$@"
         return
     fi
 

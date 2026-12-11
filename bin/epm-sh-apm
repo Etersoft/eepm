@@ -1,0 +1,54 @@
+#!/bin/sh
+
+epm_apm_print_command()
+{
+    local arg
+    for arg in "$@" ; do
+        printf "'%s' " "$(printf '%s' "$arg" | sed "s/'/'\\\\''/g")"
+    done
+    printf '\n'
+}
+
+epm_apm_install()
+{
+    sudocmd apm system install $(subst_option dryrun --simulate) \
+        $(subst_option non_interactive --yes) -- "$@" || return
+    [ -n "$dryrun" ] || ! is_alt_atomic || info "Use 'epm commit' to apply the changes to the system image"
+}
+
+epm_apm_assure_yaml()
+{
+    python3 -I -c 'import ruamel.yaml' 2>/dev/null && return 0
+    [ -z "$dryrun" ] || fatal 'python3-module-ruamel-yaml is required to read the EPM image recipe.'
+    epm_apm_install python3-module-ruamel-yaml || return
+    python3 -I -c 'import ruamel.yaml' || fatal 'Cannot load ruamel.yaml.'
+}
+
+epm_apm_stage_files()
+{
+    if [ -n "$dryrun" ] || ! is_alt_atomic ; then
+        epm_apm_install "$@"
+        return
+    fi
+
+    epm_apm_assure_yaml || return
+    sudocmd python3 -I "$SHAREDIR/epm-apm-image" "$PROGDIR/epm" install "$@" || return
+    info "Use 'epm commit' and reboot to activate the packages in the system image"
+}
+
+epm_apm_remove()
+{
+    if is_alt_atomic && [ -d /etc/apm/resources/eepm-local-packages ] ; then
+        epm_apm_assure_yaml || return
+        sudocmd python3 -I "$SHAREDIR/epm-apm-image" "$PROGDIR/epm" remove \
+            $(subst_option dryrun --simulate) $(subst_option non_interactive --yes) \
+            $(subst_option skip_missed --skip-missed) $(subst_option with_deps --depends) -- "$@" || return
+    else
+        if [ -n "$skip_missed" ] ; then
+            set -- $(get_only_installed_packages "$@")
+            [ -n "$1" ] || return 0
+        fi
+        sudocmd apm system remove $(subst_option dryrun --simulate) \
+            $(subst_option non_interactive --yes) $(subst_option with_deps --depends) -- "$@" || return
+    fi
+}

@@ -22,8 +22,16 @@ epm_print_install_files_command()
 {
     # print out low level command by default (wait --low-level for control it)
     #[ -z "$1" ] && return
-    [ -z "$1" ] && [ -n "$pkg_names" ] && return
+    [ -n "$1" ] || return 0
     case $PMTYPE in
+        apm-rpm)
+            if is_alt_atomic && [ -z "$dryrun" ] ; then
+                load_helper epm-sh-apm
+                epm_apm_print_command python3 -I "$SHAREDIR/epm-apm-image" "$PROGDIR/epm" install -- "$@"
+            else
+                epm_print_install_names_command "$@"
+            fi
+            ;;
         *-rpm)
             echo "rpm -Uvh --force $nodeps $*"
             ;;
@@ -109,7 +117,7 @@ epm_print_install_names_command()
             echo "apt-get -y --allow-unauthenticated --allow-downgrades --allow-change-held-packages $APTOPTIONS install $*"
             return ;;
         apm-rpm)
-            echo "apm system install $*"
+            echo "apm system install${dryrun:+ --simulate}${non_interactive:+ --yes} -- $*"
             return ;;
         aptitude-dpkg)
             echo "aptitude -y install $*"
