@@ -19,11 +19,14 @@ case "$arch" in
         ;;
 esac
 
-if [ "$VERSION" = "*" ] ; then
-    # release tag is scoped: @moonshot-ai/kimi-code@VERSION
-    VERSION="$(get_github_tag "$URL" | sed -e 's|.*@||')"
+if [ "$VERSION" != "*" ] ; then
+    PKGURL="$URL/releases/download/%40moonshot-ai/kimi-code%40$VERSION/kimi-code-linux-$arch.zip"
 fi
 
-PKGURL="$URL/releases/download/%40moonshot-ai%2Fkimi-code%40$VERSION/kimi-code-linux-$arch.zip"
+if [ "$VERSION" = "*" ] || { [ -n "$CHECKED_VERSION" ] && ! eget --check-url "$PKGURL" ; } ; then
+    # The repository also publishes the desktop app and CLI canary releases.
+    PKGURL="$(get_github_release_info "$URL" | __get_github_download_urls |
+        grep -E "/%40moonshot-ai/kimi-code%40[0-9]+\.[0-9]+\.[0-9]+/kimi-code-linux-$arch\.zip\$" | head -n1)"
+fi
 
 install_pack_pkgurl
