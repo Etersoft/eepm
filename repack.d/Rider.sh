@@ -10,8 +10,8 @@ PRODUCTSUBDIR="JetBrains Rider"
 
 . $(dirname $0)/common.sh
 
-# .NET SDK bundles musl-compiled cross-platform binaries
-ignore_lib_requires 'libc.musl-.*'
+# The .NET SDK and IJent bundle musl binaries for other runtime targets.
+ignore_lib_requires 'libc.musl-.*' libc.so 'libc.so()(64bit)'
 
 subst "s|^Group:.*|Group: Development/Tools|" $SPEC
 #subst "s|^License: unknown$|License: GPLv2|" $SPEC
