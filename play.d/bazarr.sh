@@ -9,8 +9,18 @@ URL="https://github.com/morpheus65535/bazarr"
 . $(dirname $0)/common.sh
 
 if [ "$VERSION" = "*" ] ; then
-    PKGURL=$(get_github_url "$URL" "bazarr.zip")
-else
+    release_url="$(eget --get-real-url "$URL/releases/latest")"
+    case "$release_url" in
+        "$URL"/releases/tag/v[0-9]*)
+            VERSION="${release_url##*/v}"
+            ;;
+        *)
+            PKGURL="$(get_github_url "$URL" "bazarr.zip")"
+            ;;
+    esac
+fi
+
+if [ "$VERSION" != "*" ] ; then
     PKGURL="$URL/releases/download/v${VERSION}/bazarr.zip"
 fi
 
