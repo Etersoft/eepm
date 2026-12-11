@@ -14,16 +14,36 @@ is_openssl_enough 3 || fatal "There is no needed OpenSSL 3 in the system."
 
 arch=$(epm print info -a)
 
-# Use the Fedora 43 build (Fedora packages work for ALT via repack)
-# Sunshine up to 2026.5xx links ICU 77, it is installed via epm play libicu77 in repack.d/Sunshine.sh
-FEDORA=fc43
+# ALT p11 ships miniupnpc 17, as used by the Ubuntu 22.04 build.
+case "$(epm print info -e)" in
+    ALTLinux/p11)
+        case "$arch" in
+            x86_64) debarch=amd64 ;;
+            aarch64) debarch=arm64 ;;
+        esac
+        export EPM_REPACK_SCRIPT=Sunshine
+        if [ -n "$CHECKED_VERSION" ] ; then
+            VERSION="*"
+        fi
+        ;;
+esac
 
-# Use GitHub releases
-if [ "$VERSION" != "*" ] ; then
-    # RELEASE from app-versions can be for another Fedora (1.fc42), take the build number only
-    PKGURL="https://github.com/SunshineStream/Sunshine/releases/download/v${VERSION}/Sunshine-${VERSION}-${RELEASE%%.*}.$FEDORA.$arch.rpm"
+if [ "$VERSION" = "*" ] ; then
+    release_url="$(eget --get-real-url "$URL/releases/latest")"
+    case "$release_url" in
+        "$URL"/releases/tag/v[0-9]*) VERSION="${release_url##*/v}" ;;
+        *) VERSION="$(get_github_tag "$URL")" ;;
+    esac
+    [ -n "$VERSION" ] || fatal "Can't get the stable Sunshine release"
+    RELEASE=1
+fi
+
+release="${RELEASE%%[.+]*}"
+[ "$release" = "*" ] && release=1
+if [ -n "$debarch" ] ; then
+    PKGURL="$URL/releases/download/v$VERSION/sunshine_${VERSION}-${release}+ubuntu22.04_$debarch.deb"
 else
-    PKGURL=$(eget --list --latest https://github.com/SunshineStream/Sunshine/releases "Sunshine-*-*.$FEDORA.$arch.rpm")
+    PKGURL="$URL/releases/download/v$VERSION/Sunshine-$VERSION-$release.fc43.$arch.rpm"
 fi
 
 install_pkgurl

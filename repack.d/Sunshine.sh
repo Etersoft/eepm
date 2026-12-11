@@ -8,6 +8,10 @@ PRODUCT=sunshine
 
 . $(dirname $0)/common.sh
 
+# Keep the RPM name used by epm play when repacking the Ubuntu build.
+if [ "$3" = sunshine ] ; then
+    subst 's|^Name: sunshine$|Name: Sunshine|' "$SPEC"
+fi
 add_conflicts sunshine
 
 epm assure patchelf
