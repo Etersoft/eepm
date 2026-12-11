@@ -34,7 +34,9 @@ exit
 fi
 
 #### 1.2.3 and above
-if [ -d "usr/lib/rustdesk" ]; then
+# New releases use /usr/lib/rustdesk for libdrmtap only. Keep that library at
+# its original path and move the directory which contains the actual executable.
+if [ -x usr/lib/rustdesk/rustdesk ]; then
     move_to_opt /usr/lib/rustdesk
 else
     move_to_opt /usr/share/rustdesk
