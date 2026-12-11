@@ -11,7 +11,9 @@ URL="https://github.com/alexandrosnt/Reach"
 
 case $(epm print info -p) in
     rpm)
-        [ "$RELEASE" = "*" ] && RELEASE=1
+        if [ "$VERSION" != "*" ] && [ "$RELEASE" = "*" ] ; then
+            RELEASE=1
+        fi
         mask="Reach-${VERSION}-${RELEASE}.x86_64.rpm"
         ;;
     *)
