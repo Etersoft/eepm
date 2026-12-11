@@ -77,7 +77,12 @@ __epm_pack_run_handler()
     #info "Running $($script --description 2>/dev/null) ..."
     # TODO: add url info here
     showcmd $packscript "$tarname" "$filefortarname" "$packversion" "$url" "$@"
-    ( unset BASH_ENV ; unset EPMCURDIR ; export PATH=$SCPATH ; export HOME=$(pwd) ; $CMDSHELL $bashopt $packscript "$tarname" "$filefortarname" "$packversion" "$url" "$@") || fatal
+    local staged_input=''
+    if [ -f "$tarname" ] && [ "$(dirname "$tarname")" = "$PWD" ] ; then
+        staged_input="$tarname"
+    fi
+    ( unset BASH_ENV ; unset EPMCURDIR ; export PATH=$SCPATH ; export HOME=$(pwd) ;
+      EPM_PACK_STAGED_INPUT="$staged_input" $CMDSHELL $bashopt $packscript "$tarname" "$filefortarname" "$packversion" "$url" "$@") || fatal
     returntarname="$(cat "$filefortarname")" || fatal 'pack script $packscript didn'\''t set tarname'
 
     local i

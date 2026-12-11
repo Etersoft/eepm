@@ -9,12 +9,18 @@ PRODUCTDIR=opt/davinci-resolve
 
 # Blackmagic's signed URL downloads a ZIP archive, while direct/manual use may
 # still pass the extracted .run installer. Accept both forms.
+RUNFILE=""
 case "$TAR" in
     *.zip)
         erc --here unpack "$TAR" || fatal "Can't unpack $TAR"
         RUNFILE="$(find . -type f -name 'DaVinci_Resolve_*_Linux.run' -print)"
         [ "$(printf '%s\n' "$RUNFILE" | grep -c .)" -eq 1 ] || \
             fatal "Expected exactly one DaVinci Resolve .run installer in $TAR"
+        # Packing runs in a temporary directory. A staged local input is a
+        # symlink or a copy, so the caller's original ZIP stays intact.
+        if [ "$TAR" = "$EPM_PACK_STAGED_INPUT" ] ; then
+            rm -f -- "$TAR" || fatal "Can't remove the unpacked ZIP from the packing directory"
+        fi
         TAR="$(pwd)/${RUNFILE#./}"
         ;;
 esac
@@ -51,6 +57,9 @@ mkdir -p "$PRODUCTDIR" || fatal
 OFFSET="$("$TAR" --appimage-offset)" || fatal "Can't get AppImage offset from $TAR"
 [ -n "$OFFSET" ] || fatal "Can't get AppImage offset from $TAR"
 unsquashfs -no-progress -o "$OFFSET" "$TAR" || fatal "Can't unpack $TAR"
+if [ -n "$RUNFILE" ] ; then
+    rm -f -- "$TAR" || fatal "Can't remove the unpacked installer from the packing directory"
+fi
 # Include hidden payload entries such as .ddm (bundled Extras) and .DirIcon.
 find squashfs-root -mindepth 1 -maxdepth 1 -exec mv -v -t "$PRODUCTDIR/" -- {} + || fatal
 
@@ -101,8 +110,14 @@ mkdir -p panel-framework || fatal
 cp -a panel-framework/. "$PRODUCTDIR/libs/" || fatal
 chmod 0755 "$PRODUCTDIR/libs/lib" || fatal
 
-PKGNAME="$PRODUCT-$VERSION"
+PKGFILE="$PRODUCT-$VERSION.tar.gz"
+tar --use-compress-program='gzip -1' -cf "$PKGFILE" opt usr etc || fatal "Can't create $PKGFILE"
 
-erc pack "$PKGNAME.tar" opt usr etc || fatal
+cat <<EOF >"$PKGFILE.eepm.yaml"
+name: $PRODUCT
+version: $VERSION
+EOF
 
-return_tar "$PKGNAME.tar"
+# The RPM repacker will unpack this archive into a separate build directory.
+rm -rf -- "$PRODUCTDIR" || fatal "Can't remove the archived payload"
+return_tar "$PKGFILE"
