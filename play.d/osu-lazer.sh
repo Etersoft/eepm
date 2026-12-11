@@ -14,8 +14,7 @@ epm assure unsquashfs squashfs-tools || fatal
 if [ "$VERSION" = "*" ] ; then
     PKGURL=$(get_github_url "$URL" "osu.AppImage")
 else
-    [ -n "$RELEASE" ] && VERSION="$VERSION-$RELEASE"
-    PKGURL="$URL/releases/download/$VERSION/osu.AppImage"
+    PKGURL="$URL/releases/download/${VERSION%-lazer}-lazer/osu.AppImage"
 fi
 
 install_pack_pkgurl
