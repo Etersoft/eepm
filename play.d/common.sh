@@ -217,6 +217,18 @@ print_url_not_supported()
     exit 78
 }
 
+install_libavformat61_on_sisyphus()
+{
+    [ -n "$PKGURL" ] && [ -z "$print_url" ] || return 0
+    case " $EPM_OPTIONS " in
+        *' --download-only '*|*' --save-only '*|*' --dry-run '*) return 0 ;;
+    esac
+    [ "$(epm print info -e)" = "ALTLinux/Sisyphus" ] || return 0
+
+    a='' rpm -q --whatprovides 'libavformat.so.61()(64bit)' >/dev/null 2>&1 ||
+        epm play libavformat61 || fatal "Can't install the FFmpeg 7 compatibility library"
+}
+
 # set awaited pkgname to check with
 override_pkgname()
 {

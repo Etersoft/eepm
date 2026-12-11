@@ -24,5 +24,6 @@ case "$pkgtype" in
         ;;
 esac
 
+install_libavformat61_on_sisyphus
 install_pkgurl
 

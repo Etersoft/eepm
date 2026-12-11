@@ -21,6 +21,7 @@ else
     PKGURL="$BASEURL/$PKGNAME-$VERSION-$RELEASE.x86_64.rpm"
 fi
 
+install_libavformat61_on_sisyphus
 install_pkgurl || exit
 
 echo
