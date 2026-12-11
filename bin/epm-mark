@@ -31,27 +31,29 @@ __alt_test_glob()
     echo "$*" | grep -q "\.[*?]" && warning "Only glob symbols * and ? are supported. Don't use regexp here!"
 }
 
-__alt_mark_hold()
+__resolve_hold_packages()
 {
-    # TODO: do more long checking via apt
-    local pkg pkglist names=''
-    local i
+    case "$BASEDISTRNAME:$PMTYPE" in
+        alt:apt-rpm|alt:apm-rpm) ;;
+        *) resolve_installed_packages "$@"; return ;;
+    esac
+
+    local i pkg installed='' names=''
     __alt_test_glob "$*"
     for i in "$@" ; do
         if is_wildcard "$i" ; then
-            pkglist="$(epm qp --short "^$i")" || continue
-            for pkg in $pkglist ; do
-                __alt_mark_hold_package $pkg || return 1
+            [ -n "$installed" ] || installed="$(epm qa --short)" || return 1
+            for pkg in $installed ; do
+                case "$pkg" in
+                    $i) echo "$pkg" ;;
+                esac
             done
             continue
         fi
         names="$names $i"
     done
     [ -n "$names" ] || return 0
-    pkglist="$(resolve_installed_packages $names)" || return 1
-    for pkg in $pkglist ; do
-        __alt_mark_hold_package $pkg || return 1
-    done
+    resolve_installed_packages $names
 }
 
 __alt_mark_unhold()
@@ -100,20 +102,25 @@ __dnf_is_supported_versionlock()
 
 epm_mark_hold()
 {
+    local resolved
+    resolved="$(__resolve_hold_packages "$@")" || return 1
+    [ -n "$resolved" ] || return 1
+    __epm_mark_hold_resolved $resolved
+}
 
+__epm_mark_hold_resolved()
+{
 case "$BASEDISTRNAME:$PMTYPE" in
     "alt:apt-rpm"|"alt:apm-rpm")
 # TODO: use apt-mark if exists
 # https://bugzilla.altlinux.org/show_bug.cgi?id=34036#c54
-        __alt_mark_hold "$@"
-        exit
+        local pkg
+        for pkg in "$@" ; do
+            __alt_mark_hold_package "$pkg" || return 1
+        done
+        return 0
         ;;
 esac
-
-local resolved
-resolved="$(resolve_installed_packages "$@")" || return 1
-[ -n "$resolved" ] || return 1
-set -- $resolved
 
 case $PMTYPE in
     apt-dpkg)
@@ -420,13 +427,17 @@ __epm_exclude_apply()
     __epm_exclude_holdlist=""
     # Save the handler before applying holds, including a possible partial failure.
     __epm_exclude_prev_handler="$(trap -p EXIT | sed -n "s/^trap -- '\(.*\)' EXIT$/\1/p")"
-    local i
-    for i in $exclude ; do
+    # Track each provider separately so a partial failure can be rolled back.
+    local i packages
+    packages="$(set -f; __resolve_hold_packages $exclude)" || return 1
+    # An unmatched exclude glob leaves nothing to hold.
+    [ -n "$packages" ] || return 0
+    for i in $packages ; do
         if epm_mark_checkhold "$i" ; then
             info "Package $i is already on hold, skipping"
         else
             info "Putting package $i on hold ..."
-            if ! ( epm_mark_hold "$i" ) ; then
+            if ! ( __epm_mark_hold_resolved "$i" ) ; then
                 warning "Can't put excluded package $i on hold; transaction cancelled"
                 __epm_exclude_restore
                 return 1

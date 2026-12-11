@@ -12,10 +12,28 @@ strip_spaces() { echo "$*" | xargs; }
 . "$source_dir/bin/epm-mark"
 . "$source_dir/bin/epm-upgrade"
 . "$source_dir/bin/epm-downgrade"
+BASEDISTRNAME=alt
+PMTYPE=apt-rpm
+__alt_test_glob() { :; }
+is_wildcard() { case "$1" in *\*) return 0;; *) return 1;; esac; }
+epm()
+{
+    [ "$*" = "qa --short" ] || return 1
+    echo 'existing good later'
+    return "${qa_rc:-0}"
+}
+resolve_installed_packages()
+{
+    case "$*" in
+        virtual) echo 'good broken' ;;
+        held-virtual) echo 'existing good' ;;
+        *) echo "$*" ;;
+    esac
+}
 __epm_upgrade_do() { echo transaction >> "$work/calls"; return "${transaction_rc:-0}"; }
 __epm_downgrade_do() { __epm_upgrade_do; }
 epm_mark_checkhold() { [ "$1" = existing ]; }
-epm_mark_hold()
+__alt_mark_hold_package()
 {
     echo "hold $1" >> "$work/calls"
     [ "$1" != broken ]
@@ -32,7 +50,7 @@ check_calls()
 }
 
 for command in epm_upgrade epm_downgrade; do
-    for scenario in first-failure partial-failure success transaction-failure; do
+    for scenario in first-failure partial-failure virtual-failure virtual-held empty-glob mixed-glob query-failure success transaction-failure; do
         (
             : > "$work/calls"
             trap 'echo previous >> "$work/calls"' EXIT
@@ -40,6 +58,11 @@ for command in epm_upgrade epm_downgrade; do
             case "$scenario" in
                 first-failure) exclude="existing broken later"; expected=1 ;;
                 partial-failure) exclude="existing good broken later"; expected=1 ;;
+                virtual-failure) exclude=virtual; expected=1 ;;
+                virtual-held) exclude=held-virtual; expected=0 ;;
+                empty-glob) exclude='missing-*'; expected=0 ;;
+                mixed-glob) exclude='missing-* goo* later'; expected=0 ;;
+                query-failure) exclude='missing-*'; qa_rc=1; expected=1 ;;
                 success) exclude="existing good later"; expected=0 ;;
                 transaction-failure) exclude="existing good later"; transaction_rc=7; expected=7 ;;
             esac
@@ -48,7 +71,10 @@ for command in epm_upgrade epm_downgrade; do
             test "$rc" = "$expected"
             case "$scenario" in
                 first-failure) printf 'hold broken\n' > "$work/expected" ;;
-                partial-failure) printf 'hold good\nhold broken\nunhold good\n' > "$work/expected" ;;
+                partial-failure|virtual-failure) printf 'hold good\nhold broken\nunhold good\n' > "$work/expected" ;;
+                virtual-held) printf 'hold good\ntransaction\nunhold good\n' > "$work/expected" ;;
+                empty-glob) printf 'transaction\n' > "$work/expected" ;;
+                query-failure) : > "$work/expected" ;;
                 *) printf 'hold good\nhold later\ntransaction\nunhold good\nunhold later\n' > "$work/expected" ;;
             esac
             check_calls
@@ -62,15 +88,15 @@ done
 # Exercise the real ALT hold loop: an earlier failure must not be hidden.
 (
     . "$source_dir/bin/epm-mark"
-    __alt_test_glob() { :; }
-    is_wildcard() { case "$1" in *\*) return 0;; *) return 1;; esac; }
     resolve_installed_packages() { echo 'broken good'; }
-    epm() { echo 'broken good'; }
-    __alt_mark_hold_package() { [ "$1" != broken ]; }
-    for package in named 'glob*'; do
+    epm() { echo 'other broken broken-next'; }
+    __alt_mark_hold_package() { echo "$1" >> "$work/calls"; [ "$1" != broken ]; }
+    for package in named 'bro*'; do
+        : > "$work/calls"
         rc=0
-        __alt_mark_hold "$package" || rc=$?
+        epm_mark_hold "$package" || rc=$?
         test "$rc" != 0
+        test "$(cat "$work/calls")" = broken
     done
 )
 echo 'PASS ALT hold failure propagation'
@@ -78,10 +104,7 @@ echo 'PASS ALT hold failure propagation'
 # Use the real APT-RPM hold implementation with a failed privileged write.
 (
     . "$source_dir/bin/epm-mark"
-    BASEDISTRNAME=alt
-    PMTYPE=apt-rpm
     __alt_test_glob() { :; }
-    is_wildcard() { return 1; }
     resolve_installed_packages() { echo "$*"; }
     showcmd() { :; }
     sudorun()
