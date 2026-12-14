@@ -3,17 +3,17 @@
 PKGNAME=pfusp
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="Ricoh SP-1120N / SP-1125N / SP-1130N Image Scanner Driver Linux from the official site"
-URL="https://www.pfu.ricoh.com/global/scanners/fi/dl/agree/ubuntu-64-221-sp.html"
+DESCRIPTION="Ricoh SP Series Image Scanner Driver for Linux"
+URL="https://www.pfu.ricoh.com/global/scanners/fi/dl/agree/ubuntu-64-231-sp.html"
 
 . $(dirname $0)/common.sh
 
 warn_version_is_not_supported
 
-VERSION=2.2.2
+VERSION=2.3.1
 
 # check URL to upgrade the version
-PKGURL="https://origin.pfultd.com/downloads/IMAGE/driver/ubuntu/222/pfusp-ubuntu_2.2.2_amd64.deb"
+PKGURL="https://origin.pfultd.com/downloads/IMAGE/driver/ubuntu/231/pfusp-ubuntu_2.3.1_amd64.deb"
 
 # repack always, even for deb system (broken preinst script)
 install_pkgurl --repack
