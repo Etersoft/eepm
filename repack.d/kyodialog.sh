@@ -37,6 +37,7 @@ if [ -f "$prefilter" ] && grep -q '^from PyPDF3 import ' "$prefilter" ; then
     bundle="$datadir/Python/PyPDF3-1.0.6"
     [ -f "$BUILDROOT$bundle/PyPDF3/__init__.py" ] || fatal "Missing bundled PyPDF3 in $bundle"
     move_dir "$bundle/PyPDF3/" "$datadir/PyPDF3/"
+    subst 's/b_("\\c")/b_(r"\\c")/' "$BUILDROOT$datadir/PyPDF3/generic.py" || fatal
     pack_dir "$datadir/PyPDF3"
     install_file "$bundle/LICENSE" "$datadir/PyPDF3/LICENSE" || fatal
     subst "/^from PyPDF3 import /i sys.path.insert(0, '$datadir')" "$prefilter"

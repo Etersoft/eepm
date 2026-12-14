@@ -9,6 +9,7 @@
     mkdir -p "$(dirname "$filter")" "$root$bundle/PyPDF3" "$root$bundle/PyPDF3.egg-info" "$root$data/ppd9.4"
     touch "$root$bundle/PyPDF3/__init__.py" "$root$bundle/PyPDF3.egg-info/PKG-INFO"
     touch "$root$bundle/LICENSE" "$root$data/appicon_H.png"
+    printf '%s\n' 'def b_(s): return s.encode("latin1")' 'assert b_("\c") == bytes([92, 99])' > "$root$bundle/PyPDF3/generic.py"
     printf '%s\n' 'import sys' 'from PyPDF3 import PdfFileReader' 'import pkg_resources' > "$filter"
     printf '%s\n' 'Version: 9.4' 'Distribution: test' '%files' "$bundle/PyPDF3/__init__.py" \
         "$bundle/PyPDF3.egg-info/PKG-INFO" "$bundle/LICENSE" > "$spec"
@@ -17,6 +18,8 @@
     [ "$status" -eq 0 ]
     [ -f "$root$data/PyPDF3/__init__.py" ]
     [ -f "$root$data/PyPDF3/LICENSE" ]
+    run python3 -W error "$root$data/PyPDF3/generic.py"
+    [ "$status" -eq 0 ]
     grep -Fx "$data/PyPDF3/__init__.py" "$spec"
     ! grep -F 'egg-info' "$spec"
     grep -Fx "sys.path.insert(0, '$data')" "$filter"
