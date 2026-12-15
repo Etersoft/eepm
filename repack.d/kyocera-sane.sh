@@ -6,15 +6,13 @@ SPEC="$2"
 
 . $(dirname $0)/common.sh
 
-# The vendor's 40-scanner-permissions.rules sets MODE:="0666" on EVERY USB device,
-# making all USB devices world-writable. Drop it (it ships under both /etc and /lib
-# depending on deb/rpm source) and replace it with a rule scoped to Kyocera devices
-# that grants access to the active local user (uaccess) and the scanner group.
+# Replace the vendor rule granting write access to every USB device.
 remove_file /etc/udev/rules.d/40-scanner-permissions.rules
 remove_file /lib/udev/rules.d/40-scanner-permissions.rules
-cat <<EOF | create_file /lib/udev/rules.d/40-scanner-permissions.rules
-# Kyocera SANE scanner USB permissions
-SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="0482", GROUP="scanner", MODE="0664", TAG+="uaccess", ENV{libsane_matched}="yes"
+remove_file /usr/lib/udev/rules.d/40-scanner-permissions.rules
+
+cat <<'EOF' | create_file /lib/udev/rules.d/60-kyocera-sane.rules
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0482", GROUP="scanner", MODE="0664", TAG+="uaccess", ENV{libsane_matched}="yes"
 EOF
 
 cat <<EOF | create_file /etc/sane.d/dll.d/kyocera
@@ -27,29 +25,16 @@ kyocera_wc3
 kyocera_wc3_usb
 EOF
 
-# fix vendor's broken mind (from post install script)
-for i in libkmip.so.1.0.* libkmscnapi.so libkmencapi.so libkmadrwapi.so libkmcmnapi2.so ; do
-    to=$(echo usr/lib64/$i)
-    nn=${i/.so*/.so.1}
-    ln -s $(basename $to) usr/lib64/$nn
-    pack_file /usr/lib64/$nn
-done
-
-# fix vendor's broken mind (from post install script)
-for i in libsane-kyocera.so.1.0.* libsane-kyocera_gdi_a3.so.1.0.* libsane-kyocera_wc3.so.1.0.* libsane-kyocera_wc3_usb.so.1.0.* ; do
-    to=$(echo usr/lib64/sane/$i)
-    nn=${i/.so*/.so.1}
-    ln -s $(basename $to) usr/lib64/sane/$nn
-    pack_file /usr/lib64/sane/$nn
+# Recreate the SONAME links normally made by the vendor post-install script.
+for lib in usr/lib64/libkmip.so.1.0.* usr/lib64/libkmscnapi.so usr/lib64/libkmencapi.so \
+           usr/lib64/libkmadrwapi.so usr/lib64/libkmcmnapi2.so usr/lib64/sane/libsane-kyocera*.so.1.* ; do
+    [ -f "$lib" ] || continue
+    link="${lib%%.so*}.so.1"
+    ln -s "${lib##*/}" "$link" || exit 1
+    pack_file "/$link"
 done
 
 remove_dir /usr/local
 
-#if [ ! -e /usr/lib64/libssl.so.1.1 ]; then 
-#      ln -s /usr/local/kyocera/scanner/libssl.so.1.1 /usr/lib64/libssl.so.1.1
-#fi
-
-#if [ ! -e /usr/lib64/libcrypto.so.1.1 ]; then 
-#      ln -s /usr/local/kyocera/scanner/libcrypto.so.1.1 /usr/lib64/libcrypto.so.1.1
-#fi
-
+add_requires libsane
+add_libs_requires

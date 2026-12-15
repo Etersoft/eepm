@@ -4,11 +4,11 @@
 BUILDROOT="$1"
 SPEC="$2"
 
-VERSION=$(grep "^Version:" $SPEC | sed -e "s|Version: ||")
+VERSION=$(awk '/^Version:/ {print $2; exit}' "$SPEC")
 
 case "$VERSION" in
     5* ) MAJORVERSION="5" ;;
-    9*)  MAJORVERSION=$VERSION ;;
+    9*|10*)  MAJORVERSION=$VERSION ;;
 esac
 
 PRODUCT=kyodialog
@@ -18,11 +18,11 @@ PRODUCTCUR=$PRODUCT$MAJORVERSION
 
 case "$VERSION" in
     5* )
-        # rename to kyodialog-phase5 to distinguish from Phase 9
+        # rename to kyodialog-phase5 to distinguish from later phases
         subst "s|^Name:.*|Name: kyodialog-phase5|" $SPEC
         add_conflicts kyodialog
         ;;
-    9*)
+    9*|10*)
         add_conflicts kyodialog-phase5
         ;;
 esac
@@ -51,16 +51,31 @@ if [ -f "$prefilter" ] && grep -q '^from PyPDF3 import ' "$prefilter" ; then
 fi
 remove_dir "$datadir/Python"
 
-# PRIMARY_PPD_DIRECTORY=/usr/share/ppd/kyocera/
-fromppd="/usr/share/kyocera$MAJORVERSION/ppd$MAJORVERSION"
-mkdir -p $BUILDROOT/usr/share/ppd/
-mv $BUILDROOT$fromppd $BUILDROOT/usr/share/ppd/kyocera
-subst "s|$fromppd|/usr/share/ppd/kyocera|" $SPEC
+fromppd="$datadir/ppd$MAJORVERSION"
+mkdir -p "$BUILDROOT/usr/share/ppd" || exit 1
+mv "$BUILDROOT$fromppd" "$BUILDROOT/usr/share/ppd/kyocera" || exit 1
+subst "s|$fromppd|/usr/share/ppd/kyocera|" "$SPEC"
 pack_dir /usr/share/ppd/kyocera
-#remove_dir $fromppd
-#pack_file /usr/share/ppd/kyocera
 
-# cups-driverd scans both /usr/share/cups/model and /usr/share/ppd, no symlink needed
+case "$VERSION" in
+    10*)
+        if [ "$(epm print info -s)" = "alt" ] ; then
+            add_requires 'python3(pypdf)' 'python3(reportlab)' cups-filters
+        else
+            add_directrequires python3-pypdf python3-reportlab cups-filters
+        fi
+
+        # Keep the vendor paths and the CUPS model directory pointing at the same PPDs.
+        chmod 0755 "$BUILDROOT$datadir" || exit 1
+        ln -s ../ppd/kyocera "$BUILDROOT$fromppd" || exit 1
+        pack_file "$fromppd"
+        ln -s "kyocera$MAJORVERSION" "$BUILDROOT/usr/share/kyocera" || exit 1
+        pack_file /usr/share/kyocera
+        mkdir -p "$BUILDROOT/usr/share/cups/model" || exit 1
+        ln -s ../../ppd/kyocera "$BUILDROOT/usr/share/cups/model/kyocera" || exit 1
+        pack_file /usr/share/cups/model/kyocera
+        ;;
+esac
 
 cat <<EOF |create_file /usr/share/applications/$PRODUCTCUR.desktop
 [Desktop Entry]
@@ -73,5 +88,8 @@ Terminal=false
 Categories=Qt;Printing;HardwareSettings;Settings
 EOF
 
-# 9.3 appicon_H.png; 5.0 appicon_F.png 
-install_file "/usr/share/kyocera$MAJORVERSION/appicon_H.png" "/usr/share/pixmaps/$PRODUCTCUR.png" || install_file "/usr/share/kyocera$MAJORVERSION/appicon_F.png" "/usr/share/pixmaps/$PRODUCTCUR.png" 
+icon="/usr/share/pixmaps/$PRODUCTCUR.png"
+case "$VERSION" in
+    10*) install_file "$datadir/appicon_X.png" "$icon" ;;
+    *) install_file "$datadir/appicon_H.png" "$icon" || install_file "$datadir/appicon_F.png" "$icon" ;;
+esac
