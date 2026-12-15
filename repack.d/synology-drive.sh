@@ -44,6 +44,11 @@ remove_dir /usr/lib
 # fix broken env syntax: env "VAR=val" should be env VAR="val"
 subst 's|env "LD_LIBRARY_PATH=\$LIB_PATH"|env LD_LIBRARY_PATH="$LIB_PATH"|' $BUILDROOT/usr/bin/synology-drive
 
+# Only the Nautilus 4 overlay needs GLIBCXX_3.4.29 (GCC 11).
+if ! is_stdcpp_enough 11.0 ; then
+    remove_file "$PRODUCTDIR/package/cloudstation/icon-overlay/*/lib/plugin-cb-4.so" || :
+fi
+
 # old nautilus
 remove_file $PRODUCTDIR/package/cloudstation/icon-overlay/15/lib/plugin-cb.so || :
 
