@@ -1,31 +1,38 @@
 #!/bin/sh
 
 PKGNAME=thinlinc-client
-SUPPORTEDARCHES="x86_64 x86 armhf"
+SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
+RELEASE="$3"
 DESCRIPTION="ThinLinc Client from the official site"
 URL="https://www.cendio.com/thinlinc"
 
 . $(dirname $0)/common.sh
 
-# there is no directory listing on the site anymore (redirects to a slow page without links),
-# so the build number (RELEASE) is required: use the last known one if missed
-if [ "$VERSION" = "*" ] || [ "$RELEASE" = "*" ] ; then
-    [ "$VERSION" = "*" ] || [ "$VERSION" = "4.21.0" ] || fatal "Build number is unknown for version $VERSION"
-    VERSION="4.21.0"
-    RELEASE="4588"
-fi
-VERSION="$VERSION-$RELEASE"
-
 pkgtype=$(epm print info -p)
 arch="$(epm print info -a)"
+
+# 4.21 switched from 32-bit ARM to AArch64. Only override automatic selection.
+if [ "$arch" = "armhf" ] && { [ "$VERSION" = "*" ] || [ -n "$CHECKED_VERSION" ]; }; then
+    VERSION="4.20.0"
+    RELEASE="*"
+fi
+[ "$VERSION" != "*" ] || VERSION="4.21.0"
+if [ "$RELEASE" = "*" ] ; then
+    case "$VERSION" in
+        4.20.0) RELEASE="4284" ;;
+        4.21.0) RELEASE="4588" ;;
+        *) fatal "Build number is unknown for version $VERSION" ;;
+    esac
+fi
+VERSION="$VERSION-$RELEASE"
 
 case "$pkgtype-$arch" in
     rpm-x86_64)
         file="thinlinc-client-$VERSION.x86_64.rpm"
         ;;
-    rpm-x86)
-        file="thinlinc-client-$VERSION.i686.rpm"
+    rpm-aarch64)
+        file="thinlinc-client-$VERSION.aarch64.rpm"
         ;;
     rpm-armhf)
         file="thinlinc-client-$VERSION.armv7hl.rpm"
@@ -33,8 +40,8 @@ case "$pkgtype-$arch" in
     *-x86_64)
         file="thinlinc-client_${VERSION}_amd64.deb"
         ;;
-    *-x86)
-        file="thinlinc-client_${VERSION}_i386.deb"
+    *-aarch64)
+        file="thinlinc-client_${VERSION}_arm64.deb"
         ;;
     *-armhf)
         file="thinlinc-client_${VERSION}_armhf.deb"
