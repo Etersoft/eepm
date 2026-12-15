@@ -1,26 +1,26 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
 prepare:
   stage: build
   image: alt:p11
   tags:
     - access
   script:
-    - apt-get update && apt-get install -y git wget
-    - bash ci/gen-ci.sh > .gitlab-ci.yml
-    - git config user.name "builder-robot"
-    - git config user.email "builder-robot@etersoft.ru"
-    - |
-        if [ -n "$FULL_TEST" ]; then
-          CI_GENERATED_BRANCH="ci-generated-full-test"
-        elif [ -n "$GET_VERSION" ]; then
-          CI_GENERATED_BRANCH="ci-generated-get-version"
-        else
-          CI_GENERATED_BRANCH="ci-generated"
-        fi
-        echo "Using generated branch: ${CI_GENERATED_BRANCH}"
-        git checkout -B "${CI_GENERATED_BRANCH}"
-    - git add .gitlab-ci.yml
-    - git commit -m "update gitlab-ci.yml from epmp list" --allow-empty
-    - git remote set-url origin https://builder-robot:$CI_PUSH_TOKEN@gitlab.eterfund.ru/builder-robot/eepm.git
-    - git push -f origin "${CI_GENERATED_BRANCH}" 2>/dev/null
-  only:
-    - schedules
+    - sed -i 's|http://ftp.altlinux.org/pub/distributions/ALTLinux|http://download.etersoft.ru/pub/ALTLinux|g' /etc/apt/sources.list.d/alt.list
+    - apt-get update
+    - apt-get install -y git wget
+    - bash ci/gen-ci.sh > generated-ci.yml
+  artifacts:
+    paths:
+      - generated-ci.yml
+
+run_tests:
+  stage: test
+  trigger:
+    include:
+      - artifact: generated-ci.yml
+        job: prepare
+    strategy: depend
