@@ -10,6 +10,7 @@ URL="https://zoom.us"
 
 [ "$VERSION" = "*" ] && VERSION="latest"
 
+pkgtype=$(epm print info -p)
 arch=$(epm print info --distro-arch)
 case $arch in
     x86_64|amd64)
@@ -17,12 +18,15 @@ case $arch in
     i586|i386)
         # latest does not work
         VERSION=5.4.53391.1108
-        arch=i686 ;;
+        case "$pkgtype" in
+            deb) arch=i386 ;;
+            *) arch=i686 ;;
+        esac ;;
     *)
         fatal "Unsupported arch $arch for $(epm print info -d)"
 esac
 
 # TODO: there are more complex distro dependent url
-PKGURL="https://zoom.us/client/$VERSION/zoom_$arch.$(epm print info -p)"
+PKGURL="https://zoom.us/client/$VERSION/zoom_$arch.$pkgtype"
 
 install_pkgurl
