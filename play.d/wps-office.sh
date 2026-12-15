@@ -10,6 +10,9 @@ URL="https://www.wps.com/office/linux/"
 
 warn_version_is_not_supported
 
+# The CDN redirects curl to a 404 HTML page for both package formats.
+epm assure wget || fatal
+export EGET_BACKEND=wget
 BASEURL="https://wdl1.pcfg.cache.wpscdn.com/wpsdl/wpsoffice/download/linux"
 case $(epm print info -p) in
     rpm) PKGURL="$BASEURL/wps-office.rpm" ;;
