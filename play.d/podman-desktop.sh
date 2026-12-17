@@ -8,26 +8,21 @@ URL="https://podman-desktop.io/"
 
 . $(dirname $0)/common.sh
 
-arch="$(epm print info --debian-arch)"
-
-case "$arch" in
-  arm64)
-    file="podman-desktop-${VERSION}-arm64.tar.gz"
-    pattern="$file"
-    ;;
-  amd64)
-    # For amd64, the Podman Desktop archive has no architecture suffix.
-    # Create a pattern that will not match ARM64.
-    file="podman-desktop-${VERSION}.tar.gz"
-    pattern='podman-desktop-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz'
-    ;;
+repo=https://github.com/podman-desktop/podman-desktop
+case "$(epm print info --debian-arch)" in
+    arm64) suffix=-arm64 ;;
+    amd64)
+        # Upstream added the x64 suffix in 1.25.0.
+        suffix=-x64
+        if [ "$VERSION" != "*" ] && is_version_older "$VERSION" 1.25.0 ; then
+            suffix=
+        fi
+        ;;
 esac
-
+file="$PKGNAME-$VERSION$suffix.tar.gz"
 if [ "$VERSION" = "*" ] ; then
-  PKGURL=$(get_github_url "https://github.com/containers/podman-desktop" "$pattern")
+    PKGURL=$(get_github_url "$repo" "$file")
 else
-  PKGURL="https://github.com/containers/podman-desktop/releases/download/v${VERSION}/${file}"
+    PKGURL="$repo/releases/download/v$VERSION/$file"
 fi
-
-
 install_pkgurl
