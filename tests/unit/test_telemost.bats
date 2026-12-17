@@ -34,3 +34,18 @@ setup() {
     grep -F 'TELEMOST_DESKTOP_ID=telemost.desktop' usr/bin/telemost
     grep -F 'TELEMOST_LAUNCHER=/usr/bin/telemost' usr/bin/telemost
 }
+
+@test "Mostik uses the standard Linux AppImage for a pinned version" {
+    run epm play --print-url mostik=0.10.1
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"https://github.com/mostik-dev/Mostik/releases/download/v0.10.1/Mostik_linux_amd64.AppImage" ]]
+}
+
+@test "Mostik passes the release version to the generic AppImage repacker" {
+    image=Mostik_linux_amd64.AppImage
+    echo test > "$image"
+    run "$repo/pack.d/mostik.sh" "$PWD/$image" "$PWD/result" 0.10.1
+    [ "$status" -eq 0 ]
+    [ "$(cat result)" = "$PWD/mostik-0.10.1.AppImage" ]
+    [ -s "$(cat result)" ]
+}
