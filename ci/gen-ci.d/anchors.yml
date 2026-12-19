@@ -1,63 +1,9 @@
-# YAML anchors for test jobs and system-specific setup.
-.test_template: &test_template
+# Shared defaults for individual application tests.
+.test_template:
   stage: test
   allow_failure: true
-  tags:
-    - access
   artifacts:
     when: always
     expire_in: 7 days
     paths:
       - epm-results
-
-.test_alt_ipfs: &test_alt_ipfs
-  before_script:
-    - ./bin/epm -y repo set etersoft
-    - ./bin/epm update
-    - ./bin/epm -y install wget glibc-pthread file squashfs-tools fontconfig
-    - mkdir -p /var/lib/eepm
-    - cp ipfs/eget-ipfs-db.txt /var/lib/eepm/eget-ipfs-db.txt
-
-.test_alt_latest: &test_alt_latest
-  before_script:
-    - ./bin/epm -y repo set etersoft
-    - ./bin/epm update
-    - ./bin/epm -y install wget glibc-pthread file squashfs-tools fontconfig
-    - mkdir -p /var/lib/eepm
-
-.test_debian_ipfs: &test_debian_ipfs
-  before_script:
-    - ./bin/epm update
-    - ./bin/epm install -y bash wget ca-certificates coreutils file xz-utils
-    - mkdir -p /var/lib/eepm
-    - cp ipfs/eget-ipfs-db.txt /var/lib/eepm/eget-ipfs-db.txt
-
-.test_debian_latest: &test_debian_latest
-  before_script:
-    - ./bin/epm update
-    - ./bin/epm install -y bash wget ca-certificates coreutils file xz-utils
-    - mkdir -p /var/lib/eepm
-
-.test_fedora_ipfs: &test_fedora_ipfs
-  before_script:
-    - ./bin/epm update
-    - ./bin/epm install -y bash wget ca-certificates coreutils file
-    - mkdir -p /var/lib/eepm
-    - cp ipfs/eget-ipfs-db.txt /var/lib/eepm/eget-ipfs-db.txt
-
-.test_fedora_latest: &test_fedora_latest
-  before_script:
-    - ./bin/epm update
-    - ./bin/epm install -y bash wget ca-certificates coreutils file
-    - mkdir -p /var/lib/eepm
-
-.test_default_ipfs: &test_default_ipfs
-  before_script:
-    - ./bin/epm -y install wget file bash
-    - mkdir -p /var/lib/eepm
-    - cp ipfs/eget-ipfs-db.txt /var/lib/eepm/eget-ipfs-db.txt
-
-.test_default_latest: &test_default_latest
-  before_script:
-    - ./bin/epm -y install wget file bash
-    - mkdir -p /var/lib/eepm
