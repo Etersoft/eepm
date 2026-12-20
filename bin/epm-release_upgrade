@@ -107,7 +107,7 @@ __detect_alt_release_by_repo()
     local BRD
     BRD="$(epm --quiet repo list | sed -n -E '
         /^[[:space:]]*#/d
-        /Etersoft\/Sisyphus\/Deferred\// { s/.*//; s/^/Deferred/; p; d; }
+        /Etersoft\/Sisyphus\/Deferred(_BETA|_DEVEL)?\// { s/.*//; s/^/Deferred/; p; d; }
         /[/ ]Sisyphus\// { s/.*//; s/^/Sisyphus/; p; d; }
         s!.*[/ ]([tpc][0-9]+([f.][0-9]+)?)/branch/.*!\1!p
     ' | sort -u)"

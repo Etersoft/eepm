@@ -201,19 +201,12 @@ assert_eq "uncomment relaxed: space matches slash" \
 echo ""
 echo "=== Deferred mirror detection ==="
 
-# Stub __is_deferred_repo
-__is_deferred_repo() { return 0; }
-__ALT_MIRROR_DB=""
-__ALT_MIRROR_DB_VISIBLE=""
-__load_alt_mirror_db() {
-    [ -n "$__ALT_MIRROR_DB" ] && return
-    local mirror_file="$CONFIGDIR/mirrors-deferred.list"
-    if [ -f "$mirror_file" ] ; then
-        __ALT_MIRROR_DB="$(grep -v '^#' "$mirror_file" | grep -v '^$')"
-        __ALT_MIRROR_DB_VISIBLE="$(sed -n '/^# Legacy/q;p' "$mirror_file" | grep -v '^#' | grep -v '^$')"
-    fi
-}
-__load_alt_mirror_db
+__get_alt_repo_urls() { echo "rpm [alt] https://download.etersoft.ru/pub Etersoft/Sisyphus/$channel/noarch classic"; }
+for channel in Deferred Deferred_BETA Deferred_DEVEL ; do
+    __ALT_MIRROR_DB=""
+    __load_alt_mirror_db
+    assert_eq "$channel mirror test path" "Etersoft/Sisyphus/$channel/x86_64/base/pkglist.classic.xz" "$__MIRROR_TEST_PATH"
+done
 count=$(echo "$__ALT_MIRROR_DB_VISIBLE" | wc -l)
 assert_eq "deferred has 2 visible mirrors" "2" "$count"
 echo "$__ALT_MIRROR_DB_VISIBLE" | grep -q "etersoft"

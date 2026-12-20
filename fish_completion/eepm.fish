@@ -1,6 +1,6 @@
 function __eepm_complete_repos
     if epm print info -s | grep -q alt
-        echo basealt altsp yandex autoimports autoports altlinuxclub deferred deferred.org etersoft korinf archive
+        echo basealt altsp yandex autoimports autoports altlinuxclub deferred deferred-testing deferred-unstable deferred.org etersoft korinf archive
     end
 end
 
@@ -47,11 +47,11 @@ end
 
 function __eepm_complete_repos
     if epm print info -s | grep -q alt
-        printf '%s\n' basealt altsp yandex autoimports autoports altlinuxclub deferred deferred.org etersoft korinf archive
+        printf '%s\n' basealt altsp yandex autoimports autoports altlinuxclub deferred deferred-testing deferred-unstable deferred.org etersoft korinf archive
     end
 end
 complete -c epm -c eepm -c upm -f -n '__fish_seen_subcommand_from addrepo ar removerepo rr' -xa '(__eepm_complete_repos)'
-complete -c epm -c eepm -c upm -f -n  "__fish_seen_subcommand_from repo; and __fish_seen_subcommand_from change set add Add enable disable" -xa '(__eepm_complete_repos)'
+complete -c epm -c eepm -c upm -f -n  "__fish_seen_subcommand_from repo; and __fish_seen_subcommand_from change set switch add Add enable disable" -xa '(__eepm_complete_repos)'
 
 complete -c epm -c eepm -c upm -n '__fish_seen_subcommand_from kernel-update kernel-upgrade update-kernel upgrade-kernel' -f -a '(__eepm_list_available_kernels)'
 

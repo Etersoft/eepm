@@ -210,7 +210,9 @@ epm repo add - add branch repo. Use follow params:
     autoimports              - for BaseALT autoimports repo
     autoports                - for Autoports repo (with packages from Sisyphus rebuilt to the branch)
     altlinuxclub             - for altlinuxclub repo (http://altlinuxclub.ru/)
-    deferred                 - for Etersoft Sisyphus Deferred repo
+    deferred                 - Etersoft Sisyphus Deferred stable
+    deferred-testing         - Deferred testing (alias: deferred-beta)
+    deferred-unstable        - Deferred unstable (alias: deferred-devel)
     deferred.org             - for Etersoft Sisyphus Deferred repo (at mirror.eterfund.org)
     etersoft                 - for LINUX@Etersoft repo
     korinf                   - for Korinf repo
@@ -453,10 +455,10 @@ The type of the added repos is apt-rpm if there are APT-RPM repos (type=apt-rpm)
 Supported:
     sisyphus, p11, ...       - ALT branch (rpm-md metadata from download.etersoft.ru, APT-RPM from any mirror)
     alt, basealt, etersoft   - current ALT branch
-    deferred                 - Etersoft Sisyphus Deferred repo
+    deferred                 - Etersoft Sisyphus Deferred stable
+    deferred-testing         - Deferred testing (alias: deferred-beta)
+    deferred-unstable        - Deferred unstable (alias: deferred-devel)
     deferred.org             - Etersoft Sisyphus Deferred repo (at mirror.eterfund.org)
-    deferred-devel           - Etersoft Sisyphus Deferred DEVEL repo
-    deferred-beta            - Etersoft Sisyphus Deferred BETA repo
     URL/file.repo            - repo file
     URL or /path/to/repo     - rpm-md repo (f.i. created with epm repo index), or APT-RPM repo URL
     <task number>            - ALT task repo (APT-RPM only)
@@ -474,7 +476,7 @@ __epm_addrepo_altlinux_dnf()
 
     local repo="$(echo "$1" | tr "[:upper:]" "[:lower:]")"
     case "$repo" in
-        sisyphus|p[0-9]*|c[0-9]*|deferred|deferred.org|deferred-devel|deferred-beta)
+        sisyphus|p[0-9]*|c[0-9]*|deferred|deferred.org|deferred-*)
             __epm_addrepo_alt_dnf "$repo"
             return
             ;;
@@ -595,7 +597,7 @@ EOF
     sudocmd rpm --import "$keyfile" || fatal
 }
 
-# args: sisyphus|p11|...|deferred|deferred-devel|deferred-beta|deferred.org
+# args: sisyphus|p11|...|deferred*
 __epm_addrepo_alt_dnf()
 {
     local repo="$1"
@@ -615,8 +617,12 @@ __epm_addrepo_alt_dnf()
             ;;
         deferred*)
             [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
-            [ "$repo" = "deferred.org" ] && repo="deferred"
-            name="Etersoft Sisyphus $(echo "$repo" | sed -e 's|^deferred|Deferred|' -e 's|-devel$| DEVEL|' -e 's|-beta$| BETA|')"
+            repo="$(__alt_deferred_dnf_id "${baseurl##*/}")" || fatal
+            case "${baseurl##*/}" in
+                Deferred) name="Etersoft Sisyphus Deferred stable" ;;
+                Deferred_BETA) name="Etersoft Sisyphus Deferred testing" ;;
+                Deferred_DEVEL) name="Etersoft Sisyphus Deferred unstable" ;;
+            esac
             ;;
         *)
             name="ALT $repo"
@@ -721,8 +727,11 @@ __epm_addrepo_altlinux()
             epm install --scripts "https://download.etersoft.ru/pub/Etersoft/XimperLinux/Current/Additives/$DISTRARCH/RPMS.addon/ximper-repos-[0-9]*.$DISTRARCH.rpm"
             return 0
             ;;
-        deferred|Deferred)
-            __epm_addrepo_add_alt_repo "sisyphus" "https://download.etersoft.ru/pub Etersoft/Sisyphus/Deferred" "classic"
+        deferred|Deferred|deferred-*)
+            local dir
+            dir="$(__alt_deferred_dir "$1")" || fatal 'Unknown Deferred channel: $1'
+            [ "$dir" = Deferred ] || [ "$DISTRVERSION" = Sisyphus ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
+            __epm_addrepo_add_alt_repo sisyphus "https://download.etersoft.ru/pub Etersoft/Sisyphus/$dir" classic
             return
             ;;
         deferred.org)
@@ -730,16 +739,6 @@ __epm_addrepo_altlinux()
             __epm_addrepo_add_alt_repo "$branch" "http://mirror.eterfund.org/pub Etersoft/Sisyphus/Deferred" "classic"
             return 0
             ;;
-        deferred-devel)
-            [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
-            __epm_addrepo_add_alt_repo "$branch" "https://download.etersoft.ru/pub/ Etersoft/Sisyphus/Deferred_DEVEL" "classic"
-            return 0
-            ;;
-        deferred-beta)
-            [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
-            __epm_addrepo_add_alt_repo "$branch" "https://download.etersoft.ru/pub/ Etersoft/Sisyphus/Deferred_BETA" "classic"
-            return 0
-            ;; 
         archive)
             if [ "$2" = "sisyphus" ] ; then
                 branch="$2"

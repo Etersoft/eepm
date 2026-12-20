@@ -3,6 +3,7 @@
 setup() {
     local EPM_DIR="$BATS_TEST_DIRNAME/../.."
     load_helper() { :; }
+    source "$EPM_DIR/bin/epm-sh-altlinux"
     source "$EPM_DIR/bin/epm-repo"
     source "$EPM_DIR/bin/epm-addrepo"
 
@@ -40,5 +41,27 @@ setup() {
         for arch in noarch x86_64 x86_64-i586; do
             grep -Fxq "rpm [alt] https://download.etersoft.ru/pub Etersoft/Sisyphus/Deferred/$arch classic" "$sources"
         done
+    done
+}
+
+@test "repo set accepts new and legacy Deferred channels on apt-rpm" {
+    for pair in testing:BETA beta:BETA unstable:DEVEL devel:DEVEL; do
+        run epm_repo set "deferred-${pair%:*}"
+        [ "$status" -eq 0 ]
+        [ "$(grep -Fc " Etersoft/Sisyphus/Deferred_${pair#*:}/" "$sources")" -eq 3 ]
+    done
+}
+
+@test "repo management selects only the requested Deferred channel" {
+    __alt_dnf_uses_apt_sources() { return 1; }
+    epm_repoenable() { echo "$*"; }
+    epm_repodisable() { echo "$*"; }
+    epm_removerepo() { echo "$*"; }
+    for cmd in enable disable rm; do
+        PMTYPE=apt-rpm
+        [ "$(epm_repo "$cmd" deferred)" = Etersoft/Sisyphus/Deferred/ ]
+        [ "$(epm_repo "$cmd" deferred-testing)" = Etersoft/Sisyphus/Deferred_BETA/ ]
+        PMTYPE=dnf5-rpm
+        [ "$(epm_repo "$cmd" deferred-unstable)" = deferred-devel ]
     done
 }

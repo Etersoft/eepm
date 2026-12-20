@@ -7,13 +7,17 @@ TESTDIR="$(mktemp -d)"
 trap 'rm -rf "$TESTDIR"' EXIT
 mkdir -p "$TESTDIR/macros.d"
 APT_ALL_SOURCES_LIST="$TESTDIR/sources.list"
+BASEDISTRNAME=alt
 FULLDISTRNAME=ALTLinux
 load_helper() { :; }
+. "$SHAREDIR/epm-sh-altlinux"
+. "$SHAREDIR/epm-repo"
 fatal() { echo "FATAL: $*" >&2; exit 1; }
 info() { :; }
 warning() { :; }
 confirm_info() { :; }
 assure_root() { :; }
+is_alt_atomic() { return 1; }
 __alt_dnf_uses_apt_sources() { return 1; }
 regexp_subst() { sed -E -i "$1" "$2"; }
 . "$SHAREDIR/epm-repomirrors"
@@ -68,6 +72,17 @@ for branch in p10/branch p11/branch Sisyphus ; do
 done
 done
 REPO_SEPARATOR=" "
+write_repo Sisyphus
+for pair in deferred-testing:BETA deferred-unstable:DEVEL deferred: deferred-testing:BETA ; do
+    suffix="${pair#*:}"
+    epm_repo switch "${pair%:*}" >/dev/null || fatal "Switch failed"
+    grep -Fq "Etersoft/Sisyphus/Deferred${suffix:+_$suffix}/x86_64 classic" "$APT_ALL_SOURCES_LIST"
+    [ "$(__detect_alt_release_by_repo)" = Deferred ]
+done
+if (epm_repo switch deferred-unknown) 2>/dev/null ; then fatal 'Accepted unknown channel'; fi
+grep -Fq 'Deferred_BETA/x86_64' "$APT_ALL_SOURCES_LIST"
+epm_reposwitch Sisyphus >/dev/null || fatal "Switch failed"
+grep -Fq 'ALTLinux/Sisyphus/x86_64' "$APT_ALL_SOURCES_LIST"
 packages="$(get_fix_release_pkg --force Deferred)"
 for package in apt-conf-sisyphus apt-conf-branch- apt-conf-deferred- branding-alt-sisyphus-release alt-os-release ; do
     echo "$packages" | grep -qx "$package"

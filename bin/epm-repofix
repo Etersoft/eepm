@@ -103,7 +103,7 @@ __alt_branch_reg='[tcp][1-3]?[0-9][.f]?[0-9]?'
 epm_reposwitch()
 {
     local TO="$1" deferred=''
-    [ -n "$TO" ] || fatal "run repo switch with arg (p9, p10, Sisyphus, Deferred, deferred-beta)"
+    [ -n "$TO" ] || fatal "run repo switch with arg (p9, p10, Sisyphus, deferred, deferred-testing, deferred-unstable)"
 
     case "$TO" in
         --help)
@@ -112,7 +112,7 @@ epm_reposwitch()
             ;;
         --list)
             [ -z "$quiet" ] && message "Possible repo switch targets:"
-            echo "p8 p9 p10 p11 c8 c9 c10f1 c10f2 Deferred deferred-beta Sisyphus"
+            echo "p8 p9 p10 p11 c8 c9 c10f1 c10f2 deferred deferred-testing deferred-unstable Sisyphus"
             return
             ;;
         -*)
@@ -121,13 +121,9 @@ epm_reposwitch()
         sisyphus|Sisyphus)
             TO=Sisyphus
             ;;
-        deferred|Deferred)
-            TO=Deferred
-            deferred=Deferred
-            ;;
-        deferred-beta|Deferred-BETA)
-            TO=deferred-beta
-            deferred=Deferred_BETA
+        deferred|Deferred|deferred-*|Deferred-BETA)
+            [ "$TO" != Deferred-BETA ] || TO=deferred-beta
+            deferred="$(__alt_deferred_dir "$TO")" || fatal 'Unknown Deferred channel: $TO'
             ;;
         *)
             echo "$TO" | grep -q -E "^${__alt_branch_reg}$" || fatal 'Unsupported target form $TO. Use --list to get all targets.'
@@ -155,7 +151,7 @@ epm_reposwitch()
     fi
 
     # Etersoft can be part of either the base URL or the distribution path.
-    __replace_text_in_alt_repo "s![/[:blank:]]Etersoft[/[:blank:]]+Sisyphus/Deferred(_BETA)?/! ALTLinux/Sisyphus/!g"
+    __replace_text_in_alt_repo "s![/[:blank:]]Etersoft[/[:blank:]]+Sisyphus/Deferred(_BETA|_DEVEL)?/! ALTLinux/Sisyphus/!g"
 
     if [ "$TO" = "Sisyphus" ] ; then
         __replace_alt_version_in_repo "$__alt_branch_reg/branch/" "$TO/"
@@ -178,7 +174,7 @@ __alt_set_priority_distbranch()
 {
     local TO="$1"
     case $TO in
-        "p10"|"p11"|"Sisyphus"|"Deferred"|"deferred-beta")
+        "p10"|"p11"|"Sisyphus"|"Deferred"|deferred|deferred-*)
             rm -fv /etc/rpm/macros.d/{p10,p11}
 
             [ "$TO" = "p10" ] || [ "$TO" = "p11" ] || TO="sisyphus"
@@ -202,9 +198,9 @@ __epm_reposwitch_alt_dnf()
     [ "$EPM_DNF_REPO_TYPE" = "apt-rpm" ] && export EPM_DNF_APTRPM_MIRROR="$(__alt_dnf_aptrpm_mirror)"
     try_change_alt_repo
     local f
-    for f in /etc/yum.repos.d/alt-*.repo ; do
+    for f in "$(__get_yum_repos_dir)"/alt-*.repo ; do
         case "$(basename "$f" .repo)" in
-            alt-sisyphus|alt-p[0-9]*|alt-c[0-9]*|alt-deferred|alt-deferred-beta)
+            alt-sisyphus|alt-p[0-9]*|alt-c[0-9]*|alt-deferred|alt-deferred-beta|alt-deferred-devel)
                 rm -f $verbose "$f"
                 ;;
         esac

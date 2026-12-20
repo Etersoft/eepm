@@ -51,10 +51,10 @@ __get_alt_repo_urls()
     esac
 }
 
-# Check if current repos use Deferred
-__is_deferred_repo()
+# Print the first active Deferred channel directory for mirror testing.
+__get_deferred_dir()
 {
-    __get_alt_repo_urls | grep -q "Etersoft/Sisyphus/Deferred/"
+    __get_alt_repo_urls | sed -nE 's!.*Etersoft/Sisyphus/(Deferred(_BETA|_DEVEL)?)/.*!\1!p' | head -n1
 }
 
 # Load ALT Linux mirror database from config file
@@ -64,9 +64,10 @@ __load_alt_mirror_db()
 {
     [ -n "$__ALT_MIRROR_DB" ] && return
     local mirror_file="$CONFIGDIR/mirrors-alt.list"
-    if __is_deferred_repo ; then
+    local dir="$(__get_deferred_dir)"
+    if [ -n "$dir" ] ; then
         mirror_file="$CONFIGDIR/mirrors-deferred.list"
-        __MIRROR_TEST_PATH="Etersoft/Sisyphus/Deferred/x86_64/base/pkglist.classic.xz"
+        __MIRROR_TEST_PATH="Etersoft/Sisyphus/$dir/x86_64/base/pkglist.classic.xz"
     fi
     if [ -f "$mirror_file" ] ; then
         __ALT_MIRROR_DB="$(grep -v '^#' "$mirror_file" | grep -v '^$')"

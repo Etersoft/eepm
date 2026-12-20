@@ -310,25 +310,43 @@ __alt_dnf_aptrpm_mirror()
     echo "http://ftp.basealt.ru/pub/distributions/ALTLinux"
 }
 
+# Deferred channel names point to the existing mirror directories.
+__alt_deferred_dir()
+{
+    case "$1" in
+        Deferred|deferred) echo Deferred ;;
+        deferred-testing|deferred-beta) echo Deferred_BETA ;;
+        deferred-unstable|deferred-devel) echo Deferred_DEVEL ;;
+        *) return 1 ;;
+    esac
+}
+
+# Keep the installed dnf repository IDs when switching to the new names.
+__alt_deferred_dnf_id()
+{
+    case "$1" in
+        Deferred) echo deferred ;;
+        Deferred_BETA) echo deferred-beta ;;
+        Deferred_DEVEL) echo deferred-devel ;;
+        *) return 1 ;;
+    esac
+}
+
 # print base url (without arch) of APT-RPM repo for dnf on ALT
-# args: sisyphus|p11|...|deferred|deferred.org|deferred-devel|deferred-beta
+# args: sisyphus|p11|...|deferred*
 __alt_dnf_aptrpm_baseurl()
 {
     case "$1" in
         sisyphus|Sisyphus)
             echo "$(__alt_dnf_aptrpm_mirror sisyphus)/Sisyphus"
             ;;
-        deferred)
-            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/Deferred"
-            ;;
         deferred.org)
             echo "http://mirror.eterfund.org/pub/Etersoft/Sisyphus/Deferred"
             ;;
-        deferred-devel)
-            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/Deferred_DEVEL"
-            ;;
-        deferred-beta)
-            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/Deferred_BETA"
+        deferred*)
+            local dir
+            dir="$(__alt_deferred_dir "$1")" || return 1
+            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/$dir"
             ;;
         p[0-9]*|c[0-9]*)
             echo "$(__alt_dnf_aptrpm_mirror "$1")/$1/branch"
@@ -397,24 +415,20 @@ ALT_DNF_MIRROR_KEYFPR="24F2AD07095B62CC48D5AC7C81C29C26E0056291"
 ALT_DNF_MIRROR_KEYFILE="/etc/pki/rpm-gpg/RPM-GPG-KEY-etersoft-mirror-metadata"
 
 # print base url (without arch) of rpm-md repo for dnf on ALT
-# args: sisyphus|p11|...|deferred|deferred.org|deferred-devel|deferred-beta
+# args: sisyphus|p11|...|deferred*
 __alt_dnf_baseurl()
 {
     case "$1" in
         sisyphus|Sisyphus)
             echo "$ALT_DNF_MIRROR/ALTLinux/Sisyphus"
             ;;
-        deferred)
-            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/Deferred"
-            ;;
         deferred.org)
             echo "http://mirror.eterfund.org/pub/Etersoft/Sisyphus/Deferred"
             ;;
-        deferred-devel)
-            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/Deferred_DEVEL"
-            ;;
-        deferred-beta)
-            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/Deferred_BETA"
+        deferred*)
+            local dir
+            dir="$(__alt_deferred_dir "$1")" || return 1
+            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/$dir"
             ;;
         p[0-9]*|c[0-9]*)
             echo "$ALT_DNF_MIRROR/ALTLinux/$1/branch"
