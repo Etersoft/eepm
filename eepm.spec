@@ -2,7 +2,7 @@
 
 %define _unpackaged_files_terminate_build 1
 Name: eepm
-Version: 3.64.76
+Version: 3.64.77
 Release: alt1
 
 Summary: Etersoft EPM package manager
@@ -184,6 +184,89 @@ EOF
 # metapackage, no files
 
 %changelog
+* Mon Dec 21 2026 Ivan Mazhukin <vanomj@altlinux.org> 3.64.77-alt1
+- epm play veeam-agent: switch to Veeam Agent 13 repo, install kernel headers, fix blksnap dkms build
+- epm play vuescan: take the current version from files/, not from oldfiles/
+- epm play xppen: fix detection of 4.0.21 (broken data-ext), add pack.d for extensionless deb, set real version
+- tests: update_versions.sh: record removed logs in the git history
+- epm release-upgrade and release-downgrade: normalize alt branches and suggest targets
+- tests: cover alt release branch aliases and target suggestions
+- epm repo set: accept deferred with a capital d
+- epm downgrade: propagate apt transaction failures
+- tests: cover deferred repo set and apt downgrade status
+- epm release-downgrade: preserve ximper packages when switching to deferred
+- tests: cover the ximper downgrade to deferred
+- epm pack 64gram: handle the renamed executable
+- epm play blockbench: use the deb package on alt linux
+- epm repack brew: exclude elf fixtures from dependency scanning
+- epm repack clion: skip musl libc dependencies
+- epm repack rider: skip musl libc dependencies
+- epm play epic-games-launcher: replace the legacy rpm in one transaction
+- epm play flameshot: install packaged release artifacts from zip
+- epm repack flclashx: drop the optional jvm dependency
+- epm play fluxcast: resolve the stable tag without the github api
+- epm repack grdcontrol: install a default service configuration
+- epm play jellyfin: use fedora 43 updates and detect the runtime
+- epm play joint: use the new upstream package and service name
+- epm play kimi-code: select a stable cli release
+- epm repack mtslink: break the cross-filesystem icon hardlink
+- epm play openide: recover eap downloads from the archive index
+- epm play osu-lazer: use the upstream lazer release tag
+- epm repack packet-tracer: make example directories cleanable
+- epm play r7-office-organizer-pro: use the official pro download page
+- epm play reach: use the build number in the rpm url
+- epm repack rustdesk: find the app separately from libdrmtap
+- epm repack svp4: support the system qt6 dependencies
+- epm play teamspeak: handle the current tar.xz release
+- epm repack teamviewer: remove shell plugins with a missing qt library
+- epm play telegram: treat zero as an unknown checked version
+- epm play trae: use the cdn build number for the default download
+- epm play unifiedremote: resolve the versioned download url
+- epm play wing: download the versioned package directly
+- epm repack zoom: remove all unused eglfs plugins
+- epm play bazarr: resolve the stable tag without the github api
+- epm play amethyst-mod-manager: fix dwarfs appimage extraction
+- epm play sunshine: use a compatible build on alt p11
+- epm play epic-games-launcher: preserve legacy package removal
+- epm play reach: keep all builds eligible for latest
+- epm play space-client, webex: provide ffmpeg 7 compatibility on sisyphus
+- epm play trueconf-server: install missing boost libraries on sisyphus
+- epm play okular-csp: make cryptopro optional for the viewer on alt
+- epm pack davinci-resolve: reduce temporary disk usage
+- epm play marktext: use official appimages
+- epm repack kyodialog: keep bundled pypdf3 for the cups prefilter
+- epm repack kyodialog: fix invalid escape in bundled pypdf3
+- epm play zoom: use i386 for 32-bit deb downloads
+- epm play thinlinc-client: select available builds for armhf and aarch64
+- epm play wps-office: use wget to avoid html redirects
+- epm play synology-drive: skip the incompatible nautilus overlay on older libstdc++
+- tests: collect direct play urls and retry missing ipfs downloads
+- make-press-release.sh: format release notes as Telegram articles
+- epm repack kyocera: support phase 10 and update sane integration (github #913)
+- scanner-driver-avision: improve SANE integration and USB permissions
+- epm play: add nagstamon (desktop status monitor for monitoring systems)
+- epm play podman-desktop: match x64 archives since 1.25.0 (eterbug #18636)
+- epm play: add telemost (unofficial Yandex Telemost client for Linux)
+- epm play: add bothub-code-cli and bothub-code-desktop (AI coding agent)
+- epm play: add orca-ide (IDE for parallel AI coding agents)
+- epm play: add mostik (unofficial Yandex Telemost client)
+- epm play jdownloader2: use installer link (eterbug #19064)
+- epm play: fix gettext error for unsupported --print-url (eterbug #20290)
+- testsuite: keep curl and gettext on autoremove and limit CI runtime (eterbug #19712)
+- epm play remotedesktopmanager: repack the DEB on ALT Linux (eterbug #18617)
+- epm upgrade, downgrade: track excluded package holds per provider (eterbug #20444)
+- epm repo switch: support Deferred BETA on ALT (eterbug #20469)
+- epm repo fix: handle tabs and preserve comments in ALT sources.list (eterbug #20776)
+- epm repack: handle package sets and recipe overrides (eterbug #20175)
+- epm play waywallen: install desktop integrations
+- epm play: add localized script descriptions
+- epm play: returned orion browser (eterbug #21120)
+- epm repo: support deferred-testing and deferred-unstable channels
+- epm play: added lumo code (eterbug #21326)
+- epm play.d/common.sh: skip redundant rpm release for catalog versions with a numeric build
+- epm play: add affinity AppImage package
+- epm remove-old-kernels: escape literal plus in awk pattern for gawk 5.4
+
 * Wed Dec 09 2026 Ivan Mazhukin <vanomj@altlinux.org> 3.64.76-alt1
 - serv: fix --show-command-only (eterbug #20291)
 - epm update-kernel: build apt cache once per run for a regular user (eterbug #20585)
