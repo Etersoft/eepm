@@ -40,7 +40,7 @@ SHAREDIR="$PROGDIR"
 # will replaced with /etc/eepm during install
 CONFIGDIR="$PROGDIR/../etc"
 
-export EPMVERSION="3.64.76"
+export EPMVERSION="3.64.77"
 
 # package, single (file), pipe, git
 EPMMODE="package"
@@ -1644,7 +1644,7 @@ __epm_addrepo_add_alt_repo()
 
     local i
     for i in $(get_archlist) ; do
-        epm repo add "rpm $sign $repourl/$i $comp"
+        epm repo add "rpm $sign $repourl/$i $comp" || return
     done
 
 }
@@ -1755,7 +1755,9 @@ epm repo add - add branch repo. Use follow params:
     autoimports              - for BaseALT autoimports repo
     autoports                - for Autoports repo (with packages from Sisyphus rebuilt to the branch)
     altlinuxclub             - for altlinuxclub repo (http://altlinuxclub.ru/)
-    deferred                 - for Etersoft Sisyphus Deferred repo
+    deferred                 - Etersoft Sisyphus Deferred stable
+    deferred-testing         - Deferred testing (alias: deferred-beta)
+    deferred-unstable        - Deferred unstable (alias: deferred-devel)
     deferred.org             - for Etersoft Sisyphus Deferred repo (at mirror.eterfund.org)
     etersoft                 - for LINUX@Etersoft repo
     korinf                   - for Korinf repo
@@ -1982,10 +1984,10 @@ The type of the added repos is apt-rpm if there are APT-RPM repos (type=apt-rpm)
 Supported:
     sisyphus, p11, ...       - ALT branch (rpm-md metadata from download.etersoft.ru, APT-RPM from any mirror)
     alt, basealt, etersoft   - current ALT branch
-    deferred                 - Etersoft Sisyphus Deferred repo
+    deferred                 - Etersoft Sisyphus Deferred stable
+    deferred-testing         - Deferred testing (alias: deferred-beta)
+    deferred-unstable        - Deferred unstable (alias: deferred-devel)
     deferred.org             - Etersoft Sisyphus Deferred repo (at mirror.eterfund.org)
-    deferred-devel           - Etersoft Sisyphus Deferred DEVEL repo
-    deferred-beta            - Etersoft Sisyphus Deferred BETA repo
     URL/file.repo            - repo file
     URL or /path/to/repo     - rpm-md repo (f.i. created with epm repo index), or APT-RPM repo URL
     <task number>            - ALT task repo (APT-RPM only)
@@ -2002,7 +2004,7 @@ __epm_addrepo_altlinux_dnf()
 
     local repo="$(echo "$1" | tr "[:upper:]" "[:lower:]")"
     case "$repo" in
-        sisyphus|p[0-9]*|c[0-9]*|deferred|deferred.org|deferred-devel|deferred-beta)
+        sisyphus|p[0-9]*|c[0-9]*|deferred|deferred.org|deferred-*)
             __epm_addrepo_alt_dnf "$repo"
             return
             ;;
@@ -2140,8 +2142,12 @@ __epm_addrepo_alt_dnf()
             ;;
         deferred*)
             [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
-            [ "$repo" = "deferred.org" ] && repo="deferred"
-            name="Etersoft Sisyphus $(echo "$repo" | sed -e 's|^deferred|Deferred|' -e 's|-devel$| DEVEL|' -e 's|-beta$| BETA|')"
+            repo="$(__alt_deferred_dnf_id "${baseurl##*/}")" || fatal
+            case "${baseurl##*/}" in
+                Deferred) name="Etersoft Sisyphus Deferred stable" ;;
+                Deferred_BETA) name="Etersoft Sisyphus Deferred testing" ;;
+                Deferred_DEVEL) name="Etersoft Sisyphus Deferred unstable" ;;
+            esac
             ;;
         *)
             name="ALT $repo"
@@ -2246,25 +2252,18 @@ __epm_addrepo_altlinux()
             epm install --scripts "https://download.etersoft.ru/pub/Etersoft/XimperLinux/Current/Additives/$DISTRARCH/RPMS.addon/ximper-repos-[0-9]*.$DISTRARCH.rpm"
             return 0
             ;;
-        deferred)
-            __epm_addrepo_add_alt_repo "sisyphus" "https://download.etersoft.ru/pub Etersoft/Sisyphus/Deferred" "classic"
-            return 0
+        deferred|Deferred|deferred-*)
+            local dir
+            dir="$(__alt_deferred_dir "$1")" || fatal 'Unknown Deferred channel: $1'
+            [ "$dir" = Deferred ] || [ "$DISTRVERSION" = Sisyphus ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
+            __epm_addrepo_add_alt_repo sisyphus "https://download.etersoft.ru/pub Etersoft/Sisyphus/$dir" classic
+            return
             ;;
         deferred.org)
             [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
             __epm_addrepo_add_alt_repo "$branch" "http://mirror.eterfund.org/pub Etersoft/Sisyphus/Deferred" "classic"
             return 0
             ;;
-        deferred-devel)
-            [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
-            __epm_addrepo_add_alt_repo "$branch" "https://download.etersoft.ru/pub/ Etersoft/Sisyphus/Deferred_DEVEL" "classic"
-            return 0
-            ;;
-        deferred-beta)
-            [ "$DISTRVERSION" = "Sisyphus" ] || fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
-            __epm_addrepo_add_alt_repo "$branch" "https://download.etersoft.ru/pub/ Etersoft/Sisyphus/Deferred_BETA" "classic"
-            return 0
-            ;; 
         archive)
             if [ "$2" = "sisyphus" ] ; then
                 branch="$2"
@@ -5105,7 +5104,7 @@ __epm_add_alt_apt_downgrade_preferences()
     set_sudo
     [ -r /etc/apt/preferences ] && fatal "/etc/apt/preferences already exists, check it and remove."
     sudo_remove_on_exit /etc/apt/preferences
-    cat <<EOF | sudocmd tee /etc/apt/preferences >/dev/null
+    cat <<EOF | sudocmd tee /etc/apt/preferences >/dev/null || return
 Package: *
 Pin: release c=classic
 Pin-Priority: 1011
@@ -5131,7 +5130,7 @@ __epm_add_deb_apt_downgrade_preferences()
     set_sudo
     [ -r /etc/apt/preferences ] && fatal "/etc/apt/preferences already exists, check it and remove"
     sudo_remove_on_exit /etc/apt/preferences
-    cat <<EOF | sudorun tee /etc/apt/preferences >/dev/null
+    cat <<EOF | sudorun tee /etc/apt/preferences >/dev/null || return
 Package: *
 Pin: release a=stable
 Pin-Priority: 1001
@@ -5148,9 +5147,13 @@ EOF
     return 0
 }
 
-__epm_remove_apt_downgrade_preferences()
+__epm_run_apt_downgrade()
 {
-    sudocmd rm -f /etc/apt/preferences
+    local status=0 cleanup_status=0
+    "$@" || status=$?
+    sudocmd rm -f /etc/apt/preferences || cleanup_status=$?
+    [ "$status" -eq 0 ] || return "$status"
+    return "$cleanup_status"
 }
 
 __epm_downgrade_to_alt_archive()
@@ -5162,9 +5165,7 @@ __epm_downgrade_to_alt_archive()
     echo "$datestr" | grep -qE "^20[0-3][0-9]/[01][0-9]/[0-3][0-9]$" || fatal "use follow date format: 2017/01/31 or 2017-01-31"
     __epm_add_alt_apt_downgrade_preferences || return
     __use_tmp_apt_for_branch archive "$(echo "$DISTRVERSION" | tr '[:upper:]' '[:lower:]')" "$datestr" || return 1
-    epm_upgrade "$@"
-    __epm_remove_apt_downgrade_preferences
-    return
+    __epm_run_apt_downgrade epm_upgrade "$@"
 }
 
 __epm_downgrade_dnf()
@@ -5247,8 +5248,7 @@ __epm_downgrade_do()
         # pass pkg_filenames too
         if [ -n "$pkg_names" ] ; then
             __epm_add_alt_apt_downgrade_preferences || return
-            (pkg_names=$(get_only_installed_packages $pkg_names) epm_install)
-            __epm_remove_apt_downgrade_preferences
+            (pkg_names=$(get_only_installed_packages $pkg_names) __epm_run_apt_downgrade epm_install)
         elif [ -n "$pkg_files" ] ; then
             local pkgs=''
             local i
@@ -5260,8 +5260,7 @@ __epm_downgrade_do()
             (force="$force --oldpackage" epm_install_files $pkgs)
         else
             __epm_add_alt_apt_downgrade_preferences || return
-            epm_upgrade "$@"
-            __epm_remove_apt_downgrade_preferences
+            __epm_run_apt_downgrade epm_upgrade "$@"
         fi
         return
         ;;
@@ -5278,11 +5277,10 @@ __epm_downgrade_do()
         [ -n "$download_only" ] && APTOPTIONS="$APTOPTIONS -d"
         __epm_add_deb_apt_downgrade_preferences || return
         if [ -n "$pkg_filenames" ] ; then
-            sudocmd apt-get $APTOPTIONS install $pkg_filenames
+            __epm_run_apt_downgrade sudocmd apt-get $APTOPTIONS install $pkg_filenames
         else
-            sudocmd apt-get $APTOPTIONS dist-upgrade
+            __epm_run_apt_downgrade sudocmd apt-get $APTOPTIONS dist-upgrade
         fi
-        __epm_remove_apt_downgrade_preferences
         ;;
     yum-rpm)
         # can do update repobase automagically
@@ -9102,27 +9100,26 @@ __alt_test_glob()
     echo "$*" | grep -q "\.[*?]" && warning "Only glob symbols * and ? are supported. Don't use regexp here!"
 }
 
-__alt_mark_hold()
+__resolve_hold_packages()
 {
-    # TODO: do more long checking via apt
-    local pkg pkglist names=''
-    local i
-    __alt_test_glob "$*"
+    local i pkg installed='' names=''
+    case "$BASEDISTRNAME:$PMTYPE" in
+        alt:apt-rpm|alt:apm-rpm) __alt_test_glob "$*" ;;
+    esac
     for i in "$@" ; do
         if is_wildcard "$i" ; then
-            pkglist="$(epm qp --short "^$i")" || continue
-            for pkg in $pkglist ; do
-                __alt_mark_hold_package $pkg || return 1
+            [ -n "$installed" ] || installed="$(epm qa --short)" || return 1
+            for pkg in $installed ; do
+                case "$pkg" in
+                    $i) echo "$pkg" ;;
+                esac
             done
             continue
         fi
         names="$names $i"
     done
     [ -n "$names" ] || return 0
-    pkglist="$(resolve_installed_packages $names)" || return 1
-    for pkg in $pkglist ; do
-        __alt_mark_hold_package $pkg || return 1
-    done
+    resolve_installed_packages $names
 }
 
 __alt_mark_unhold()
@@ -9169,18 +9166,23 @@ __dnf_is_supported_versionlock()
 
 epm_mark_hold()
 {
+    local resolved
+    resolved="$(__resolve_hold_packages "$@")" || return 1
+    [ -n "$resolved" ] || return 1
+    __epm_mark_hold_resolved $resolved
+}
 
+__epm_mark_hold_resolved()
+{
 case "$BASEDISTRNAME:$PMTYPE" in
     "alt:apt-rpm"|"alt:apm-rpm")
-        __alt_mark_hold "$@"
-        exit
+        local pkg
+        for pkg in "$@" ; do
+            __alt_mark_hold_package "$pkg" || return 1
+        done
+        return 0
         ;;
 esac
-
-local resolved
-resolved="$(resolve_installed_packages "$@")" || return 1
-[ -n "$resolved" ] || return 1
-set -- $resolved
 
 case $PMTYPE in
     apt-dpkg)
@@ -9482,13 +9484,20 @@ __epm_exclude_apply()
     __epm_exclude_holdlist=""
     # Save the handler before applying holds, including a possible partial failure.
     __epm_exclude_prev_handler="$(trap -p EXIT | sed -n "s/^trap -- '\(.*\)' EXIT$/\1/p")"
-    local i
-    for i in $exclude ; do
+    # Track each provider separately so a partial failure can be rolled back.
+    local i packages
+    if ! packages="$(set -f; __resolve_hold_packages $exclude)" ; then
+        warning "Can't resolve excluded packages: $exclude; transaction cancelled"
+        return 1
+    fi
+    # An unmatched exclude glob leaves nothing to hold.
+    [ -n "$packages" ] || return 0
+    for i in $packages ; do
         if epm_mark_checkhold "$i" ; then
             info "Package $i is already on hold, skipping"
         else
             info "Putting package $i on hold ..."
-            if ! ( epm_mark_hold "$i" ) ; then
+            if ! ( __epm_mark_hold_resolved "$i" ) ; then
                 warning "Can't put excluded package $i on hold; transaction cancelled"
                 __epm_exclude_restore
                 return 1
@@ -9680,8 +9689,14 @@ __epm_pack_run_handler()
     #info "Running $($script --description 2>/dev/null) ..."
     # TODO: add url info here
     showcmd $packscript "$tarname" "$filefortarname" "$packversion" "$url" "$@"
-    ( unset BASH_ENV ; unset EPMCURDIR ; export PATH=$SCPATH ; export HOME=$(pwd) ; $CMDSHELL $bashopt $packscript "$tarname" "$filefortarname" "$packversion" "$url" "$@") || fatal
+    local staged_input=''
+    if [ -f "$tarname" ] && [ "$(dirname "$tarname")" = "$PWD" ] ; then
+        staged_input="$tarname"
+    fi
+    ( unset BASH_ENV ; unset EPMCURDIR ; export PATH=$SCPATH ; export HOME=$(pwd) ;
+      EPM_PACK_STAGED_INPUT="$staged_input" $CMDSHELL $bashopt $packscript "$tarname" "$filefortarname" "$packversion" "$url" "$@") || fatal
     returntarname="$(cat "$filefortarname")" || fatal 'pack script $packscript didn'\''t set tarname'
+    [ -n "$returntarname" ] || fatal 'pack script $packscript returned no artifacts'
 
     local i
     for i in $returntarname ; do
@@ -9715,27 +9730,27 @@ __epm_pack()
     #  * install (repacked) files
     # the most replacement is epm repack [--install] or epm install [--repack]
 
-    # FIXME: check for every package would be more reliable
-    # by default
-    dorepack='--repack'
-    # don't repack by default there is our pkg format
-    __epm_split_by_pkg_type $PKGFORMAT $returntarname && dorepack=''
-    # repack if we have a repack rule for it
-    [ -z "$norepack" ] && __epm_check_repack_rule $returntarname && dorepack='--repack'
-    # repack if forced
-    [ -n "$repack" ] && dorepack='--repack'
+    local pkgnames='' artifact artifacts="$returntarname"
+    local dorepack repack_artifacts=''
+    for artifact in $artifacts ; do
+        dorepack='--repack'
+        __epm_split_by_pkg_type "$PKGFORMAT" "$artifact" && dorepack=''
+        [ -z "$norepack" ] && __epm_check_repack_rule "$artifact" && dorepack='--repack'
+        [ -n "$repack" ] && dorepack='--repack'
 
-    local pkgnames
-    if [ -n "$dorepack" ]  ; then
-        # TODO: where .eepm.yaml?
+        if [ -n "$dorepack" ] ; then
+            repack_artifacts="${repack_artifacts:+$repack_artifacts }$artifact"
+        else
+            pkgnames="${pkgnames:+$pkgnames }$artifact"
+        fi
+    done
+
+    # Repack together so recipes can resolve dependencies within the set.
+    if [ -n "$repack_artifacts" ] ; then
         [ -n "$EPM_REPACK_VERSION" ] || EPM_REPACK_VERSION="$packversion"
-        __epm_repack $returntarname
-        [ -n "$repacked_pkgs" ] || fatal "Can't repack $returntarname"
-        # remove packed file if we have repacked one
-        rm -f $returntarname
-        pkgnames="$repacked_pkgs"
-    else
-        pkgnames="$returntarname"
+        __epm_repack $repack_artifacts || fatal "Can't repack $repack_artifacts"
+        [ -n "$repacked_pkgs" ] || fatal "Can't repack $repack_artifacts"
+        pkgnames="${pkgnames:+$pkgnames }$repacked_pkgs"
     fi
 
     if [ -n "$install" ] ; then
@@ -9747,7 +9762,7 @@ __epm_pack()
     mv -v $pkgnames "$EPMCURDIR" || fatal
 
     local i
-    for i in $returntarname ; do
+    for i in $artifacts ; do
         [ -r "$i.eepm.yaml" ] && mv -v "$i.eepm.yaml" "$EPMCURDIR"
     done
 
@@ -10488,7 +10503,7 @@ __epm_play_install_one()
         if [ -n "$print_url" ] ; then
             local result=0
             __epm_play_run "$prescription" --run "$@" || result=$?
-            [ "$result" != 78 ] || echog '--print-url is not supported for $prescription.' >&2
+            [ "$result" != 78 ] || echog 'The --print-url option is not supported for $prescription.' >&2
             return "$result"
         fi
 
@@ -10511,7 +10526,7 @@ __epm_play_install_one()
             return 1
         fi
         if [ -n "$print_url" ] ; then
-            echog '--print-url is not supported for $prescription.' >&2
+            echog 'The --print-url option is not supported for $prescription.' >&2
             return 78
         fi
         __epm_play_run "$prescription" --run "$@" || fatal "There was some error during run $prescription script."
@@ -11025,13 +11040,77 @@ __run_script()
 }
 
 
+__get_description_language()
+{
+    local locale
+    locale="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"
+
+    case "$locale" in
+        ''|C|C.*|POSIX|POSIX.*)
+            return
+            ;;
+    esac
+
+    printf '%s\n' "$locale" | LC_ALL=C sed -nE 's/^([a-z]{2,3})(_[A-Z]{2}|_[0-9]{3})?(\.[a-zA-Z0-9-]+)?(@[a-zA-Z0-9_-]+)?$/\1/p'
+}
+
+__select_app_descriptions()
+{
+    awk -v language="$(__get_description_language)" '
+        function emit() {
+            if (base != "")
+                printf "%s\036%s\036%s\n", app, translated != "" ? translated : base, base
+        }
+        {
+            separator = index($0, ":")
+            file = substr($0, 1, separator - 1)
+            if (file != previous) {
+                emit()
+                previous = file
+                app = file
+                sub(/^.*\//, "", app)
+                sub(/\.sh$/, "", app)
+                base = translated = ""
+            }
+            assignment = substr($0, separator + 1)
+            separator = index(assignment, "=")
+            field = substr(assignment, 1, separator - 1)
+            if (field != "DESCRIPTION" && field != "DESCRIPTION_" language)
+                next
+            value = substr(assignment, separator + 1)
+            quote = substr(value, 1, 1)
+            if (quote != "\"" && quote != sprintf("%c", 39))
+                next
+            value = substr(value, 2)
+            text = ""
+            for (closing = 1; closing <= length(value); closing++) {
+                character = substr(value, closing, 1)
+                if (character == quote)
+                    break
+                # Only these escapes have special meaning inside double quotes.
+                if (quote == "\"" && character == "\\" &&
+                    substr(value, closing + 1, 1) ~ /^[\\"$`\\\\]$/)
+                    character = substr(value, ++closing, 1)
+                text = text character
+            }
+            if (closing > length(value) || substr(value, closing + 1) !~ /^[[:space:]]*(#.*)?$/)
+                next
+            value = text
+            if (field == "DESCRIPTION") base = value
+            else translated = value
+        }
+        END { emit() }
+    '
+}
+
 __get_app_description()
 {
     local arch="$2"
+    local script="$psdir/$1.sh"
     #__run_script "$1" --description "$arch" 2>/dev/null
     #return
-    if grep -q '^SUPPORTEDARCHES=.*\<'"$arch"'\>' "$psdir/$1.sh" || grep -q "^SUPPORTEDARCHES=[\"'][\"']$" "$psdir/$1.sh" || ! grep -q "^SUPPORTEDARCHES=" "$psdir/$1.sh" ; then
-        grep -oP "^DESCRIPTION=[\"']*\K[^\"']+" "$psdir/$1.sh" | sed -e 's| *#*$||'
+    if grep -q '^SUPPORTEDARCHES=.*\<'"$arch"'\>' "$script" || grep -q "^SUPPORTEDARCHES=[\"'][\"']$" "$script" || ! grep -q "^SUPPORTEDARCHES=" "$script" ; then
+        grep -H '^DESCRIPTION' "$script" | __select_app_descriptions | cut -d "$(printf '\036')" -f2
     fi
 }
 
@@ -11090,9 +11169,8 @@ __get_fast_int_list_app()
     local arch="$1"
     [ -n "$arch" ] || fatal
     local IGNOREi586
-    local RIFS=$'\x1E'
     [ "$arch" = "x86_64" ] && IGNOREi586='NoNo' || IGNOREi586='i586-'
-    find $psdir -maxdepth 1 -name '*.sh' ! -type l | xargs grep -l -E "^SUPPORTEDARCHES=(''|\"\"|.*\<$arch\>)" | xargs grep -oP "^DESCRIPTION=[\"']*\K[^\"']+"  | sed -e "s|.*/\(.*\).sh:|\1$RIFS|" | grep -v -E "(^$IGNOREi586|^common|#.*$)" | LC_ALL=C sort
+    find "$psdir" -maxdepth 1 -name '*.sh' ! -type l | xargs -r grep -l -E "^SUPPORTEDARCHES=(''|\"\"|.*\\<$arch\\>)" | xargs -r grep -H '^DESCRIPTION' | __select_app_descriptions | grep -v -E "(^$IGNOREi586|^common)" | LC_ALL=C sort
 }
 
 __epm_play_suggest_similar_apps()
@@ -11140,7 +11218,7 @@ __epm_play_list()
     local psdir="$1"
     local extra="$2"
     local i
-    local RIFS=$'\x1E'
+    local RIFS="$(printf '\036')"
     local arch="$SYSTEMARCH"
 
     if [ -n "$short" ] && [ -z "$extra" ] ; then
@@ -11159,12 +11237,7 @@ __epm_play_list()
         return
     fi
 
-    if [ -n "$quiet" ] && [ -z "$extra" ] ; then
-        __get_fast_int_list_app $arch | sed -e "s|$RIFS| - |"
-        return
-    fi
-
-    __get_fast_int_list_app $arch | while IFS=$'\x1E' read -r app desc; do
+    __get_fast_int_list_app $arch | while IFS="$RIFS" read -r app desc base; do
         if [ -n "$quiet" ] ; then
             printf "%s - %s\n" "$app" "$desc"
         else
@@ -11188,10 +11261,21 @@ __epm_play_search()
 {
     local pattern="$1"
     local arch="$SYSTEMARCH"
-    local RIFS=$'\x1E'
+    local RIFS="$(printf '\036')"
+    local list matches
 
-    __get_fast_int_list_app $arch | grep -i "$pattern" | while IFS=$'\x1E' read -r app desc; do
-        printf "  %-25s - %s\n" "$app" "$desc"
+    list="$(__get_fast_int_list_app $arch)"
+    [ -n "$list" ] || return 0
+    # Search separate name/description lines so regex anchors retain their meaning.
+    matches="$(printf '%s\n' "$list" | awk -F "$RIFS" '{print $1 FS $2; print $1 FS $3}' | grep -i -- "$pattern" | cut -d "$RIFS" -f1)"
+    printf '%s\n' "$list" | while IFS="$RIFS" read -r app desc base; do
+        case "
+$matches
+" in
+            *"
+$app
+"*) printf "  %-25s - %s\n" "$app" "$desc" ;;
+        esac
     done
 }
 
@@ -11256,7 +11340,7 @@ epm_prescription_help()
 epm_prescription()
 {
 
-local psdir="$CONFIGDIR/prescription.d"
+local psdir="$(realpath $CONFIGDIR/prescription.d)"
 
 if [ "$1" = "--list-all" ] || [ -z "$*" ] ; then
     [ -n "$short" ] || [ -n "$quiet" ] || message "Run with a name of a prescription to run:"
@@ -12823,7 +12907,7 @@ epm_release_downgrade()
     case $BASEDISTRNAME in
     "alt")
         [ "$PMTYPE" = "apt-rpm" ] || fatal 'Release switching on ALT is supported only with apt-rpm (not $PMTYPE) yet'
-        __epm_ru_update || fatal
+        DISTRVERSION="$(__normalize_alt_release "$DISTRVERSION")"
 
         # try to detect current release by repo
         if [ "$DISTRVERSION" = "Sisyphus" ] || [ "$DISTRVERSION" = "Deferred" ] || [ -z "$DISTRVERSION" ] ; then
@@ -12838,18 +12922,18 @@ epm_release_downgrade()
         TARGET=""
         [ -n "$3" ] && fatal "Too many args: $*"
         if [ -n "$2" ] ; then
-            DISTRVERSION="$1"
+            DISTRVERSION="$(__normalize_alt_release "$1")"
             info "Force current distro version as $DISTRVERSION"
             TARGET="$2"
         elif [ -n "$1" ] ; then
             TARGET="$1"
         fi
 
-        [ -n "$TARGET" ] || TARGET="$(get_prev_release $DISTRVERSION)"
+        TARGET="$(__normalize_alt_release "$TARGET")"
+        [ -n "$TARGET" ] || TARGET="$(get_prev_release "$DISTRVERSION")"
 
-        __alt_repofix
-
-        __switch_alt_to_distro $DISTRVERSION $TARGET && info 'Done. The system has been successfully downgraded to the previous release $TARGET.'
+        __switch_alt_to_distro "$DISTRVERSION" "$TARGET" || return
+        info 'Done. The system has been successfully downgraded to the previous release $TARGET.'
 
         return 0
         ;;
@@ -13019,7 +13103,7 @@ __detect_alt_release_by_repo()
     local BRD
     BRD="$(epm --quiet repo list | sed -n -E '
         /^[[:space:]]*#/d
-        /Etersoft\/Sisyphus\/Deferred\// { s/.*//; s/^/Deferred/; p; d; }
+        /Etersoft\/Sisyphus\/Deferred(_BETA|_DEVEL)?\// { s/.*//; s/^/Deferred/; p; d; }
         /[/ ]Sisyphus\// { s/.*//; s/^/Sisyphus/; p; d; }
         s!.*[/ ]([tpc][0-9]+([f.][0-9]+)?)/branch/.*!\1!p
     ' | sort -u)"
@@ -13229,10 +13313,121 @@ __do_upgrade()
     fatal 'Check the errors and run "# epm release-upgrade $TO" after fix.'
 }
 
+__normalize_alt_release()
+{
+    case "$1" in
+        sisyphus) echo Sisyphus ;;
+        deferred) echo Deferred ;;
+        *) printf '%s\n' "$1" ;;
+    esac
+}
+
+__alt_release_routes()
+{
+    EPM_RELEASE_FROM="$1" awk '
+        $1 == ENVIRON["EPM_RELEASE_FROM"] {
+            for (i = 3; i <= NF; i++)
+                print $2, $i
+        }
+    ' <<'EOF'
+p6        upgrade_p7               - p7
+t6        upgrade_p7               p7
+c6        upgrade_p7               c7
+p7        upgrade_p8               - p8
+t7        upgrade_p8               p8
+c7        upgrade_p8               c8
+c8        upgrade_c8               - c8.1 c8.2
+c8.1      upgrade_c8               - c8.2
+c8.2      upgrade_c8               -
+p8        switch_p8_to_c8          c8 c8.1 c8.2
+p8        upgrade_p9               - p9
+t8        upgrade_p9               p9
+c8        upgrade_p9               c9 p9
+c8.1      upgrade_p9               p9
+c8.2      upgrade_p9               p9
+p9        upgrade_p9               p9 c9f2
+p9        upgrade_p10              - p10
+p10       upgrade_p10              p10
+p10       upgrade_p11              p11
+c10f1     upgrade_c10              c10f2
+c10f2     upgrade_c10              c10f3
+p9        downgrade_p8             p8
+c8.1      downgrade_p8             c8 p8
+p8        downgrade_p8             p8
+p9        downgrade_to_c8          c8 c8.1 c8.2
+p10       downgrade_p9             p9
+p11       downgrade_p9             p9
+Sisyphus  downgrade_rolling        p8 p9 p10 p11 c8 c8.1 c9f2 c10f1 c10f2 c10f3
+Deferred  downgrade_rolling        p8 p9 p10 p11 c8 c8.1 c9f2 c10f1 c10f2 c10f3
+p11       upgrade_p11_to_deferred  Deferred
+p8        switch_rolling           Sisyphus Deferred
+p9        switch_rolling           Sisyphus Deferred
+p10       switch_rolling           Sisyphus Deferred
+p11       switch_rolling           Sisyphus
+Sisyphus  switch_rolling           Sisyphus Deferred
+Deferred  switch_rolling           Deferred Sisyphus
+EOF
+}
+
+__alt_release_suggestions()
+{
+    EPM_RELEASE_QUERY="$1" awk '
+        function distance(query, target,    row, i, j, diagonal, above, cost) {
+            for (j = 0; j <= length(target); j++)
+                row[j] = j
+            for (i = 1; i <= length(query); i++) {
+                diagonal = row[0]
+                row[0] = i
+                for (j = 1; j <= length(target); j++) {
+                    above = row[j]
+                    cost = diagonal + (substr(query, i, 1) != substr(target, j, 1))
+                    if (cost > above + 1)
+                        cost = above + 1
+                    if (cost > row[j - 1] + 1)
+                        cost = row[j - 1] + 1
+                    row[j] = cost
+                    diagonal = above
+                }
+            }
+            return row[length(target)]
+        }
+        BEGIN { query = tolower(ENVIRON["EPM_RELEASE_QUERY"]) }
+        NF == 2 && $2 != "-" && length(query) {
+            target = tolower($2)
+            score = distance(query, target)
+            if (index(target, query) == 1 || score <= 1 + (length(query) >= 5))
+                print score, $2
+        }
+    ' | LC_ALL=C sort -k1,1n -k2,2 -u | head -n 3 | cut -d ' ' -f 2 | paste -sd ' ' -
+}
+
 __switch_alt_to_distro()
 {
     local TO="$2"
     local FROM="$1"
+    local routes route
+    routes="$(__alt_release_routes "$FROM")"
+    route="$(printf '%s\n' "$routes" | EPM_RELEASE_TARGET="${TO:--}" awk '
+        $2 == ENVIRON["EPM_RELEASE_TARGET"] { print $1; exit }
+    ')"
+    if [ -z "$route" ] || [ "$TO" = "-" ] ; then
+        if [ "$FROM" = "$TO" ] ; then
+            info 'It seems your system is already $DISTRNAME $TO'
+        else
+            warning 'Have no idea how to switch from $DISTRNAME $FROM to $DISTRNAME $TO.'
+            local similar
+            similar="$(printf '%s\n' "$routes" | __alt_release_suggestions "$TO")"
+            [ -z "$similar" ] || warning 'Did you mean one of these targets? $similar'
+        fi
+        return 1
+    fi
+
+    if [ "$FULLDISTRNAME" = "Etersoft Ximper" ] && [ "$TO" = "Deferred" ] ; then
+        route=downgrade_ximper
+    fi
+
+    __epm_ru_update || fatal
+    __alt_repofix
     info
 
     local repo_already_switched=""
@@ -13243,8 +13438,8 @@ __switch_alt_to_distro()
 
     try_change_alt_repo
 
-    case "$*" in
-        "p6"|"p6 p7"|"t6 p7"|"c6 c7")
+    case "$route" in
+        upgrade_p7)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -13256,7 +13451,7 @@ __switch_alt_to_distro()
             docmd epm update-kernel
             info "Run epm release-upgrade again for update to p8"
             ;;
-        "p7"|"p7 p8"|"t7 p8"|"c7 c8")
+        upgrade_p8)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -13269,7 +13464,7 @@ __switch_alt_to_distro()
             docmd epm update-kernel || fatal
             info "Run epm release-upgrade again for update to p9"
             ;;
-        "c8"|"c8.1"|"c8.2"|"c8 c8.1"|"c8.1 c8.2"|"c8 c8.2")
+        upgrade_c8)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -13281,7 +13476,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        "p8 c8"|"p8 c8.1"|"p8 c8.2")
+        switch_p8_to_c8)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -13298,7 +13493,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        "p8"|"p8 p9"|"t8 p9"|"c8 c9"|"c8 p9"|"c8.1 p9"|"c8.2 p9"|"p9 p9"|"p9 c9f2")
+        upgrade_p9)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -13315,7 +13510,7 @@ __switch_alt_to_distro()
             docmd epm update-kernel || fatal
             info "Run epm release-upgrade again for update to p10"
             ;;
-        "p9"|"p9 p10"|"p10 p10")
+        upgrade_p10)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info "Upgrade all packages to current $FROM repository"
@@ -13330,7 +13525,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel -t std-def || fatal
             ;;
-        "p10 p11")
+        upgrade_p11)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info "Upgrade all packages to current $FROM repository"
@@ -13346,7 +13541,7 @@ __switch_alt_to_distro()
             # will update to kernel 6.6
             docmd epm update-kernel -t 6.12 || fatal
             ;;
-        "c10f1 c10f2"|"c10f2 c10f3")
+        upgrade_c10)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info "Upgrade all packages to current $FROM repository"
@@ -13363,7 +13558,7 @@ __switch_alt_to_distro()
             # will update to kernel 6.6
             docmd epm update-kernel || fatal
             ;;
-        "p9 p8"|"c8.1 c8"|"c8.1 p8"|"p8 p8")
+        downgrade_p8)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -13379,7 +13574,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "p9 c8"|"p9 c8.1"|"p9 c8.2")
+        downgrade_to_c8)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -13395,7 +13590,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "p10 p9"|"p11 p9")
+        downgrade_p9)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -13407,8 +13602,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "Sisyphus p8"|"Sisyphus p9"|"Sisyphus p10"|"Sisyphus p11"|"Sisyphus c8"|"Sisyphus c8.1"|"Sisyphus c9f2"|"Sisyphus c10f1"|"Sisyphus c10f2"|"Sisyphus c10f3"|\
-        "Deferred p8"|"Deferred p9"|"Deferred p10"|"Deferred p11"|"Deferred c8"|"Deferred c8.1"|"Deferred c9f2"|"Deferred c10f1"|"Deferred c10f2"|"Deferred c10f3")
+        downgrade_rolling)
             confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove $(get_fix_release_pkg "$FROM")
@@ -13421,7 +13615,7 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm upgrade || fatal
             ;;
-        "p11 Deferred")
+        upgrade_p11_to_deferred)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 info 'Upgrade all packages to current $FROM repository'
@@ -13441,8 +13635,15 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        "p8 Sisyphus"|"p9 Sisyphus"|"p10 Sisyphus"|"p11 Sisyphus"|"Sisyphus Sisyphus"|\
-        "p8 Deferred"|"p9 Deferred"|"p10 Deferred"|"Deferred Deferred"|"Sisyphus Deferred"|"Deferred Sisyphus")
+        downgrade_ximper)
+            # Keep Ximper's apt-conf-deferred, branding and metapackages.
+            confirm_info 'Downgrade $DISTRNAME from $FROM to $TO ...'
+            __switch_repo_to "$TO"
+            end_change_alt_repo
+            docmd epm $force_yes $non_interactive --no-remove downgrade || fatal "Check the error and run '# epm downgrade'"
+            docmd epm --no-remove update-kernel || fatal
+            ;;
+        switch_rolling)
             confirm_info 'Upgrade $DISTRNAME from $FROM to $TO ...'
             if [ -z "$repo_already_switched" ] ; then
                 docmd epm install --allow-remove rpm apt $(get_fix_release_pkg "$FROM") || fatal
@@ -13467,16 +13668,6 @@ __switch_alt_to_distro()
             __check_system "$TO"
             docmd epm update-kernel || fatal
             ;;
-        *)
-            if [ "$FROM" = "$TO" ] ; then
-                info 'It seems your system is already $DISTRNAME $TO'
-            else
-                warning 'Unknown distro version. Have no idea how to switch from $DISTRNAME $FROM to $DISTRNAME $TO.'
-            fi
-            end_change_alt_repo
-            info "Try run f.i. '# epm release-upgrade p10' or '# epm release-downgrade p9' or '# epm release-upgrade Deferred' or '# epm release-upgrade Sisyphus'"
-            info "Also possible you need install altlinux-release-p? package for correct distro version detecting"
-            return 1
     esac
     docmd epm clean
     docmd epm update
@@ -13533,18 +13724,18 @@ __fedora_release_upgrade()
 epm_release_upgrade()
 {
     local offline_upgrade=''
-    local i args=''
+    local i
     for i in "$@" ; do
+        shift
         case "$i" in
             --offline)
                 offline_upgrade=1
                 ;;
             *)
-                args="$args $i"
+                set -- "$@" "$i"
                 ;;
         esac
     done
-    set -- $args
 
     assure_root
     assure_safe_run
@@ -13559,7 +13750,7 @@ epm_release_upgrade()
     "alt")
         [ "$PMTYPE" = "apt-rpm" ] || fatal 'Release switching on ALT is supported only with apt-rpm (not $PMTYPE) yet'
         [ "$FULLDISTRNAME" = "ALT Atomic" ] && fatal "Use epm upgrade for update to the new image."
-        __epm_ru_update || fatal
+        DISTRVERSION="$(__normalize_alt_release "$DISTRVERSION")"
 
         # TODO: remove this hack (or move it to distro_info)
         # try to detect current release by repo
@@ -13575,26 +13766,22 @@ epm_release_upgrade()
         TARGET=""
         [ -n "$3" ] && fatal 'Too many args: $*'
         if [ -n "$2" ] ; then
-            DISTRVERSION="$1"
+            DISTRVERSION="$(__normalize_alt_release "$1")"
             info 'Force current distro version as $DISTRVERSION'
             TARGET="$2"
         elif [ -n "$1" ] ; then
             TARGET="$1"
         fi
 
-        case "$TARGET" in
-            deferred) TARGET="Deferred" ;;
-            sisyphus) TARGET="Sisyphus" ;;
-        esac
+        TARGET="$(__normalize_alt_release "$TARGET")"
 
         [ "$TARGET" = "Sisyphus" ] && info "Check also https://www.altlinux.org/Update/Sisyphus"
         [ "$TARGET" = "Deferred" ] && info "Check also https://www.altlinux.org/Update/Sisyphus"
 
-        [ -n "$TARGET" ] || TARGET="$(get_next_release $DISTRVERSION)"
+        [ -n "$TARGET" ] || TARGET="$(get_next_release "$DISTRVERSION")"
 
-        __alt_repofix
-
-        __switch_alt_to_distro $DISTRVERSION $TARGET && info 'Done. The system has been successfully upgraded to the next release $TO.'
+        __switch_alt_to_distro "$DISTRVERSION" "$TARGET" || return
+        info 'Done. The system has been successfully upgraded to the next release $TARGET.'
 
         return 0
         ;;
@@ -14598,11 +14785,23 @@ CPIOWRAPPER
     fi
 }
 
+get_repack_script()
+{
+    local repackcode="$1"
+    is_abs_path "$repackcode" || repackcode="$EPM_REPACK_SCRIPTS_DIR/$1.sh"
+    echo "$repackcode"
+}
+
+resolve_repack_script()
+{
+    get_repack_script "${EPM_REPACK_SCRIPT:-$1}"
+}
+
 __epm_have_repack_rule()
 {
     # FIXME: use real way (for any archive)
     local pkgname="$(epm print name for package "$1" 2>/dev/null)"
-    local repackcode="$EPM_REPACK_SCRIPTS_DIR/$pkgname.sh"
+    local repackcode="$(resolve_repack_script "$pkgname")"
     [ -s "$repackcode" ]
 }
 
@@ -14758,7 +14957,8 @@ __prepare_source_package()
         SUBGENERIC='tar'
     fi
 
-    # it is possible there are a few files, we don't support it
+    # Backends consume a single artifact; packrule sets are expanded by
+    # __epm_repack_source before reaching this generic conversion path.
     [ -s "$returntarname" ] || fatal 'Can'\''t read result from pack: $returntarname is not a readable file.'
 
     # a pack.d script from packrules.list can return a tar with yaml metadata: pack it directly, not via alien
@@ -14824,6 +15024,36 @@ __epm_repack_single()
     return 0
 }
 
+__epm_repack_source()
+{
+    local pkg="$1"
+    local packversion="$2"
+    local packrelease="$3"
+    local source_packages="$pkg"
+    local source_dir artifact
+
+    if ! rhas "$pkg" "\.(rpm|deb)$" && __check_packrule "$(basename "$pkg")" ; then
+        pkg="$(realpath "$pkg")" || return
+        source_dir="$(mktemp -d --tmpdir="$BIGTMPDIR")" || fatal
+        remove_on_exit "$source_dir"
+        local previous_dir="$PWD"
+        cd "$source_dir" || return
+        __epm_pack_run_handler "$__PACKRULE" "$pkg" "$packversion" "$pkg_urls_downloaded" '' || {
+            cd "$previous_dir" || fatal
+            return 1
+        }
+        source_packages="$returntarname"
+        cd "$previous_dir" || return
+    fi
+
+    for artifact in $source_packages ; do
+        repacked_pkg=''
+        __epm_repack_single "$artifact" "$packversion" "$packrelease" || return
+        [ -n "$repacked_pkg" ] || return 1
+        repacked_pkgs="${repacked_pkgs:+$repacked_pkgs }$repacked_pkg"
+    done
+}
+
 __epm_repack()
 {
     local pkg
@@ -14837,9 +15067,8 @@ __epm_repack()
 
     print_sha256sum $pkg_files
 
-    for pkg in $* ; do
-        __epm_repack_single "$pkg" "$packversion" "$packrelease" || fatal 'Error with $pkg repacking.'
-        [ -n "$repacked_pkgs" ] && repacked_pkgs="$repacked_pkgs $repacked_pkg" || repacked_pkgs="$repacked_pkg"
+    for pkg in "$@" ; do
+        __epm_repack_source "$pkg" "$packversion" "$packrelease" || fatal 'Error with $pkg repacking.'
     done
 }
 
@@ -15057,13 +15286,6 @@ EOF
 
 
 
-get_repack_script()
-{
-    local repackcode="$1"
-    is_abs_path "$repackcode" || repackcode="$EPM_REPACK_SCRIPTS_DIR/$1.sh"
-    echo "$repackcode"
-}
-
 has_repack_script()
 {
     [ -s "$(get_repack_script "$1")" ]
@@ -15262,8 +15484,7 @@ __epm_repack_to_rpm()
         # run generic scripts and repack script for the pkg
         cd $buildroot || fatal
 
-        local repackscript="$pkgname"
-        [ -n "$EPM_REPACK_SCRIPT" ] && repackscript="$EPM_REPACK_SCRIPT"
+        local repackscript="$(resolve_repack_script "$pkgname")"
 
         __apply_fix_code "generic"             $buildroot $spec $pkgname $abspkg $SUBGENERIC
         __apply_fix_code "generic-$SUBGENERIC" $buildroot $spec $pkgname $abspkg
@@ -15368,6 +15589,19 @@ epm_repo()
 {
     local CMD="$1"
     [ -n "$CMD" ] && shift
+    # Match the exact channel in sources.list or its installed dnf file.
+    case "$BASEDISTRNAME:$CMD" in
+        alt:enable|alt:disable|alt:remove|alt:rm|alt:del|alt:list)
+            local dir
+            if [ "$#" -eq 1 ] && dir="$(__alt_deferred_dir "$1")" ; then
+                if [ "$PMTYPE" = apt-rpm ] || __alt_dnf_uses_apt_sources ; then
+                    set -- "Etersoft/Sisyphus/$dir/"
+                elif [ "$CMD" != list ] ; then
+                    set -- "$(__alt_deferred_dnf_id "$dir")"
+                fi
+            fi
+            ;;
+    esac
     case $CMD in
     "-h"|"--help"|help)               # HELPCMD: help
         epm_repo_help
@@ -16075,7 +16309,7 @@ __replace_text_in_alt_repo()
         [ -s "$i" ] || continue
         # TODO: don't change file if untouched
         #grep -q -- "$1" "$i" || continue
-        regexp_subst "$1" "$i"
+        regexp_subst "/^[[:blank:]]*#/! { $1; }" "$i"
     done
 }
 
@@ -16118,18 +16352,18 @@ __replace_alt_version_in_repo()
     epm --quiet repo list | sed -E -e "s|($1)|{\1}->{$2}|g" | grep -E --color -- "$1"
     # ask and replace only we will have changes
     if epm --quiet repo list | grep -E -q -- "$1" ; then
-        __replace_text_in_alt_repo "/^ *#/! s!$1!$2!g"
+        __replace_text_in_alt_repo "s!$1!$2!g"
     fi
 }
 
 __alt_replace_sign_name()
 {
     local TO="$1"
-    __replace_text_in_alt_repo "/^ *#/! s!\[alt\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[sisyphus\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[updates\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[cert[789]\]!$TO!g"
-    __replace_text_in_alt_repo "/^ *#/! s!\[[tcp][1-3]?[0-9][.f]?[0-9]?\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[alt\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[sisyphus\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[updates\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[cert[789]\]!$TO!g"
+    __replace_text_in_alt_repo "s!\[[tcp][1-3]?[0-9][.f]?[0-9]?\]!$TO!g"
 }
 
 __alt_repofix()
@@ -16147,10 +16381,8 @@ __alt_branch_reg='[tcp][1-3]?[0-9][.f]?[0-9]?'
 
 epm_reposwitch()
 {
-    local TO="$1"
-    [ -n "$TO" ] || fatal "run repo switch with arg (p9, p10, Sisyphus, Deferred)"
-    [ "$TO" = "sisyphus" ] && TO="Sisyphus"
-    [ "$TO" = "deferred" ] && TO="Deferred"
+    local TO="$1" deferred=''
+    [ -n "$TO" ] || fatal "run repo switch with arg (p9, p10, Sisyphus, deferred, deferred-testing, deferred-unstable)"
 
     case "$TO" in
         --help)
@@ -16159,11 +16391,21 @@ epm_reposwitch()
             ;;
         --list)
             [ -z "$quiet" ] && message "Possible repo switch targets:"
-            echo "p8 p9 p10 p11 c8 c9 c10f1 c10f2 Deferred Sisyphus"
+            echo "p8 p9 p10 p11 c8 c9 c10f1 c10f2 deferred deferred-testing deferred-unstable Sisyphus"
             return
             ;;
         -*)
             fatal 'Unknown option $TO'
+            ;;
+        sisyphus|Sisyphus)
+            TO=Sisyphus
+            ;;
+        deferred|Deferred|deferred-*|Deferred-BETA)
+            [ "$TO" != Deferred-BETA ] || TO=deferred-beta
+            deferred="$(__alt_deferred_dir "$TO")" || fatal 'Unknown Deferred channel: $TO'
+            ;;
+        *)
+            echo "$TO" | grep -q -E "^${__alt_branch_reg}$" || fatal 'Unsupported target form $TO. Use --list to get all targets.'
             ;;
     esac
 
@@ -16171,33 +16413,31 @@ epm_reposwitch()
 
     __alt_dnf_uses_apt_sources || case $PMTYPE in
         dnf-rpm|dnf5-rpm)
-            echo "$TO" | grep -q -E "^(${__alt_branch_reg}|Sisyphus|Deferred)$" || fatal 'Unsupported target form $TO. Use --list to get all targets.'
+            if [ -n "$deferred" ] && [ "$DISTRVERSION" != "Sisyphus" ] ; then
+                fatal "Etersoft Sisyphus Deferred supported only for ALT Sisyphus based systems."
+            fi
             __epm_reposwitch_alt_dnf "$TO"
             return
             ;;
     esac
 
-    # Deferred is based on Sisyphus, replaces Sisyphus URLs with Deferred
-    if [ "$TO" = "Deferred" ] ; then
+    if [ -n "$deferred" ] ; then
+        # repo change matches and removes the old mirror using single spaces.
+        __replace_text_in_alt_repo "/^rpm[[:blank:]].*(Sisyphus|$__alt_branch_reg\/branch)\// s![[:blank:]]+! !g"
         # Deferred is available on Etersoft mirrors, not on arbitrary ALT mirrors.
         epm --quiet repo change etersoft || fatal "Can't switch to the Etersoft mirror"
-        # first normalize branch repos to Sisyphus
-        __replace_alt_version_in_repo "$__alt_branch_reg/branch/" "Sisyphus/"
-        # replace Sisyphus with Deferred path
-        __replace_text_in_alt_repo "/^ *#/! s![/ ]ALTLinux[/ ]Sisyphus/! Etersoft/Sisyphus/Deferred/!g"
-        __alt_repofix "Sisyphus"
-        rm -fv /etc/rpm/macros.d/{p10,p11}
-        echo "%_priority_distbranch sisyphus" >/etc/rpm/macros.d/priority_distbranch
-        return
+        TO=Sisyphus
     fi
 
-    # restore Deferred URLs back to Sisyphus before switching
-    __replace_text_in_alt_repo "/^ *#/! s!Etersoft/Sisyphus/Deferred/!ALTLinux/Sisyphus/!g"
+    # Etersoft can be part of either the base URL or the distribution path.
+    __replace_text_in_alt_repo "s![/[:blank:]]Etersoft[/[:blank:]]+Sisyphus/Deferred(_BETA|_DEVEL)?/! ALTLinux/Sisyphus/!g"
 
     if [ "$TO" = "Sisyphus" ] ; then
         __replace_alt_version_in_repo "$__alt_branch_reg/branch/" "$TO/"
+        if [ -n "$deferred" ] ; then
+            __replace_text_in_alt_repo "s![/[:blank:]]ALTLinux[/[:blank:]]+Sisyphus/! Etersoft/Sisyphus/$deferred/!g"
+        fi
     else
-        echo "$TO" | grep -q -E "${__alt_branch_reg}" || fatal 'Unsupported target form $TO. Use --list to get all targets.'
         __replace_alt_version_in_repo "Sisyphus/" "$TO/branch/"
         __replace_alt_version_in_repo "$__alt_branch_reg/branch/" "$TO/branch/"
     fi
@@ -16212,10 +16452,10 @@ __alt_set_priority_distbranch()
 {
     local TO="$1"
     case $TO in
-        "p10"|"p11"|"Sisyphus"|"Deferred")
+        "p10"|"p11"|"Sisyphus"|"Deferred"|deferred|deferred-*)
             rm -fv /etc/rpm/macros.d/{p10,p11}
 
-            [ "$TO" = "Sisyphus" ] || [ "$TO" = "Deferred" ] && TO="sisyphus"
+            [ "$TO" = "p10" ] || [ "$TO" = "p11" ] || TO="sisyphus"
 
             echo "%_priority_distbranch $TO" >/etc/rpm/macros.d/priority_distbranch
             ;;
@@ -16234,9 +16474,9 @@ __epm_reposwitch_alt_dnf()
     [ "$EPM_DNF_REPO_TYPE" = "apt-rpm" ] && export EPM_DNF_APTRPM_MIRROR="$(__alt_dnf_aptrpm_mirror)"
     try_change_alt_repo
     local f
-    for f in /etc/yum.repos.d/alt-*.repo ; do
+    for f in "$(__get_yum_repos_dir)"/alt-*.repo ; do
         case "$(basename "$f" .repo)" in
-            alt-sisyphus|alt-p[0-9]*|alt-c[0-9]*|alt-deferred)
+            alt-sisyphus|alt-p[0-9]*|alt-c[0-9]*|alt-deferred|alt-deferred-beta|alt-deferred-devel)
                 rm -f $verbose "$f"
                 ;;
         esac
@@ -16265,20 +16505,15 @@ __try_fix_apt_source_list()
 
 __fix_alt_sources_list()
 {
-    # for beauty spaces
-    local SUBST_ALT_RULE1='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/ ]*(Sisyphus)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
-    local SUBST_ALT_RULE2='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/ ]*('$__alt_branch_reg'[/ ]branch)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
+    # Move the separator after the mirror prefix, keeping URL and distribution distinct.
+    local SUBST_PREFIX='s!([[:alpha:]]+:[^[:blank:]]+)[[:blank:]]+(pub(/distributions)?|distributions)[/[:blank:]]+!\1/\2 !'
+    local SUBST_ALT_RULE1='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/[:blank:]]*(Sisyphus)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
+    local SUBST_ALT_RULE2='s!^(.*)[/ ](ALTLinux|LINUX\@Etersoft)[/[:blank:]]*('$__alt_branch_reg'[/ ]branch)[/ ](x86_64|i586|x86_64-i586|noarch|aarch64) !\1 \2/\3/\4 !gi'
     local i
 
     for i in "$@" ; do
         [ -s "$i" ] || continue
-        #perl -i.bak -pe "$SUBST_ALT_RULE" $i
-        # TODO: only for uncommented strings
-        #sed -i -r -e "$SUBST_ALT_RULE" $i
-        regexp_subst "/^ *#/! s| pub|/pub|" $i
-        regexp_subst "/^ *#/! s| distributions|/distributions|" $i
-        regexp_subst "/^ *#/! $SUBST_ALT_RULE1" $i
-        regexp_subst "/^ *#/! $SUBST_ALT_RULE2" $i
+        regexp_subst "/^[[:blank:]]*#/! { $SUBST_PREFIX; $SUBST_ALT_RULE1; $SUBST_ALT_RULE2; }" "$i"
 
         # don't restore repo sign
         continue
@@ -16802,18 +17037,19 @@ __get_alt_repo_urls()
     esac
 }
 
-__is_deferred_repo()
+__get_deferred_dir()
 {
-    __get_alt_repo_urls | grep -q "Etersoft/Sisyphus/Deferred/"
+    __get_alt_repo_urls | sed -nE 's!.*Etersoft/Sisyphus/(Deferred(_BETA|_DEVEL)?)/.*!\1!p' | head -n1
 }
 
 __load_alt_mirror_db()
 {
     [ -n "$__ALT_MIRROR_DB" ] && return
     local mirror_file="$CONFIGDIR/mirrors-alt.list"
-    if __is_deferred_repo ; then
+    local dir="$(__get_deferred_dir)"
+    if [ -n "$dir" ] ; then
         mirror_file="$CONFIGDIR/mirrors-deferred.list"
-        __MIRROR_TEST_PATH="Etersoft/Sisyphus/Deferred/x86_64/base/pkglist.classic.xz"
+        __MIRROR_TEST_PATH="Etersoft/Sisyphus/$dir/x86_64/base/pkglist.classic.xz"
     fi
     if [ -f "$mirror_file" ] ; then
         __ALT_MIRROR_DB="$(grep -v '^#' "$mirror_file" | grep -v '^$')"
@@ -19166,23 +19402,39 @@ __alt_dnf_aptrpm_mirror()
     echo "http://ftp.basealt.ru/pub/distributions/ALTLinux"
 }
 
+__alt_deferred_dir()
+{
+    case "$1" in
+        Deferred|deferred) echo Deferred ;;
+        deferred-testing|deferred-beta) echo Deferred_BETA ;;
+        deferred-unstable|deferred-devel) echo Deferred_DEVEL ;;
+        *) return 1 ;;
+    esac
+}
+
+__alt_deferred_dnf_id()
+{
+    case "$1" in
+        Deferred) echo deferred ;;
+        Deferred_BETA) echo deferred-beta ;;
+        Deferred_DEVEL) echo deferred-devel ;;
+        *) return 1 ;;
+    esac
+}
+
 __alt_dnf_aptrpm_baseurl()
 {
     case "$1" in
         sisyphus|Sisyphus)
             echo "$(__alt_dnf_aptrpm_mirror sisyphus)/Sisyphus"
             ;;
-        deferred)
-            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/Deferred"
-            ;;
         deferred.org)
             echo "http://mirror.eterfund.org/pub/Etersoft/Sisyphus/Deferred"
             ;;
-        deferred-devel)
-            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/Deferred_DEVEL"
-            ;;
-        deferred-beta)
-            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/Deferred_BETA"
+        deferred*)
+            local dir
+            dir="$(__alt_deferred_dir "$1")" || return 1
+            echo "https://download.etersoft.ru/pub/Etersoft/Sisyphus/$dir"
             ;;
         p[0-9]*|c[0-9]*)
             echo "$(__alt_dnf_aptrpm_mirror "$1")/$1/branch"
@@ -19248,17 +19500,13 @@ __alt_dnf_baseurl()
         sisyphus|Sisyphus)
             echo "$ALT_DNF_MIRROR/ALTLinux/Sisyphus"
             ;;
-        deferred)
-            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/Deferred"
-            ;;
         deferred.org)
             echo "http://mirror.eterfund.org/pub/Etersoft/Sisyphus/Deferred"
             ;;
-        deferred-devel)
-            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/Deferred_DEVEL"
-            ;;
-        deferred-beta)
-            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/Deferred_BETA"
+        deferred*)
+            local dir
+            dir="$(__alt_deferred_dir "$1")" || return 1
+            echo "$ALT_DNF_MIRROR/Etersoft/Sisyphus/$dir"
             ;;
         p[0-9]*|c[0-9]*)
             echo "$ALT_DNF_MIRROR/ALTLinux/$1/branch"
@@ -20251,7 +20499,7 @@ __ak_set_default_kernel()
 __ak_backup_kernel_release()
 {
     [ -f /var/log/wtmp ] || return
-    a='' last -a reboot 2>/dev/null | awk -v cur="$1" '$ 10 ~ /+/ && $ 11 != cur {print $11; exit }'
+    a='' last -a reboot 2>/dev/null | awk -v cur="$1" '$ 10 ~ /\+/ && $ 11 != cur {print $11; exit }'
 }
 
 epm_alt_remove_old_kernels_help()
@@ -27547,13 +27795,18 @@ extract_appimage()
 	local subdir="$2"
 	local offset
 
-	offset=$(LC_ALL=C grep -aboP 'DWARFS(?=[\x00-\x1f]{2})' "$arc" 2>/dev/null \
+	# A zero major version can occur in the runtime's own copy of the magic string.
+	offset=$(LC_ALL=C grep -aboP 'DWARFS(?=[\x01-\x1f][\x00-\x1f])' "$arc" 2>/dev/null \
 		| head -1 | cut -d: -f1)
 	if [ -n "$offset" ] ; then
-		is_command dwarfsextract \
-			|| fatal "dwarfsextract is required to extract DwarFS AppImage files"
 		mkdir -p "$subdir" || fatal "Could not create extraction directory $subdir"
-		docmd dwarfsextract -i "$arc" -o "$subdir" -O "$offset"
+		if is_command dwarfsextract && docmd dwarfsextract -i "$arc" -o "$subdir" -O "$offset" ; then
+			return 0
+		fi
+		# uruntime includes an extractor matching the image's filesystem version.
+		chmod +x "$arc" || fatal "Can't make $arc executable"
+		docmd "$arc" --appimage-dwarfsextract -i "$arc" -o "$subdir" -O "$offset" --log-level error \
+			|| fatal "Could not extract DwarFS filesystem from $arc"
 		return
 	fi
 
