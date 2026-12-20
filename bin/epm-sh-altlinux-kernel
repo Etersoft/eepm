@@ -783,7 +783,7 @@ __ak_set_default_kernel()
 __ak_backup_kernel_release()
 {
     [ -f /var/log/wtmp ] || return
-    a='' last -a reboot 2>/dev/null | awk -v cur="$1" '$ 10 ~ /+/ && $ 11 != cur {print $11; exit }'
+    a='' last -a reboot 2>/dev/null | awk -v cur="$1" '$ 10 ~ /\+/ && $ 11 != cur {print $11; exit }'
 }
 
 epm_alt_remove_old_kernels_help()
