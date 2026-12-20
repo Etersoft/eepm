@@ -322,12 +322,14 @@ load_latest_version()
     local URL
     VERSION=""
     RELEASE=""
+    catalog_release=""
     for URL in "https://eepm.ru/releases/$epmver/app-versions" ; do
         echo "Getting latest version from $URL/$1 ..." >&2
         line="$(eget -q -O- "$URL/$1" 2>/dev/null)" || continue
         line="$(echo "$line" | head -n1)"
         VERSION="$(echo "$line" | cut -d" " -f1)"
         RELEASE="$(echo "$line" | cut -d" " -f2 -s)"
+        catalog_release="$RELEASE"
         [ -n "$VERSION" ] && return 0
     done
     return 1
@@ -1046,6 +1048,18 @@ if [ -z "$VERSION" ] && [ -z "$force" ] && [ -z "$latest" ] ; then
     # hack
     [ -n "VERSION" ] && [ -z "$RELEASE" ] && RELEASE="1"
 fi
+
+# Repacking turns an upstream build like 3.3.3-7 into RPM version 3.3.3+7
+# with release 1. Keep both for comparisons above, but don't append another
+# build to the download URL. An explicit command-line release takes precedence.
+case "$catalog_release:$VERSION" in
+    1:*+*)
+        case "${VERSION##*+}" in
+            ''|*[!0-9]*) ;;
+            *) RELEASE='*' ;;
+        esac
+        ;;
+esac
 
 # default version value (can be overrided with arg $2 or by update)
 [ -n "$VERSION" ] || VERSION="*"
