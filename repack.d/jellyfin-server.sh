@@ -55,7 +55,8 @@ d /var/cache/jellyfin 0755 jellyfin jellyfin -
 d /var/log/jellyfin 0755 jellyfin jellyfin - 
 EOF
 
-runtime="$(sed -nE 's|.*"tfm"[[:space:]]*:[[:space:]]*"net([0-9]+\.[0-9]+)".*|\1|p' +    "$BUILDROOT$PRODUCTDIR/jellyfin.runtimeconfig.json")"
+runtime="$(sed -nE 's|.*"tfm"[[:space:]]*:[[:space:]]*"net([0-9]+\.[0-9]+)".*|\1|p' \
+    "$BUILDROOT$PRODUCTDIR/jellyfin.runtimeconfig.json")"
 [ -n "$runtime" ] || fatal "Can't determine the .NET runtime required by Jellyfin"
 if [ "$(epm print info -s)" = alt ] ; then
     add_requires "dotnet-aspnetcore-runtime-$runtime" "dotnet-runtime-$runtime"
