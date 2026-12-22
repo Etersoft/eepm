@@ -124,6 +124,43 @@ __test_contents_index_file()
     esac
 }
 
+# print names (without i586- prefix) of the packages from x86_64-i586 which have no 64 bit package
+__get_i586_only_packages()
+{
+    a='' apt-cache search . | sed -e "s| .*||" | \
+        awk '/^i586-/ {i[substr($0, 6)] = 1; next} {n[$0] = 1} END {for (p in i) if (!(p in n)) print p}'
+}
+
+# MIRRORURL LOCALPATH
+# There is no contents_index for x86_64-i586, and the i586 one lists much more packages.
+# So get only i586-only packages (steam, playonlinux) from it and use their real names (i586-*).
+__update_i586_contents_index()
+{
+    local MIRRORURL="$(echo "$1" | sed -e "s|/x86_64-i586|/i586|")"
+    local HTTPSMIRRORURL="$(echo "$MIRRORURL" | sed -e "s|^rsync://|https://|")"
+    local SRC="$2/contents_index_i586.gz"
+    local TARGET="$2/contents_index.gz"
+    local pkglist
+
+    [ -n "$MIRRORURL" ] || return
+    pkglist="$(mktemp)" || return
+    remove_on_exit $pkglist
+
+    __get_i586_only_packages >$pkglist
+    if [ ! -s "$pkglist" ] ; then
+        rm -f "$pkglist"
+        return
+    fi
+
+    if rsync_alt_contents_index "$MIRRORURL/base/contents_index.gz" "$SRC" || \
+       eget_alt_contents_index "$HTTPSMIRRORURL/base/contents_index.gz" "$SRC" ; then
+        a='' gzip -dc "$SRC" | \
+            awk -F'\t' 'NR == FNR {n[$1] = 1; next} ($2 in n) {print $1 "\ti586-" $2}' "$pkglist" - | gzip >"$TARGET"
+        __add_to_contents_index_list "$MIRRORURL" "$TARGET"
+    fi
+    rm -f "$pkglist"
+}
+
 # "comment" "file"
 __add_to_contents_index_list()
 {
@@ -221,7 +258,10 @@ update_alt_contents_index()
         mkdir -p "$LOCALPATH"
 
         # we never had x86_64-i586 content_index, see https://bugzilla.altlinux.org/52908
-        rhas "$URL" "x86_64-i586" && continue
+        if rhas "$URL" "x86_64-i586" ; then
+            __update_i586_contents_index "$MIRRORURL" "$LOCALPATH"
+            continue
+        fi
 
         # 1. check contents_index.gz via rsync from RSYNCURL
         [ -n "$verbose" ] && info "1.    Local: $LOCALPATH  Remote: $RSYNCURL"
