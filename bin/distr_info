@@ -1216,8 +1216,14 @@ if [ -n "$*" ] ; then
             ;;
         *)
             override_distrib "$lastarg"
-            # drop last arg
-            set -- "${@:1:$(($#-1))}"
+            # drop last arg (POSIX sh compatible; replaces bash-only ${@:1:$#-1}
+            # which fails with "Bad substitution" under dash, e.g. on OSnovaLinux)
+            __newargs=
+            while [ "$#" -gt 1 ] ; do
+                __newargs="$__newargs \"$1\""
+                shift
+            done
+            eval set -- $__newargs
             ;;
     esac
 fi
