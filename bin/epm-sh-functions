@@ -153,6 +153,7 @@ echon()
 # Print command line and run command line
 showcmd()
 {
+    log_message info "$*"
     if [ -z "$quiet" ] ; then
         set_boldcolor $GREEN
         local PROMTSIG="\$"
@@ -160,6 +161,33 @@ showcmd()
         echo " $PROMTSIG $*" | tr '\t' ' '
         restore_color
     fi >&2
+}
+
+# Duplicate a message to the system journal (see journalctl -t epm), altbug #56354
+# EPM_LOG_ID is set in epm for commands which change the system
+# PRIORITY message
+log_message()
+{
+    [ -n "$EPM_LOG_ID" ] || return 0
+    local priority="$1"
+    shift
+    [ -n "$*" ] || return 0
+    # hide password in URLs
+    # the id is in the text: journalctl shows pid of logger, not the pid from the tag
+    echo "[$EPM_LOG_ID] $*" | sed -e 's|://[^/@ ]*@|://***@|g' | a='' logger -t epm -p "user.$priority" 2>/dev/null
+    return 0
+}
+
+# the same for messages with variables inside (they are expanded during translation, see echog)
+# PRIORITY PREFIX message
+log_gettext_message()
+{
+    [ -n "$EPM_LOG_ID" ] || return 0
+    local priority="$1"
+    local prefix="$2"
+    shift 2
+    [ -n "$*" ] || return 0
+    log_message "$priority" "$prefix$(echog "$*")"
 }
 
 # Print command
@@ -452,6 +480,7 @@ __promo_message()
 # Print error message and stop the program
 fatal()
 {
+    log_gettext_message err 'ERROR: ' "$*"
     set_color $RED >&2
     echog -n "ERROR: " >&2
     restore_color >&2
@@ -486,6 +515,7 @@ debug()
 # Print warning message
 warning()
 {
+    log_gettext_message warning 'WARNING: ' "$*"
     set_color $YELLOW >&2
     echog -n "WARNING: " >&2
     restore_color >&2
@@ -501,6 +531,7 @@ fatal_warning()
 info()
 {
     [ -n "$quiet" ] && return
+    log_gettext_message info '' "$*"
 
     # print message to stderr if stderr forwarded to (a file)
     if isatty2 ; then

@@ -835,7 +835,31 @@ esac
 
 [ -n "$verbose$EPM_VERBOSE" ] && showcmd "$0 $*"
 
+# log commands which change the system to the system journal
+# (nested epm calls inherit EPM_LOG_ID and are logged with the same id)
+__init_log()
+{
+    [ -z "$EPM_LOG_ID$dryrun$no_journal" ] || return 0
+    case $epm_cmd in
+        install|reinstall|remove|autoremove|autoorphans|upgrade|Upgrade|full_upgrade|downgrade|Downgrade|dedup|\
+        repack|pack|play|prescription|kernel_update|remove_old_kernels|release_upgrade|release_downgrade|addrepo|removerepo|epm_install) ;;
+        *) return 0 ;;
+    esac
+    case " $* " in
+        *" --list"*|*" --search "*|*" --installed "*|*" --print-url "*|*" --help "*|*" -h "*|*" --package-name "*) return 0 ;;
+    esac
+    # there is no journal in a container without systemd
+    [ -S /dev/log ] && is_command logger || return 0
+    export EPM_LOG_ID=$$
+    log_message info "epm $EPMVERSION started by ${SUDO_USER:-$(id -un)}: epm $*"
+}
+
+__init_log "$@"
+
 # Run helper for command with natural args
 load_helper epm-$epm_cmd
 eval epm_$epm_cmd $quoted_args
+RES=$?
+[ "$RES" = 0 ] || log_message err "epm $epm_cmd failed with exit code $RES"
 # return last error code (from subroutine)
+exit $RES
