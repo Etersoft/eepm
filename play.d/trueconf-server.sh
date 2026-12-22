@@ -60,6 +60,13 @@ if [ -n "$print_url" ] ; then
     exit
 fi
 
+# %pre asks for the server admins via dialog and fails without a terminal,
+# so use its noninteractive mode (only root will be in tcadmins).
+# Set TCADMINS_USERS=user1,user2 to skip the question.
+if [ -z "$TCADMINS_USERS" ] && { [ -n "$auto" ] || ! [ -t 0 ] ; } ; then
+    export DEBIAN_FRONTEND=noninteractive
+fi
+
 case "$distr: $EPM_OPTIONS " in
     ALTLinux/Sisyphus:*' --download-only '*) ;;
     ALTLinux/Sisyphus:*)
@@ -84,9 +91,10 @@ case "$distr: $EPM_OPTIONS " in
                 set -- "$@" "$url"
             done
         fi
-        epm install "$PWD/trueconf-server.rpm" "$@"
+        epm install --scripts "$PWD/trueconf-server.rpm" "$@"
         exit
         ;;
 esac
 
-epm install "$PKGURL" || exit
+# the server is not configured without package scripts (users, database, services)
+epm install --scripts "$PKGURL" || exit
