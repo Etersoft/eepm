@@ -201,11 +201,14 @@ assert_eq "uncomment relaxed: space matches slash" \
 echo ""
 echo "=== Deferred mirror detection ==="
 
-__get_alt_repo_urls() { echo "rpm [alt] https://download.etersoft.ru/pub Etersoft/Sisyphus/$channel/noarch classic"; }
+__get_alt_repo_urls() { echo "rpm [alt] https://download.etersoft.ru/pub$source classic"; }
 for channel in Deferred Deferred_BETA Deferred_DEVEL ; do
-    __ALT_MIRROR_DB=""
-    __load_alt_mirror_db
-    assert_eq "$channel mirror test path" "Etersoft/Sisyphus/$channel/x86_64/base/pkglist.classic.xz" "$__MIRROR_TEST_PATH"
+    for source in " Etersoft/Sisyphus/$channel/noarch" "/Etersoft Sisyphus/$channel/x86_64" ; do
+        __ALT_MIRROR_DB=""
+        __MIRROR_TEST_PATH=""
+        __load_alt_mirror_db
+        assert_eq "$source mirror test path" "Etersoft/Sisyphus/$channel/x86_64/base/pkglist.classic.xz" "$__MIRROR_TEST_PATH"
+    done
 done
 count=$(echo "$__ALT_MIRROR_DB_VISIBLE" | wc -l)
 assert_eq "deferred has 2 visible mirrors" "2" "$count"

@@ -54,7 +54,7 @@ __get_alt_repo_urls()
 # Print the first active Deferred channel directory for mirror testing.
 __get_deferred_dir()
 {
-    __get_alt_repo_urls | sed -nE 's!.*Etersoft/Sisyphus/(Deferred(_BETA|_DEVEL)?)/.*!\1!p' | head -n1
+    __get_alt_repo_urls | sed -nE 's!.*Etersoft[[:space:]/]+Sisyphus/(Deferred(_BETA|_DEVEL)?)/.*!\1!p' | head -n1
 }
 
 # Load ALT Linux mirror database from config file
