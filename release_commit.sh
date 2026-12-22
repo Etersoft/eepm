@@ -11,6 +11,8 @@ cd "$SCRIPT_DIR" || exit 1
 SPECNAME=eepm.spec
 RELEASE_BRANCH=devel
 BUILDER_API_URL=http://builder64.office.etersoft.ru:5503/api/rebuild
+BUILDER_WAIT_TIMEOUT=7200
+BUILDER_POLL_INTERVAL=30
 ENV_FILE="$SCRIPT_DIR/.env"
 
 usage()
@@ -190,18 +192,72 @@ publish_tag()
     publish_tag_to_remote pub.gitlab "$1"
 }
 
+read_builder_field()
+(
+    fields=$("$SCRIPT_DIR/bin/epm" --inscript --quiet tool json -b) || return 1
+    printf '%s\n' "$fields" | sed -n "s|^\[\"$1\"\][[:space:]]*\"\([A-Za-z0-9][A-Za-z0-9._-]*\)\"$|\1|p"
+)
+
 trigger_korinf_build()
 {
     showcmd curl --fail-with-body --silent --show-error --config - \
         --request POST --header "Content-Type: application/json" \
-        --data '{"package":"eepm","arch":"x86_64"}' "$BUILDER_API_URL"
-    printf 'header = "X-API-Key: %s"\n' "$EPM_BUILDER_API_KEY" | \
+        --data '{"package":"eepm","arch":"all"}' "$BUILDER_API_URL"
+    build_response=$(printf 'header = "X-API-Key: %s"\n' "$EPM_BUILDER_API_KEY" | \
         curl --fail-with-body --silent --show-error --config - \
+            --connect-timeout 10 --max-time 60 \
             --request POST \
             --header "Content-Type: application/json" \
-            --data '{"package":"eepm","arch":"x86_64"}' \
-            "$BUILDER_API_URL"
+            --data '{"package":"eepm","arch":"all"}' \
+            "$BUILDER_API_URL") || fatal "Can't request the Korinf build."
+
+    BUILDER_TASK_ID=$(printf '%s\n' "$build_response" | read_builder_field taskid) || \
+        fatal "Korinf build response has no valid taskid."
+    case "$BUILDER_TASK_ID" in
+        ""|*[!A-Za-z0-9._-]*) fatal "Korinf build response has no valid taskid." ;;
+    esac
+    info "Korinf build task: $BUILDER_TASK_ID."
 }
+
+wait_for_korinf_build()
+(
+    task_url="${BUILDER_API_URL%/rebuild}/task/$BUILDER_TASK_ID"
+    deadline=$(($(date +%s) + BUILDER_WAIT_TIMEOUT))
+    info "Waiting for Korinf task $BUILDER_TASK_ID (timeout: $BUILDER_WAIT_TIMEOUT seconds)."
+
+    while : ; do
+        remaining=$((deadline - $(date +%s)))
+        [ "$remaining" -gt 0 ] || fatal "Timed out waiting for Korinf task $BUILDER_TASK_ID. Update hosts were not started."
+        request_timeout=60
+        [ "$remaining" -ge "$request_timeout" ] || request_timeout=$remaining
+
+        task_response=$(printf 'header = "X-API-Key: %s"\n' "$EPM_BUILDER_API_KEY" | \
+            curl --fail-with-body --silent --show-error --config - \
+                --connect-timeout 10 --max-time "$request_timeout" "$task_url") || \
+            fatal "Can't get Korinf task $BUILDER_TASK_ID status. Update hosts were not started."
+        status=$(printf '%s\n' "$task_response" | read_builder_field status) || \
+            fatal "Korinf task $BUILDER_TASK_ID response has no valid status."
+
+        case "$status" in
+            done)
+                info "Korinf task $BUILDER_TASK_ID completed."
+                return 0
+                ;;
+            queued|running)
+                info "Korinf task $BUILDER_TASK_ID: $status."
+                ;;
+            *)
+                fatal "Korinf task $BUILDER_TASK_ID: $status. Update hosts were not started. See $task_url."
+                ;;
+        esac
+
+        remaining=$((deadline - $(date +%s)))
+        [ "$remaining" -gt 0 ] || fatal "Timed out waiting for Korinf task $BUILDER_TASK_ID. Update hosts were not started."
+        delay=$BUILDER_POLL_INTERVAL
+        [ "$remaining" -ge "$delay" ] || delay=$remaining
+        sleep "$delay" || return 1
+    done
+)
 
 publish_existing_tag()
 {
@@ -358,6 +414,7 @@ docmd gpush pub.github || exit
 
 docmd rpmpub /var/ftp/pub/Korinf/sources || exit
 docmd trigger_korinf_build || exit
+docmd wait_for_korinf_build || exit
 
 docmd ssh epm@epm-update /home/epm/bin/update.sh || exit
 docmd ssh epm@epm-sisyphus /home/epm/bin/update.sh || exit
