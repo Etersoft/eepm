@@ -78,9 +78,15 @@ EOF
         [ -f "$file" ] && rm -f "$file"
     done
 
-    # libnvidia-encode, libnvidia-ngx, libnvidia-opencl, libnvidia-api, libnvidia-fbc, libnvidia-nvvm, libcudadebugger: no such packages in ALT (altbug #61627)
+    # these libraries are separate packages in p10 and c10f2 only,
+    # there are no such packages in p11 and Sisyphus (altbug #61627)
+    nvidia_extra=''
+    for i in libnvidia-encode libnvidia-ngx libnvidia-opencl libnvidia-api libnvidia-fbc libnvidia-nvvm libcudadebugger ; do
+        epm status --installable $i 2>/dev/null && nvidia_extra="$nvidia_extra $i"
+    done
+
     epm install --skip-installed nvidia-settings nvidia-vaapi-driver ocl-nvidia libcuda vulkan-tools libvulkan1 nvidia-modprobe \
-        nvidia-xconfig libnvcuvid libnvidia-ml libnvidia-ptxjitcompiler libnvoptix nvidia-smi libxnvctrl0
+        nvidia-xconfig libnvcuvid libnvidia-ml libnvidia-ptxjitcompiler libnvoptix nvidia-smi libxnvctrl0 $nvidia_extra
 
     epm prescription i586-fix
 fi
