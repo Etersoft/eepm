@@ -10,6 +10,10 @@ URL="https://github.com/chen08209/FlClash"
 
 arch=$(epm print info --debian-arch)
 
+# Package version carries build metadata (0.9.7+2026122018), while the GitHub
+# release tag and asset name use only the base version (v0.9.7).
+VERSION="${VERSION%%+*}"
+
 PKGURL=$(get_github_url https://github.com/chen08209/FlClash "FlClash-$VERSION-linux-$arch.deb")
 
 install_pkgurl
