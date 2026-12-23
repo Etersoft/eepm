@@ -16,10 +16,17 @@ if ! is_glibc_enough 2.39 ; then
     [ "$arch" = "arm64" ] && arch=aarch64
 fi
 
+# Upstream capitalized the release filenames in 0.113.0.
+name=Koharu
+if [ "$VERSION" != "*" ] && is_version_older "$VERSION" 0.113.0 ; then
+    name=koharu
+fi
+
+mask="${name}_${VERSION}_$arch.$pkgtype"
 if [ "$VERSION" = "*" ] ; then
-    PKGURL=$(get_github_url "$URL" "koharu_${VERSION}_$arch.$pkgtype")
+    PKGURL=$(get_github_url "$URL" "$mask$")
 else
-    PKGURL="$URL/releases/download/$VERSION/koharu_${VERSION}_$arch.$pkgtype"
+    PKGURL="$URL/releases/download/$VERSION/$mask"
 fi
 
 if [ "$pkgtype" = "AppImage" ] ; then

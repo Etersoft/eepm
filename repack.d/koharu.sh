@@ -16,7 +16,7 @@ if [ -f "$BUILDROOT$PRODUCTDIR/AppRun" ] ; then
     exit 0
 fi
 
-move_to_opt /usr/share/$PRODUCT
+move_to_opt /usr/share/Koharu /usr/share/$PRODUCT || fatal
 remove_file /usr/bin/$PRODUCT
 add_bin_exec_command
 

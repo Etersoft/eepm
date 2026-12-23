@@ -7,7 +7,7 @@ URL="$4"
 
 . $(dirname $0)/common.sh
 
-# The upstream DwarFS AppImage has a built-in extractor.
+# Use the built-in extractor for both DwarFS and SquashFS AppImages.
 chmod a+x "$TAR" || fatal
 "$TAR" --appimage-extract || fatal
 
@@ -21,8 +21,10 @@ else
     mv squashfs-root "opt/$PRODUCT" || fatal
 fi
 
-install_file "opt/$PRODUCT/$PRODUCT.desktop" "/usr/share/applications/$PRODUCT.desktop"
-install_file "opt/$PRODUCT/$PRODUCT.png" "/usr/share/pixmaps/$PRODUCT.png"
+name=Koharu
+[ -f "opt/$PRODUCT/$name.desktop" ] || name=$PRODUCT
+install_file "opt/$PRODUCT/$name.desktop" "/usr/share/applications/$PRODUCT.desktop" || fatal
+install_file "opt/$PRODUCT/$name.png" "/usr/share/pixmaps/$PRODUCT.png" || fatal
 
 cat <<EOF >"$PKGNAME.eepm.yaml"
 name: $PRODUCT
