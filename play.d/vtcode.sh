@@ -8,16 +8,19 @@ URL="https://github.com/vinhnx/VTCode"
 
 . $(dirname $0)/common.sh
 
-# the binary needs GLIBC_2.39
-is_glibc_enough 2.39 || fatal "glibc 2.39 or above is required for $PKGNAME."
-
 arch="$(epm print info -a)"
+libc=gnu
+if ! is_glibc_enough 2.39 ; then
+    # Upstream provides a static musl build only for x86_64.
+    [ "$arch" = "x86_64" ] || fatal "glibc 2.39 or above is required for $PKGNAME on $arch."
+    libc=musl
+fi
 
 if [ "$VERSION" = "*" ] ; then
     # the leading slash skips compat-vtcode-*.tar.gz.compat
-    PKGURL="$(get_github_url "$URL/" "/vtcode-[0-9]*-$arch-unknown-linux-gnu.tar.gz$")"
+    PKGURL="$(get_github_url "$URL/" "/vtcode-[0-9]*-$arch-unknown-linux-$libc.tar.gz$")"
 else
-    PKGURL="$URL/releases/download/$VERSION/vtcode-$VERSION-$arch-unknown-linux-gnu.tar.gz"
+    PKGURL="$URL/releases/download/$VERSION/vtcode-$VERSION-$arch-unknown-linux-$libc.tar.gz"
 fi
 
 install_pack_pkgurl

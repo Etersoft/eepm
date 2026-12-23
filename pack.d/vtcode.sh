@@ -7,7 +7,7 @@ URL="$4"
 
 . $(dirname $0)/common.sh
 
-[ -n "$VERSION" ] || VERSION="$(basename "$TAR" .tar.gz | sed -e 's|^vtcode-||' -e 's|-[a-z0-9_]*-unknown-linux-gnu$||')"
+[ -n "$VERSION" ] || VERSION="$(basename "$TAR" .tar.gz | sed -E 's/^vtcode-//;s/-[a-z0-9_]+-unknown-linux-(gnu|musl)$//')"
 [ -n "$VERSION" ] || fatal "Can't get package version"
 
 mkdir -p usr/bin usr/share || fatal
