@@ -14,6 +14,12 @@ if [ "$VERSION" = "*" ] ; then
     VERSION=$(echo "$VERSION" | sed 's/^v//')
 fi
 
-PKGURL="https://github.com/soramimi/Guitar/releases/download/v$VERSION/guitar_${VERSION}_amd64.deb"
+# Since 1.5.0 the DEB requires libsodium.so.23, unavailable on ALT and Fedora.
+if [ "$PKGFORMAT" = "rpm" ] && ! is_version_older "$VERSION" 1.5.0 ; then
+    PKGURL="$URL/releases/download/v$VERSION/Guitar-$VERSION-x86_64.AppImage"
+    install_pack_pkgurl
+    exit
+fi
 
+PKGURL="$URL/releases/download/v$VERSION/guitar_${VERSION}_amd64.deb"
 install_pkgurl
