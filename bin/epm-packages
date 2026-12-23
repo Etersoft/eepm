@@ -49,9 +49,9 @@ case $PMTYPE in
     *-dpkg)
         warmup_dpkgbase
         if [ -n "$short" ] ; then
-            docmd dpkg-query -W --showformat="\${Installed-Size}@\${Package}\n" "$@" | sed -e "s|@| |g" | sort -n -k1 -r
+            docmd dpkg-query -W --showformat="\${db:Status-Abbrev}\${Installed-Size}@\${Package}\n" "$@" | grep "^.i" | sed -e "s|^.. ||g" | sed -e "s|@| |g" | sort -n -k1 -r
         else
-            docmd dpkg-query -W --showformat="\${Installed-Size}@\${Package}-\${Version}:\${Architecture}\n" "$@" | sed -e "s|@| |g" | sort -n -k1 -r
+            docmd dpkg-query -W --showformat="\${db:Status-Abbrev}\${Installed-Size}@\${Package}-\${Version}:\${Architecture}\n" "$@" | grep "^.i" | sed -e "s|^.. ||g" | sed -e "s|@| |g" | sort -n -k1 -r
         fi
         ;;
     *)
