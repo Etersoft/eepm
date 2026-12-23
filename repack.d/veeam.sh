@@ -17,3 +17,13 @@ done
 
 # real system runtime libs veeam links against (veeam-libs bundles the rest)
 add_unirequires "libmagic.so.1 libfuse.so.2 libncurses.so.6 libtinfo.so.6"
+
+# Restore the group and permissions normally set by the vendor RPM scripts.
+cat <<EOF | create_file /usr/lib/sysusers.d/veeam.conf
+g veeam -
+EOF
+
+cat <<EOF | create_file /usr/lib/tmpfiles.d/veeam.conf
+d /var/log/veeam/config 2775 root veeam -
+z /usr/sbin/veeamworker - root veeam -
+EOF
