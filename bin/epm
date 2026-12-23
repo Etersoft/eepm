@@ -163,6 +163,7 @@ skip_missed=
 update_repo=
 show_command_only=
 manual_requires=
+purge=
 epm_cmd=
 warmup=
 pkg_files=
@@ -689,6 +690,9 @@ check_option()
         ;;
     --manual-requires)       # HELPOPT: includes all package dependencies in the install/uninstall list
         manual_requires="--manual-requires"
+        ;;
+    --purge)                 # HELPOPT: remove also configuration files (for remove on dpkg based systems)
+        purge="--purge"
         ;;
     -*)
         [ -n "$direct_args" ] && return 1

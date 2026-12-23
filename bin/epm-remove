@@ -56,7 +56,7 @@ epm_remove_low()
         *-dpkg|-dpkg)
             [ -n "$noscripts" ] && warning 'Option --noscripts is not supported for deb packages (dpkg has no such option), package scripts will be run.'
             # shellcheck disable=SC2046
-            sudocmd dpkg $(subst_option dryrun --simulate) --purge $(subst_option nodeps --force-all) $(subst_option force --force-remove-reinstreq)  $(print_name "$@")
+            sudocmd dpkg $(subst_option dryrun --simulate) ${purge:---remove} $(subst_option nodeps --force-all) $(subst_option force --force-remove-reinstreq)  $(print_name "$@")
             return ;;
         pkgsrc)
             sudocmd pkg_delete -r $@
@@ -102,14 +102,14 @@ epm_remove_names()
 
     case $PMTYPE in
         apt-dpkg)
-            sudocmd apt-get remove --purge $APTOPTIONS $@
+            sudocmd apt-get remove $purge $APTOPTIONS $@
             return ;;
         apm-rpm)
             load_helper epm-sh-apm
             epm_apm_remove "$@"
             return ;;
         aptitude-dpkg)
-            sudocmd aptitude purge $@
+            sudocmd aptitude $(subst_option purge purge remove) $@
             return ;;
         apt-rpm)
             sudocmd apt-get remove $APTOPTIONS $@
@@ -216,10 +216,10 @@ epm_remove_nonint()
 
     case $PMTYPE in
         apt-dpkg)
-            sudocmd apt-get -y remove --purge $@
+            sudocmd apt-get -y remove $purge $@
             return ;;
         aptitude-dpkg)
-            sudocmd aptitude -y purge $@
+            sudocmd aptitude -y $(subst_option purge purge remove) $@
             return ;;
         apt-rpm)
             sudocmd apt-get -y remove $@
@@ -287,7 +287,7 @@ epm_print_remove_command()
             echo "rpm -ev $nodeps $*"
             ;;
         *-dpkg)
-            echo "dpkg -P $*"
+            echo "dpkg ${purge:---remove} $*"
             ;;
         packagekit-*)
             echo "pkcon remove --noninteractive $*"
@@ -334,6 +334,16 @@ epm_print_remove_command()
 
 epm_remove()
 {
+    if [ -n "$purge" ] ; then
+        case $PMTYPE in
+            *-dpkg)
+                ;;
+            *)
+                warning 'Option --purge is not supported for $PMTYPE, ignored.'
+                ;;
+        esac
+    fi
+
     if [ -n "$show_command_only" ] ; then
         epm_print_remove_command $pkg_filenames
         return
