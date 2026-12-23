@@ -10,6 +10,6 @@ URL="https://www.kodakalaris.com/en/scanners/scanmate-i1150-scanner"
 
 warn_version_is_not_supported
 
-PKGURL="https://resources.kodakalaris.com/docimaging/drivers/i1100Series/LinuxSoftware_i11xx_v2.16.x86_64.deb.tar.gz"
+PKGURL="https://assets.kodakalaris.com/docimaging/drivers/i1100Series/LinuxSoftware_i11xx_v2.16.x86_64.deb.tar.gz"
 
 install_pack_pkgurl
