@@ -3,26 +3,20 @@ download_jobs()
   cat <<'EOF'
 download_all_p11:
   stage: download_test
-  allow_failure: true
   image: alt:p11
-  tags:
-    - access
+  resource_group: epm-ipfs-download
+  timeout: 2 days
+  dependencies: [build_eepm_alt]
   before_script:
-    - ./bin/epm -y repo set etersoft
-    - ./bin/epm update
-    - ./bin/epm -y install wget glibc-pthread file patool squashfs-tools fontconfig
-    - ./bin/epm play --auto --ipfs kubo
+    - bash ci/setup.sh alt download
   script:
-    - mkdir -p ipfs/logs ipfs/errors
-    - echo "NOTE detailed download output is hidden see artifacts ipfs/logs and ipfs/errors"
 EOF
+  printf '    - bash ci/download-all.sh'
+  local app
   for app in $apps; do
-    cat <<EOF
-    - echo "Sleep 90s before download ${app}"
-    - sleep 90
-    - if ! bash ./ci/prepare_ipfs.sh ${app} >/dev/null 2>&1; then echo "WARN download failed ${app}, see ipfs/errors/${app}-download.log"; else echo "OK download ${app}"; fi
-EOF
+    printf ' %s' "$app"
   done
+  echo
   cat <<'EOF'
   artifacts:
     when: always
@@ -30,34 +24,19 @@ EOF
     paths:
       - ipfs
 
-EOF
-}
-
-publish_job()
-{
-  cat <<'EOF'
-publish_download_logs:
-  stage: publish_download_logs
+# Do not send all download logs to every test container.
+ipfs_index:
+  stage: ipfs_index
   image: alt:p11
-  tags:
-    - access
-  when: always
-  dependencies:
-    - download_all_p11
-  before_script:
-    - ./bin/epm -y repo set etersoft
-    - ./bin/epm update
-    - ./bin/epm -y install git rsync
+  dependencies: [download_all_p11]
   script:
-    - echo "Publishing logs and IPFS DB"
-    - echo "IPFS files $(find ipfs -type f | wc -l)"
-    - du -sh ipfs || true
-    - bash ./ci/push-ipfs-db.sh
+    - test -s ipfs/eget-ipfs-db.txt
   artifacts:
-    when: always
     expire_in: 7 days
     paths:
-      - ipfs
+      - ipfs/eget-ipfs-db.txt
+      - ipfs/failed
+      - ipfs/github
 
 EOF
 }
