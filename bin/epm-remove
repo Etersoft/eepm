@@ -56,7 +56,7 @@ epm_remove_low()
         *-dpkg|-dpkg)
             [ -n "$noscripts" ] && warning 'Option --noscripts is not supported for deb packages (dpkg has no such option), package scripts will be run.'
             # shellcheck disable=SC2046
-            sudocmd dpkg --purge $(subst_option nodeps --force-all) $(subst_option force --force-remove-reinstreq)  $(print_name "$@")
+            sudocmd dpkg $(subst_option dryrun --simulate) --purge $(subst_option nodeps --force-all) $(subst_option force --force-remove-reinstreq)  $(print_name "$@")
             return ;;
         pkgsrc)
             sudocmd pkg_delete -r $@
@@ -98,7 +98,7 @@ epm_remove_names()
 
     warmup_bases
 
-    local APTOPTIONS="$(subst_option non_interactive -y)"
+    local APTOPTIONS="$(subst_option non_interactive -y) $(subst_option dryrun --simulate)"
 
     case $PMTYPE in
         apt-dpkg)
@@ -386,8 +386,7 @@ epm_remove()
                 nodeps="--test"
                 ;;
             apt-dpkg)
-                nodeps="--simulate"
-                APTOPTIONS="--simulate"
+                # dpkg and apt-get get --simulate by $dryrun
                 ;;
             *)
                 fatal 'don'\''t yet support --simulate for $PMTYPE'
@@ -429,7 +428,8 @@ epm_remove()
     # get package name for hi level package management command (with version if supported and if possible)
     pkg_names=$(__epm_get_hilevel_name $pkg_names)
 
-    if [ -n "$non_interactive" ] ; then
+    # epm_remove_nonint does not support dryrun
+    if [ -n "$non_interactive" ] && [ -z "$dryrun" ] ; then
         epm_remove_nonint $pkg_names
         local RET=$?
         # if not separate command, use usual command
