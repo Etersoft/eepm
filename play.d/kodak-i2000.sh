@@ -10,6 +10,6 @@ URL="https://www.kodakalaris.com/en/scanners/i2620-scanner"
 
 warn_version_is_not_supported
 
-PKGURL="https://resources.kodakalaris.com/docimaging/drivers/LinuxSoftware_i2000_v4.14.x86_64.deb.tar.gz"
+PKGURL="https://assets.kodakalaris.com/docimaging/drivers/LinuxSoftware_i2000_v4.14.x86_64.deb.tar.gz"
 
 install_pack_pkgurl
