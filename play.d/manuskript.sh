@@ -4,7 +4,7 @@ PKGNAME=manuskript
 SUPPORTEDARCHES=""
 VERSION="$2"
 RELEASE="$3"
-DESCRIPTION="A open-source tool for writers for Linux from the official site"
+DESCRIPTION="An open-source tool for writers for Linux from the official site"
 URL="http://www.theologeek.ch/manuskript"
 
 . $(dirname $0)/common.sh

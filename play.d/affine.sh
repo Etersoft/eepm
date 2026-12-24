@@ -3,7 +3,7 @@
 PKGNAME=affine
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION='There can be more than Notion and Miro.AFFiNE is a next-gen knowledge base that brings planning, sorting and creating all together. Privacy first, open-source, customizable and ready to use'
+DESCRIPTION='There can be more than Notion and Miro. AFFiNE is a next-gen knowledge base that brings planning, sorting and creating all together. Privacy first, open-source, customizable and ready to use'
 URL="https://github.com/toeverything/AFFiNE"
 
 . $(dirname $0)/common.sh

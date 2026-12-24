@@ -4,7 +4,7 @@ PKGNAME=affinity
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
-DESCRIPTION="Affinity creative suite (Wine based) from Linux-Affinity-Installer"
+DESCRIPTION="Free graphic design editor from Canva: vector, photo editor and page layout in one app (via Wine)"
 URL="https://github.com/ryzendew/Linux-Affinity-Installer"
 
 . $(dirname $0)/common.sh

@@ -1,7 +1,7 @@
 #!/bin/sh
 
 SUPPORTEDARCHES=''
-DESCRIPTION="Switch to using Pipeware"
+DESCRIPTION="Switch to using PipeWire"
 [ "$1" != "--run" ] && echo "Switch to using Pipeware" && exit
 
 . $(dirname $0)/common.sh

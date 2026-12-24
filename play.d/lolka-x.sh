@@ -3,7 +3,7 @@
 PKGNAME=lolka-x
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION='Lolka X — новый клиент платформы для общения Lolka (бета)'
+DESCRIPTION="Lolka X - a new client for the Lolka communication platform (beta)"
 URL="https://lolka.app/download/linux"
 
 . $(dirname $0)/common.sh

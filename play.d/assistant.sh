@@ -4,7 +4,7 @@ PKGNAME=assistant
 SKIPREPACK=1
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
-DESCRIPTION="Assistant (Ассистент) from the official site"
+DESCRIPTION="Assistant from the official site"
 URL="https://мойассистент.рф"
 
 . $(dirname $0)/common.sh

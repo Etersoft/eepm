@@ -3,7 +3,7 @@
 PKGNAME=bconf100
 VERSION="$2"
 SUPPORTEDARCHES="x86_64"
-DESCRIPTION="Программа конфигурирования контроллера БАЗИС-100 from the official site"
+DESCRIPTION="BASIS-100 controller configuration program from the official site"
 URL="https://ecoresurs.ru/support/uploads/programms/bconf100/"
 
 . $(dirname $0)/common.sh

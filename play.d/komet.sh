@@ -3,7 +3,7 @@
 PKGNAME=komet
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="Komet - альтернативный клиент MAX с расширенными настройками и акцентом на приватность"
+DESCRIPTION="Komet - an alternative MAX client with advanced settings and a focus on privacy"
 URL="https://github.com/KometTeam/Komet"
 
 . $(dirname $0)/common.sh

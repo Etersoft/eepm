@@ -1,7 +1,7 @@
 #!/bin/sh
 
 SUPPORTEDARCHES=''
-DESCRIPTION="Install php8.1 (or upgrade from a previous version)"
+DESCRIPTION="Install php8.0 (or upgrade from a previous version)"
 
 . $(dirname $0)/common.sh
 

@@ -3,7 +3,7 @@
 PKGNAME=breez
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="Breez (Бриз) messenger client from the official site"
+DESCRIPTION="Breez (Briz) messenger client from the official site"
 URL="https://disk.360.yandex.ru/d/3OcUkQVG_L_QXQ"
 
 . $(dirname $0)/common.sh

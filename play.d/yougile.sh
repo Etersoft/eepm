@@ -3,7 +3,7 @@
 PKGNAME=YouGile
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="Система управления проектами и задачами"
+DESCRIPTION="Project and task management system"
 URL="https://yougile.com"
 
 . $(dirname $0)/common.sh

@@ -3,7 +3,7 @@
 PKGNAME=Lenza
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION='Lenza — мессенджер для общения в твоей команде'
+DESCRIPTION="Lenza - a messenger for communicating with your team"
 URL="https://lenzaos.com/"
 
 . $(dirname $0)/common.sh
