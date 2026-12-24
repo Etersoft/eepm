@@ -4,6 +4,7 @@ PKGNAME=flashplayer
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Adobe Flash Player from the official site"
+DESCRIPTION_ru="Adobe Flash Player с официального сайта"
 URL="https://www.adobe.com/support/flashplayer/downloads.html"
 
 . $(dirname $0)/common.sh

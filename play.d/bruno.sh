@@ -4,6 +4,7 @@ PKGNAME=bruno
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Bruno - open-source API client"
+DESCRIPTION_ru="Bruno - API-клиент с открытым исходным кодом"
 URL="https://github.com/usebruno/bruno"
 
 . $(dirname $0)/common.sh

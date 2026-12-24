@@ -4,6 +4,7 @@ PKGNAME=kilo-desktop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Kilo Desktop is an AI coding and data workspace"
+DESCRIPTION_ru="Kilo Desktop - рабочее пространство для ИИ-программирования и работы с данными"
 URL="https://kilo.ai/install"
 
 . "$(dirname "$0")/common.sh"

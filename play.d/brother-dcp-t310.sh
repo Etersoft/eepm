@@ -4,6 +4,7 @@ PKGNAME=brother-dcp-t310
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Brother DCP-T310 inkjet printer driver (CUPS) from the official site"
+DESCRIPTION_ru="Драйвер струйного принтера Brother DCP-T310 (CUPS) с официального сайта"
 URL="https://support.brother.com"
 
 . $(dirname $0)/common.sh

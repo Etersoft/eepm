@@ -4,6 +4,7 @@ PKGNAME=tailscale
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="The easiest, most secure way to use WireGuard and 2FA"
+DESCRIPTION_ru="Самый простой и безопасный способ использовать WireGuard и двухфакторную аутентификацию"
 URL="https://tailscale.com/"
 
 . $(dirname $0)/common.sh

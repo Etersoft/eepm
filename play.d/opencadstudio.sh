@@ -4,6 +4,7 @@ PKGNAME=OpenCADStudio
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Open CAD Studio: 2D/3D CAD with DWG/DXF support and GPU rendering"
+DESCRIPTION_ru="Open CAD Studio: 2D/3D САПР с поддержкой DWG/DXF и рендерингом на GPU"
 URL="https://www.opencadstudio.com/"
 
 . $(dirname $0)/common.sh

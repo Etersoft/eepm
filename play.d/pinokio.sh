@@ -4,6 +4,7 @@ PKGNAME=Pinokio
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Pinokio - AI browser to install, run, and automate AI apps"
+DESCRIPTION_ru="Pinokio - ИИ-браузер для установки, запуска и автоматизации ИИ-приложений"
 URL="https://github.com/pinokiocomputer/pinokio"
 
 . $(dirname $0)/common.sh

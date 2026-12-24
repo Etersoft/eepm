@@ -4,6 +4,7 @@ PKGNAME=cisco-secure-client-vpn
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Cisco Secure Client (AnyConnect): VPN client"
+DESCRIPTION_ru="Cisco Secure Client (AnyConnect): VPN-клиент"
 URL="https://www.cisco.com/c/en/us/support/security/secure-client-5/model.html"
 
 . "$(dirname "$0")/common.sh"

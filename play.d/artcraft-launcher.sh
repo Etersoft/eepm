@@ -4,6 +4,7 @@ PKGNAME=artcraft-launcher
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Launcher for ArtCraft applications'
+DESCRIPTION_ru="Лаунчер приложений ArtCraft"
 URL="https://github.com/storytold/craft-launcher"
 
 . $(dirname $0)/common.sh

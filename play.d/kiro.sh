@@ -4,6 +4,7 @@ PKGNAME=kiro
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="An agentic AI IDE with spec-driven development from prototype to production"
+DESCRIPTION_ru="ИИ-IDE для разработки на основе спецификаций, от прототипа до production"
 URL="https://kiro.dev/"
 
 . $(dirname $0)/common.sh

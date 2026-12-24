@@ -4,6 +4,7 @@ PKGNAME=cryptoarm-sign
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="CryptoARM Sign (digital signature and file encryption) from the official site"
+DESCRIPTION_ru="CryptoARM Sign (электронная подпись и шифрование файлов) с официального сайта"
 URL="https://cryptoarm.ru/"
 TIPS="CryptoARM Sign requires CryptoPro CSP (it is not installed automatically). Install it with 'ecryptomgr install cprocsp' (https://github.com/Etersoft/ecryptomgr)."
 

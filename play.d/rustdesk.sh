@@ -4,6 +4,7 @@ PKGNAME=rustdesk
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="RustDesk — Display and control your PC and Android devices"
+DESCRIPTION_ru="Отображение и управление вашим ПК и Android-устройствами"
 URL="https://github.com/rustdesk/rustdesk/"
 
 . $(dirname $0)/common.sh

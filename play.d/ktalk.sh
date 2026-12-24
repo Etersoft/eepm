@@ -4,6 +4,7 @@ PKGNAME=ktalk
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Kontur.Talk (ktalk) from the official site"
+DESCRIPTION_ru="Контур.Толк (ktalk) с официального сайта"
 URL="https://kontur.ru/talk"
 
 . $(dirname $0)/common.sh

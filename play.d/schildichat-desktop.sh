@@ -4,6 +4,7 @@ PKGNAME=schildichat-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Matrix client / Element Web / Desktop fork'
+DESCRIPTION_ru="Клиент Matrix / форк Element Web/Desktop"
 URL="https://schildi.chat/"
 
 . $(dirname $0)/common.sh

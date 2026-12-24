@@ -4,6 +4,7 @@ PKGNAME=katusha-m247-sc
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Linux Scan Driver for katusha m247 Scanner"
+DESCRIPTION_ru="Драйвер сканирования Linux для сканера Katusha M247"
 URL="https://katusha-it.ru/downloads"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=FlClash
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A multi-platform proxy client based on ClashMeta, simple and easy to use"
+DESCRIPTION_ru="Кроссплатформенный прокси-клиент на основе ClashMeta, простой и удобный"
 URL="https://github.com/chen08209/FlClash"
 
 . $(dirname $0)/common.sh

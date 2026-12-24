@@ -4,6 +4,7 @@ PKGNAME=sublime-text
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Sublime Text 4 from the official site'
+DESCRIPTION_ru="Sublime Text 4 с официального сайта"
 URL="https://www.sublimetext.com/"
 
 . $(dirname $0)/common.sh

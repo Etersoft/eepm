@@ -4,6 +4,7 @@ PKGNAME=clash-verge
 VERSION="$2"
 SUPPORTEDARCHES="x86_64 aarch64"
 DESCRIPTION="Clash Verge from the official site"
+DESCRIPTION_ru="Clash Verge с официального сайта"
 URL="https://www.clashverge.dev/"
 
 . $(dirname $0)/common.sh

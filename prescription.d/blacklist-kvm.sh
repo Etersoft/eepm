@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Blacklist KVM modules to ensure compatibility with VirtualBox"
+DESCRIPTION_ru="Заблокировать модули KVM для обеспечения совместимости с VirtualBox"
 
 . $(dirname $0)/common.sh
 

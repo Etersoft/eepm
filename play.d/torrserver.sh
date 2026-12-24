@@ -3,6 +3,7 @@ PKGNAME=torrserver
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Torrent to http. Streams media torrent files as media streams without fully downloading"
+DESCRIPTION_ru="Torrent to HTTP. Транслирует медиафайлы торрентов в виде медиапотоков без полной загрузки"
 URL="https://github.com/YouROK/TorrServer"
 
 . $(dirname $0)/common.sh

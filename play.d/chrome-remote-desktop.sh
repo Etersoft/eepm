@@ -3,6 +3,7 @@
 PKGNAME=chrome-remote-desktop
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="Remote desktop support for google-chrome & chromium"
+DESCRIPTION_ru="Поддержка удалённого рабочего стола для google-chrome и chromium"
 
 . $(dirname $0)/common.sh
 

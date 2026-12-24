@@ -4,6 +4,7 @@ PKGNAME=Anytype
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='The everything app for those who celebrate trust & autonomy'
+DESCRIPTION_ru="Универсальное приложение для тех, кто ценит доверие и автономность"
 URL="https://anytype.io/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=trae
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Trae - AI-powered IDE'
+DESCRIPTION_ru="Trae - IDE с поддержкой ИИ"
 URL="https://www.trae.ai/"
 
 . $(dirname $0)/common.sh

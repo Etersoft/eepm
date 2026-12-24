@@ -4,6 +4,7 @@ PKGNAME=cadoodle
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A drag-and-drop CAD package for beginners from the official site"
+DESCRIPTION_ru="CAD-пакет с перетаскиванием для начинающих с официального сайта"
 URL="https://cadoodlecad.com/"
 
 . $(dirname $0)/common.sh

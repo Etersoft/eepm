@@ -4,6 +4,7 @@ PKGNAME=legcord
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Legcord - lightweight custom Discord client"
+DESCRIPTION_ru="Legcord - лёгкий настраиваемый клиент Discord"
 URL="https://github.com/Legcord/Legcord"
 
 . $(dirname $0)/common.sh

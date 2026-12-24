@@ -4,6 +4,7 @@ PKGNAME=dion
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='DION - video conferencing and corporate communications from the official site'
+DESCRIPTION_ru="DION - видеоконференции и корпоративные коммуникации с официального сайта"
 URL="https://dion.vc/"
 
 . $(dirname $0)/common.sh

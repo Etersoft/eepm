@@ -4,6 +4,7 @@ PKGNAME=yandexmusic
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Native Yandex Music client for Linux"
+DESCRIPTION_ru="Нативный клиент Яндекс Музыки для Linux"
 URL="https://music.yandex.ru/download"
 
 . $(dirname $0)/common.sh

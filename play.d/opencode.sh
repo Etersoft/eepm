@@ -4,6 +4,7 @@ PKGNAME=opencode
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="The AI coding agent built for the terminal."
+DESCRIPTION_ru="ИИ-агент для программирования, созданный для терминала"
 URL="https://github.com/anomalyco/opencode"
 
 . $(dirname $0)/common.sh

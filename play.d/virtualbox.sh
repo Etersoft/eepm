@@ -4,6 +4,7 @@ PKGNAME=virtualbox
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION='VirtualBox from the ALT repo'
+DESCRIPTION_ru="VirtualBox из репозитория ALT"
 URL="https://www.virtualbox.org/"
 
 . $(dirname $0)/common.sh

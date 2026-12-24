@@ -3,6 +3,7 @@ PKGNAME=megatools
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Collection of programs for accessing Mega.nz service from a command line of your desktop or server."
+DESCRIPTION_ru="Набор программ для доступа к Mega.nz из командной строки настольного компьютера или сервера"
 URL="https://xff.cz/megatools"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=vuescan
 SUPPORTEDARCHES="x86_64 x86 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="VueScan from the official site"
+DESCRIPTION_ru="VueScan с официального сайта"
 URL="https://www.hamrick.com/alternate-versions.html"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=craft-anything
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Craft Anything - explore how software works and build your own version'
+DESCRIPTION_ru="Craft Anything - изучение работы ПО и создание собственной версии"
 URL="https://github.com/storytold/craft-anything"
 
 . $(dirname $0)/common.sh

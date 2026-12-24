@@ -5,6 +5,7 @@ SKIPREPACK=1
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="KOMPAS-3D Study (educational version) from the official site"
+DESCRIPTION_ru="КОМПАС-3D Учебная версия с официального сайта"
 URL="https://edu.ascon.ru/main/download/freeware/"
 REPOURL="https://repo.ascon.ru/stable"
 PERSONALREPOURL="https://repo.ascon.ru/personal"

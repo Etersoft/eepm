@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="R7 Office Organizer for Linux from the official site"
+DESCRIPTION_ru="R7 Office Организатор для Linux с официального сайта"
 URL="https://support.r7-office.ru/download/organizer/"
 
 # fixme: global epm is used

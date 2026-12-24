@@ -4,6 +4,7 @@ PKGNAME=forticlient
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="FortiClient from the official site"
+DESCRIPTION_ru="FortiClient с официального сайта"
 URL="https://www.fortinet.com/support/product-downloads"
 
 . $(dirname $0)/common.sh

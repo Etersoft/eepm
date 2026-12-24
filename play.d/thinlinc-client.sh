@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="ThinLinc Client from the official site"
+DESCRIPTION_ru="ThinLinc Client с официального сайта"
 URL="https://www.cendio.com/thinlinc"
 
 . $(dirname $0)/common.sh

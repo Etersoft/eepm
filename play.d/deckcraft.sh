@@ -4,6 +4,7 @@ PKGNAME=deckcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Presentation and slide editor'
+DESCRIPTION_ru="Редактор презентаций и слайдов"
 URL="https://github.com/storytold/deckcraft"
 
 . $(dirname $0)/common.sh

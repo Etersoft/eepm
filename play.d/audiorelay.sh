@@ -4,6 +4,7 @@ PKGNAME=audiorelay
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="AudioRelay from the official site"
+DESCRIPTION_ru="AudioRelay с официального сайта"
 URL="https://audiorelay.net"
 
 . $(dirname $0)/common.sh

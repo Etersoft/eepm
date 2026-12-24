@@ -4,6 +4,7 @@ PKGNAME=ntfy
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Send push notifications to your phone or desktop via PUT/POST"
+DESCRIPTION_ru="Отправка push-уведомлений на телефон или компьютер через PUT/POST"
 URL="https://github.com/binwiederhier/ntfy"
 
 . $(dirname $0)/common.sh

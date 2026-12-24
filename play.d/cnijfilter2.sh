@@ -4,6 +4,7 @@ PKGNAME=cnijfilter2
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="IJ Printer Driver for Linux from the official site"
+DESCRIPTION_ru="Драйвер принтера IJ для Linux с официального сайта"
 URL="https://www.canon-europe.com/support/"
 
 . $(dirname $0)/common.sh

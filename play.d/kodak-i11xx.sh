@@ -4,6 +4,7 @@ PKGNAME=kodak-i11xx
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Kodak ScanMate I1150 Scanner Driver"
+DESCRIPTION_ru="Драйвер сканера Kodak ScanMate I1150"
 URL="https://www.kodakalaris.com/en/scanners/scanmate-i1150-scanner"
 
 . $(dirname $0)/common.sh

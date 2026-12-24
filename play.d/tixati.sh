@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION='It is a New and Powerful P2P System'
+DESCRIPTION_ru="Tixati - новая мощная P2P-система"
 URL="https://tixati.com/"
 
 . $(dirname $0)/common.sh

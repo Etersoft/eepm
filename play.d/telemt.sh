@@ -4,6 +4,7 @@ PKGNAME=telemt
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Telemt MTProxy - high-performance Telegram proxy server written in Rust"
+DESCRIPTION_ru="Telemt MTProxy - высокопроизводительный прокси-сервер Telegram на Rust"
 URL="https://github.com/telemt/telemt"
 
 . $(dirname $0)/common.sh

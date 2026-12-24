@@ -4,6 +4,7 @@ PKGNAME=wps-office-cn
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="WPS Office for Linux from the official site (Chinese version)"
+DESCRIPTION_ru="WPS Office для Linux с официального сайта (китайская версия)"
 URL="https://www.wps.cn/product/wpslinux"
 
 . $(dirname $0)/common.sh

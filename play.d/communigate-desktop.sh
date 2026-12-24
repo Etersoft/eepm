@@ -4,6 +4,7 @@ PKGNAME=communigate-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="CommuniGate Desktop (mail, calendar, messenger client for CommuniGate Pro, Samoware successor) from the official site"
+DESCRIPTION_ru="CommuniGate Desktop (почта, календарь и мессенджер для CommuniGate Pro, преемник Samoware) с официального сайта"
 URL="https://communigatepro.ru/client"
 
 . $(dirname $0)/common.sh

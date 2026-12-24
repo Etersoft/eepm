@@ -4,6 +4,7 @@ PKGNAME=QtScrcpy
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="QtScrcpy - display and control Android devices via USB or network"
+DESCRIPTION_ru="QtScrcpy - отображение и управление Android-устройствами через USB или сеть"
 URL="https://github.com/barry-ran/QtScrcpy"
 
 . $(dirname $0)/common.sh

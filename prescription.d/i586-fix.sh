@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES='x86_64'
 DESCRIPTION="Fix missed 32 bit package modules on 64 bit system"
+DESCRIPTION_ru="Исправить отсутствующие модули 32-битных пакетов в 64-битной системе"
 
 . $(dirname $0)/common.sh
 

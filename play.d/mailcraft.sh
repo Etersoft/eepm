@@ -4,6 +4,7 @@ PKGNAME=mailcraft
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Email, calendar, contacts and tasks"
+DESCRIPTION_ru="Почта, календарь, контакты и задачи"
 URL="https://github.com/UCSLabs/mailcraft"
 
 . $(dirname "$0")/common.sh

@@ -4,6 +4,7 @@ PKGNAME=p4-plan-client
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="P4 Plan desktop client from the official site"
+DESCRIPTION_ru="Настольный клиент P4 Plan с официального сайта"
 URL="https://www.perforce.com/downloads/hansoft-client"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=PrismLauncher
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Minecraft launcher with the ability to manage multiple instances'
+DESCRIPTION_ru="Лаунчер Minecraft с возможностью управления несколькими экземплярами"
 URL="https://github.com/PrismLauncher/PrismLauncher"
 
 . $(dirname $0)/common.sh

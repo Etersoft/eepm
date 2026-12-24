@@ -4,6 +4,7 @@ PKGNAME=brew
 SUPPORTEDARCHES=""
 VERSION="$2"
 DESCRIPTION="The missing package manager for macOS (or Linux)"
+DESCRIPTION_ru="Недостающий менеджер пакетов для macOS (или Linux)"
 URL="https://github.com/Homebrew/brew/"
 
 . $(dirname $0)/common.sh

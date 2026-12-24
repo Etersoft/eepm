@@ -4,6 +4,7 @@ PKGNAME=wazuh-agent
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Wazuh agent (host-based security monitoring) from the official Wazuh repo"
+DESCRIPTION_ru="Агент Wazuh (мониторинг безопасности хоста) из официального репозитория Wazuh"
 URL="https://wazuh.com/"
 
 . $(dirname $0)/common.sh

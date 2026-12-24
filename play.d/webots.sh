@@ -4,6 +4,7 @@ PKGNAME=webots
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Webots: open-source robot simulator"
+DESCRIPTION_ru="Webots: симулятор роботов с открытым исходным кодом"
 URL="https://cyberbotics.com/"
 
 . $(dirname $0)/common.sh

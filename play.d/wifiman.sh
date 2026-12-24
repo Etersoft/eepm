@@ -4,6 +4,7 @@ PKGNAME=wifiman-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A free network analysis tool with device discovery and Teleport VPN functionality"
+DESCRIPTION_ru="Бесплатный инструмент анализа сети с обнаружением устройств и функциональностью Teleport VPN"
 URL="https://ui.com/download/app/wifiman-desktop"
 
 . $(dirname $0)/common.sh

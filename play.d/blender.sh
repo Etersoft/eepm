@@ -4,6 +4,7 @@ PKGNAME=blender
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A fully integrated 3D graphics creation suite"
+DESCRIPTION_ru="Полностью интегрированный пакет для создания 3D-графики"
 URL="https://blender.org"
 
 . $(dirname $0)/common.sh

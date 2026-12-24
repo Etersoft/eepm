@@ -4,6 +4,7 @@ PKGNAME=BlitzScPlugin
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Blitz Smart Card Plugin (smart cards and tokens in browsers) from the official site"
+DESCRIPTION_ru="Blitz Smart Card Plugin (смарт-карты и токены в браузерах) с официального сайта"
 URL="https://identityblitz.ru/products/smart-card-plugin/"
 
 . $(dirname $0)/common.sh

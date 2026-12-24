@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Self-hosted game stream host for Moonlight"
+DESCRIPTION_ru="Самостоятельно размещаемый хост игрового стриминга для Moonlight"
 TIPS="Run epm play Sunshine=<version> to install specific version (e.g. 2026.516.143833)."
 URL="https://github.com/SunshineStream/Sunshine"
 

@@ -5,6 +5,7 @@ PRODUCTALT="'' eap"
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="openIDE - Free IDE based on IntelliJ IDEA Community Edition"
+DESCRIPTION_ru="openIDE - бесплатная IDE на основе IntelliJ IDEA Community Edition"
 URL="https://openide.ru/"
 TIPS="Run 'epm play openide=eap' to install EAP version."
 

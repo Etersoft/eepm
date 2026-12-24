@@ -6,6 +6,7 @@ SKIPREPACK=1
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="KOMPAS-3D from the official site"
+DESCRIPTION_ru="КОМПАС-3D с официального сайта"
 URL="https://ascon.ru/news/2025/12/11/askon-vypustil-kompas-3d-dlya-otechestvennyh-os-na-linux/"
 REPOURL="https://repo.ascon.ru/stable"
 

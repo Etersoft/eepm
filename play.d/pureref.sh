@@ -4,6 +4,7 @@ PKGNAME=PureRef
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Reference Image Viewer"
+DESCRIPTION_ru="Просмотрщик референсных изображений"
 URL="https://www.pureref.com/index.php"
 
 . $(dirname $0)/common.sh

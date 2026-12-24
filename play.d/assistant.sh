@@ -5,6 +5,7 @@ SKIPREPACK=1
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Assistant from the official site"
+DESCRIPTION_ru="Ассистент с официального сайта"
 URL="https://мойассистент.рф"
 
 . $(dirname $0)/common.sh

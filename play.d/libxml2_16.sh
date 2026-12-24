@@ -4,6 +4,7 @@ PKGNAME=libxml2_16
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='libxml2.so.16 runtime library from GNOME 49 for applications such as Orion'
+DESCRIPTION_ru="Библиотека времени выполнения libxml2.so.16 из GNOME 49 для приложений, таких как Orion"
 URL="https://gitlab.gnome.org/GNOME/libxml2"
 
 . $(dirname $0)/common.sh

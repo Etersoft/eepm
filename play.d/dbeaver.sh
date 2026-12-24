@@ -4,6 +4,7 @@ PKGNAME=dbeaver-ce
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="DBeaver Community from the official site"
+DESCRIPTION_ru="DBeaver Community с официального сайта"
 URL="https://dbeaver.io/"
 
 . $(dirname $0)/common.sh

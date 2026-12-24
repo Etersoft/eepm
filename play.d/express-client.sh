@@ -4,6 +4,7 @@ PKGNAME=express
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="eXpress client from the official site"
+DESCRIPTION_ru="Клиент eXpress с официального сайта"
 URL="https://express.ms/"
 
 . $(dirname $0)/common.sh

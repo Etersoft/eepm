@@ -4,6 +4,7 @@ PKGNAME=pantum
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="CUPS and SANE drivers for Pantum series printer and scanner"
+DESCRIPTION_ru="Драйверы CUPS и SANE для принтеров и сканеров Pantum"
 URL="https://www.pantum.ru/support/download/driver/"
 
 . $(dirname $0)/common.sh

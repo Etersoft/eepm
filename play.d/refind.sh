@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="An EFI boot manager utility"
+DESCRIPTION_ru="Утилита управления загрузкой EFI"
 URL="https://sourceforge.net/projects/refind"
 TIPS="Run epm play refind=<version> to install some specific version"
 

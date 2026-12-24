@@ -4,6 +4,7 @@ PKGNAME=lightpanda
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Fast headless browser for web automation and AI agents"
+DESCRIPTION_ru="Быстрый headless-браузер для веб-автоматизации и ИИ-агентов"
 URL="https://lightpanda.io"
 
 . $(dirname $0)/common.sh

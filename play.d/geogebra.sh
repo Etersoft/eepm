@@ -4,6 +4,7 @@ PKGNAME=geogebra-classic
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="Geogebra 6 from the official site"
+DESCRIPTION_ru="GeoGebra 6 с официального сайта"
 URL="https://wiki.geogebra.org/en/Reference:GeoGebra_Installation"
 
 . $(dirname $0)/common.sh

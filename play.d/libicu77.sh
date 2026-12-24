@@ -4,6 +4,7 @@ PKGNAME=libicu77
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='ICU 77.1 runtime libraries (libicudata/libicui18n/libicuuc .so.77) for apps built against the GNOME 49 runtime'
+DESCRIPTION_ru="Библиотеки времени выполнения ICU 77.1 (libicudata/libicui18n/libicuuc .so.77) для приложений, собранных для среды GNOME 49"
 
 . $(dirname $0)/common.sh
 

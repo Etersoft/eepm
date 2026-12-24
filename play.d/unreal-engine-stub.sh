@@ -4,6 +4,7 @@ PKGNAME=unreal-engine-stub
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Unreal Engine stub (stub package with desktop, icon and mimetype"
+DESCRIPTION_ru="Заглушка Unreal Engine (пакет-заглушка с ярлыком, иконкой и MIME-типом)"
 URL="https://www.unrealengine.com/"
 
 . $(dirname $0)/common.sh

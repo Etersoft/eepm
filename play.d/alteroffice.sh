@@ -4,6 +4,7 @@ PKGNAME=alteroffice
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='AlterOffice from the official site'
+DESCRIPTION_ru="AlterOffice с официального сайта"
 URL="https://alteroffice.ru/"
 BASEVER="3.0"
 

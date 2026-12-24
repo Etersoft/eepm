@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Install and configure Waydroid"
+DESCRIPTION_ru="Установить и настроить Waydroid"
 
 . $(dirname $0)/common.sh
 

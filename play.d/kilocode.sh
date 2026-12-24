@@ -4,6 +4,7 @@ PKGNAME=kilocode
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Kilo Code is an open-source agentic coding platform and CLI tool"
+DESCRIPTION_ru="Kilo Code - открытая платформа для программирования с ИИ-агентами и CLI-инструмент"
 URL="https://github.com/Kilo-Org/kilocode"
 
 . $(dirname $0)/common.sh

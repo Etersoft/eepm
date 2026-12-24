@@ -4,6 +4,7 @@ PKGNAME=penpot-desktop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Unofficial desktop application for Penpot"
+DESCRIPTION_ru="Неофициальное настольное приложение Penpot"
 URL="https://github.com/author-more/penpot-desktop"
 
 . $(dirname $0)/common.sh

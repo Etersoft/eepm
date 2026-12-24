@@ -4,6 +4,7 @@ PKGNAME=trilium
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Trilium Notes - personal knowledge base"
+DESCRIPTION_ru="Trilium Notes - персональная база знаний"
 URL="https://triliumnotes.org"
 
 . $(dirname $0)/common.sh

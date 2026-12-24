@@ -4,6 +4,7 @@ PKGNAME=pulsar
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A Community-led Hyper-Hackable Text Editor from the official site"
+DESCRIPTION_ru="Текстовый редактор с официального сайта, развиваемый сообществом и открытый для глубокой модификации"
 URL="https://pulsar-edit.dev/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=tflexcad
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="T-FLEX CAD - parametric 2D/3D CAD system from the official site"
+DESCRIPTION_ru="T-FLEX CAD - параметрическая 2D/3D-САПР с официального сайта"
 URL="https://tflex.ru/downloads/linux/"
 TIPS="T-FLEX CAD requires a license: with a local protection key activate it with 'T-FLEX Licensing' (tflex-licensing), a network key needs no local setup."
 

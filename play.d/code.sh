@@ -4,6 +4,7 @@ PKGNAME=code
 SUPPORTEDARCHES="x86_64 armhf aarch64"
 VERSION="$2"
 DESCRIPTION="Visual Studio Code from the official site"
+DESCRIPTION_ru="Visual Studio Code с официального сайта"
 TIPS="Run epm play code=<version> to install specific version."
 URL="https://code.visualstudio.com/"
 

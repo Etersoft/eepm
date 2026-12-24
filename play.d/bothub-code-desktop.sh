@@ -4,6 +4,7 @@ PKGNAME=bothub-code
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="BotHub Code desktop client"
+DESCRIPTION_ru="Настольный клиент BotHub Code"
 URL="https://github.com/bothubcode/Code"
 
 . "$(dirname "$0")/common.sh"

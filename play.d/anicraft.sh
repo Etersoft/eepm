@@ -4,6 +4,7 @@ PKGNAME=anicraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='2D animation editor'
+DESCRIPTION_ru="Редактор 2D-анимации"
 URL="https://github.com/storytold/anicraft"
 
 . $(dirname "$0")/common.sh

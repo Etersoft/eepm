@@ -4,6 +4,7 @@ PKGNAME=cli-proxy-api
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Proxy server providing OpenAI/Gemini/Claude compatible API interfaces"
+DESCRIPTION_ru="Прокси-сервер, предоставляющий совместимые интерфейсы API OpenAI/Gemini/Claude"
 URL="https://github.com/router-for-me/CLIProxyAPI"
 
 . $(dirname $0)/common.sh

@@ -5,6 +5,7 @@ PRODUCTALT="'' beta"
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="Powerful tool for data searching, editing, and recovery on disks (Console version)"
+DESCRIPTION_ru="Мощная утилита поиска, редактирования и восстановления данных на дисках (консольная версия)"
 URL="https://dmde.com/download.html"
 TIPS="Run 'epm play dmde-con=beta' to install beta version."
 

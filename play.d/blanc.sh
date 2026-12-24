@@ -4,6 +4,7 @@ PKGNAME=Blanc
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Blanc Browser from the official site'
+DESCRIPTION_ru="Браузер Blanc с официального сайта"
 URL="https://blancbrowser.com/"
 
 . $(dirname $0)/common.sh

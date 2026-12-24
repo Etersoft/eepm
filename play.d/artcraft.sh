@@ -5,6 +5,7 @@ ASSETNAME=artcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Creative tool for artists, designers, and filmmakers'
+DESCRIPTION_ru="Инструмент для творчества художников, дизайнеров и кинематографистов"
 URL="https://github.com/storytold/artcraft"
 
 . $(dirname "$0")/common.sh

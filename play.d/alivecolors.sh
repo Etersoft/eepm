@@ -4,6 +4,7 @@ PKGNAME=alivecolors
 SKIPREPACK=1
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="AliveColors from the official site"
+DESCRIPTION_ru="AliveColors с официального сайта"
 URL="https://alivecolors.com/ru"
 
 case "$1" in

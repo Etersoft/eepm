@@ -4,6 +4,7 @@ PKGNAME=OCCT
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Free, all-in-one stability, stress test, benchmark and monitoring tool for PC"
+DESCRIPTION_ru="Бесплатный универсальный инструмент тестирования стабильности, стресс-тестов, бенчмарков и мониторинга ПК"
 URL="https://www.ocbase.com/download"
 
 . $(dirname $0)/common.sh

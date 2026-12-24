@@ -4,6 +4,7 @@ PKGNAME=10-strike-nmagent
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="10-Strike Network Monitor Pro agent (Linux monitoring service) from the official site"
+DESCRIPTION_ru="Агент 10-Strike Network Monitor Pro (служба мониторинга Linux) с официального сайта"
 URL="https://www.10-strike.ru/network-monitor/"
 
 . $(dirname $0)/common.sh

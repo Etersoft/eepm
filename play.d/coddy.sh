@@ -4,6 +4,7 @@ PKGNAME=coddy
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Coddy Agent - a coding agent harness in one Go binary"
+DESCRIPTION_ru="Coddy Agent - агент для программирования в одном исполняемом файле Go"
 URL="https://coddy.dev/"
 
 . $(dirname $0)/common.sh

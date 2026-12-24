@@ -4,6 +4,7 @@ PKGNAME=min
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="A fast, minimal browser that protects your privacy"
+DESCRIPTION_ru="Быстрый минималистичный браузер, защищающий приватность"
 URL="https://github.com/minbrowser/min"
 
 . $(dirname $0)/common.sh

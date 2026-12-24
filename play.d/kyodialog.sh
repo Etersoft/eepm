@@ -4,6 +4,7 @@ PKGNAME=kyodialog
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="KYOCERA Printing Package (Linux Universal Driver)"
+DESCRIPTION_ru="Пакет печати KYOCERA (универсальный драйвер для Linux)"
 URL="https://www.kyoceradocumentsolutions.com/download/model_ru.html?r=92&s=23&m=255&p=50"
 
 . $(dirname $0)/common.sh

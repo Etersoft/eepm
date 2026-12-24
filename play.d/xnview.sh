@@ -4,6 +4,7 @@ PKGNAME=xnview
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="XnView MP: Image management from the official site"
+DESCRIPTION_ru="XnView MP: управление изображениями с официального сайта"
 URL="https://xnview.com/"
 
 . $(dirname $0)/common.sh

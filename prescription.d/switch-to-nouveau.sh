@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Switch to using open source driver nouveau for NVIDIA cards"
+DESCRIPTION_ru="Переключиться на открытый драйвер nouveau для видеокарт NVIDIA"
 
 . "$(dirname "$0")/common.sh"
 

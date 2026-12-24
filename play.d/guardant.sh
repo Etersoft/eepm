@@ -4,6 +4,7 @@ PKGNAME=glds
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Guardant License Server from the official site"
+DESCRIPTION_ru="Guardant License Server с официального сайта"
 URL="https://www.guardant.ru/support/users/server/"
 
 . $(dirname $0)/common.sh

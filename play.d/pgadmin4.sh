@@ -8,6 +8,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION='pgAdmin4 - administration and management tool for PostgreSQL'
+DESCRIPTION_ru="pgAdmin4 - инструмент администрирования и управления PostgreSQL"
 
 . $(dirname $0)/common.sh
 

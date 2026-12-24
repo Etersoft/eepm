@@ -3,6 +3,7 @@
 PKGNAME=rustdesk-libsciter-gtk
 SUPPORTEDARCHES="x86_64 aarch64"
 DESCRIPTION='Embeddable HTML/CSS/JavaScript engine for modern UI development (only for RustDesk from Sisyphus)'
+DESCRIPTION_ru="Встраиваемый движок HTML/CSS/JavaScript для современной разработки интерфейсов (только для RustDesk из Sisyphus)"
 URL="https://github.com/c-smile/sciter-sdk"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=YuChat
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='YuChat - corporate messenger from the official site'
+DESCRIPTION_ru="YuChat - корпоративный мессенджер с официального сайта"
 URL="https://yuchat.ai/"
 
 . $(dirname $0)/common.sh

@@ -3,6 +3,7 @@
 PKGNAME=zwcad-viewer
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="ZWCAD Viewer from the official site"
+DESCRIPTION_ru="ZWCAD Viewer с официального сайта"
 URL="https://sapr-soft.ru/zwcad_viewer"
 
 . $(dirname $0)/common.sh

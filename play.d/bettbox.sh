@@ -4,6 +4,7 @@ PKGNAME=Bettbox
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Bettbox - a Mihomo client for network debugging and rule-based traffic routing"
+DESCRIPTION_ru="Bettbox - клиент Mihomo для отладки сети и маршрутизации трафика по правилам"
 URL="https://github.com/appshubcc/Bettbox"
 
 . $(dirname $0)/common.sh

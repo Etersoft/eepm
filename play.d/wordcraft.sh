@@ -4,6 +4,7 @@ PKGNAME=wordcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Word processor'
+DESCRIPTION_ru="Текстовый процессор"
 URL="https://github.com/storytold/wordcraft"
 
 . $(dirname $0)/common.sh

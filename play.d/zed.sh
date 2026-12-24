@@ -3,6 +3,7 @@ PKGNAME=zed
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="High-performance, multiplayer code editor from the creators of Atom and Tree-sitter"
+DESCRIPTION_ru="Высокопроизводительный многопользовательский редактор кода от создателей Atom и Tree-sitter"
 URL="https://zed.dev/"
 
 . $(dirname $0)/common.sh

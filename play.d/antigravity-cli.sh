@@ -4,6 +4,7 @@ PKGNAME=antigravity-cli
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Google's agentic development platform (CLI companion)"
+DESCRIPTION_ru="Платформа разработки с ИИ-агентами от Google (CLI-компаньон)"
 URL="https://antigravity.google/product/antigravity-cli"
 
 . $(dirname $0)/common.sh

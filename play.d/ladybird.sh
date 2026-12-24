@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Ladybird web browser with an independent rendering engine"
+DESCRIPTION_ru="Веб-браузер Ladybird с независимым движком рендеринга"
 URL="https://ladybird.org/"
 TIPS="Official Flatpak: https://flatpak.ladybird.org/ladybird.flatpakref
 Source code: https://github.com/LadybirdBrowser/ladybird"

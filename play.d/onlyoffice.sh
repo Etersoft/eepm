@@ -4,6 +4,7 @@ PKGNAME=onlyoffice-desktopeditors
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="ONLYOFFICE for Linux from the official site"
+DESCRIPTION_ru="ONLYOFFICE для Linux с официального сайта"
 URL="www.onlyoffice.com"
 
 . $(dirname $0)/common.sh

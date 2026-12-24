@@ -4,6 +4,7 @@ PKGNAME=epsonscan2
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Epson Scan 2 - Linux Scanner Driver from the official site"
+DESCRIPTION_ru="Epson Scan 2 - драйвер сканера для Linux с официального сайта"
 URL="https://support.epson.net/linux/en/epsonscan2.php"
 
 . $(dirname $0)/common.sh

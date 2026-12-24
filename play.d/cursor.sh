@@ -4,6 +4,7 @@ PKGNAME=Cursor
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="The AI-first Code Editor"
+DESCRIPTION_ru="Редактор кода, ориентированный прежде всего на ИИ"
 URL="https://www.cursor.com/"
 
 . $(dirname $0)/common.sh

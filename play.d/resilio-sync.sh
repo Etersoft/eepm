@@ -4,6 +4,7 @@ PKGNAME=resilio-sync
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="is a proprietary peer-to-peer file synchronisation tool."
+DESCRIPTION_ru="Resilio Sync - проприетарный пиринговый инструмент синхронизации файлов"
 URL="https://www.resilio.com/sync/download/"
 
 . $(dirname $0)/common.sh

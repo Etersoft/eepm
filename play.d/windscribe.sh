@@ -4,6 +4,7 @@ PKGNAME=windscribe
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Windscribe GUI tool for Linux'
+DESCRIPTION_ru="Графическая утилита Windscribe для Linux"
 URL="https://github.com/Windscribe/Desktop-App"
 
 . $(dirname $0)/common.sh

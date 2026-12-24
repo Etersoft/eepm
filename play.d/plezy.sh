@@ -4,6 +4,7 @@ PKGNAME=plezy
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A modern client for Plex and Jellyfin"
+DESCRIPTION_ru="Современный клиент для Plex и Jellyfin"
 URL="https://github.com/edde746/plezy"
 
 . $(dirname $0)/common.sh

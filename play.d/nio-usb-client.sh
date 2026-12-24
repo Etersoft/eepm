@@ -4,6 +4,7 @@ PKGNAME=ruclient
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="NIO-EUSB USB Hub Over Network client (ruhubt64) from the official site"
+DESCRIPTION_ru="Клиент NIO-EUSB USB Hub Over Network (ruhubt64) с официального сайта"
 URL="https://nio-electronics.ru/ru/support.html"
 TIPS="The console client works as the ruclient system service (run 'serv ruclient on'), control it with 'rhclientx86_64 -t \"HELP\"'. The GUI client is rhclt64 (run it as root)."
 

@@ -3,6 +3,7 @@ PKGNAME=localsend
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="An open-source cross-platform alternative to AirDrop"
+DESCRIPTION_ru="Кроссплатформенная альтернатива AirDrop с открытым исходным кодом"
 URL="https://localsend.org/"
 
 . $(dirname $0)/common.sh

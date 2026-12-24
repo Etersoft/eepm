@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Wing Python IDE Personal from the official site"
+DESCRIPTION_ru="Wing Python IDE Personal с официального сайта"
 URL="https://wingware.com/"
 
 . $(dirname $0)/common.sh

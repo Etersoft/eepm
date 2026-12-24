@@ -4,6 +4,7 @@ PKGNAME=adbmanager
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="ADB Manager - GUI tool for managing Android devices via ADB (freeze/unfreeze, remove bloatware)"
+DESCRIPTION_ru="ADB Manager - графическая утилита для управления Android-устройствами через ADB (заморозка и разморозка, удаление предустановленного ПО)"
 URL="https://github.com/AKotov-dev/adbmanager"
 
 . $(dirname $0)/common.sh

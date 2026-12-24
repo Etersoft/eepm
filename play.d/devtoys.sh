@@ -4,6 +4,7 @@ PKGNAME="devtoys"
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="a Swiss Army knife for developers"
+DESCRIPTION_ru="Швейцарский армейский нож для разработчиков"
 URL="https://devtoys.app/"
 
 . $(dirname $0)/common.sh

@@ -3,6 +3,7 @@
 PKGNAME=Blockbench
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION='A low-poly 3D model editor'
+DESCRIPTION_ru="Редактор низкополигональных 3D-моделей"
 URL="https://blockbench.net"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=QIDIStudio
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='QIDI Studio is a 3D slicer for QIDI printers (fork of Bambu Studio)'
+DESCRIPTION_ru="QIDI Studio - 3D-слайсер для принтеров QIDI (форк Bambu Studio)"
 URL="https://github.com/QIDITECH/QIDIStudio"
 
 . $(dirname $0)/common.sh

@@ -6,6 +6,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 # https://github.com/Kilo-Org/kilocode/issues/8760
 VERSION="7.2.0"
 DESCRIPTION="The all-in-one agentic engineering platform"
+DESCRIPTION_ru="Универсальная платформа для инженерной работы с ИИ-агентами"
 URL="https://github.com/Kilo-Org/kilocode"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=netbird
 SUPPORTEDARCHES="x86_64 aarch64 x86 armv6l"
 VERSION="$2"
 DESCRIPTION="Secure WireGuard® overlay network with SSO/MFA."
+DESCRIPTION_ru="Безопасная оверлейная сеть WireGuard(R) с SSO и MFA"
 URL="https://github.com/netbirdio/netbird"
 
 . $(dirname $0)/common.sh

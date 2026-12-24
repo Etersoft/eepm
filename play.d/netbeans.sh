@@ -5,6 +5,7 @@ SKIPREPACK=1
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Apache NetBeans from the official site"
+DESCRIPTION_ru="Apache NetBeans с официального сайта"
 URL="https://netbeans.apache.org"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=designcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Page and layout design editor'
+DESCRIPTION_ru="Редактор дизайна страниц и макетов"
 URL="https://github.com/storytold/designcraft"
 
 . $(dirname $0)/common.sh

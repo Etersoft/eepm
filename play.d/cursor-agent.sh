@@ -4,6 +4,7 @@ PKGNAME=cursor-agent
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Cursor Agent CLI - AI coding agent from Cursor"
+DESCRIPTION_ru="Cursor Agent CLI - ИИ-агент для программирования от Cursor"
 URL="https://www.cursor.com/cli"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=goofcord
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="The highly configurable and privacy minded discord client"
+DESCRIPTION_ru="Гибко настраиваемый клиент Discord с вниманием к конфиденциальности"
 URL="https://github.com/Milkshiift/GoofCord/"
 
 . $(dirname $0)/common.sh

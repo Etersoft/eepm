@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="is free and open source desktop application to split, merge, extract pages, rotate and mix PDF files"
+DESCRIPTION_ru="Бесплатное настольное приложение с открытым исходным кодом для разделения, объединения, извлечения страниц, поворота и смешивания PDF-файлов"
 URL="https://pdfsam.org/"
 
 . $(dirname $0)/common.sh

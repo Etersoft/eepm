@@ -5,6 +5,7 @@ REPOPKGNAME=pencil
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="Pencil from the official site"
+DESCRIPTION_ru="Pencil с официального сайта"
 URL="https://pencil.evolus.vn/"
 
 . $(dirname $0)/common.sh

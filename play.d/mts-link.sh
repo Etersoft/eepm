@@ -4,6 +4,7 @@ PKGNAME=mtslink
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Ecosystem of services for business communications and collaboration'
+DESCRIPTION_ru="Экосистема сервисов для бизнес-коммуникаций и совместной работы"
 URL="https://mts-link.ru/"
 
 . $(dirname $0)/common.sh

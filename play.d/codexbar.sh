@@ -4,6 +4,7 @@ PKGNAME=codexbar
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Usage and status CLI for OpenAI Codex and Claude Code"
+DESCRIPTION_ru="CLI для контроля использования и состояния OpenAI Codex и Claude Code"
 URL="https://github.com/steipete/CodexBar"
 
 . $(dirname $0)/common.sh

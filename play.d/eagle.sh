@@ -4,6 +4,7 @@ PKGNAME=eagle
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="EAGLE (EDA software) from the official site"
+DESCRIPTION_ru="EAGLE (ПО для автоматизации проектирования электроники) с официального сайта"
 URL="https://trial2.autodesk.com"
 
 . $(dirname $0)/common.sh

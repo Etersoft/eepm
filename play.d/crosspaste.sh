@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Cross-platform clipboard sharing and file transfer"
+DESCRIPTION_ru="Кроссплатформенный обмен буфером обмена и файлами"
 URL="https://github.com/CrossPaste/crosspaste-desktop"
 
 . $(dirname $0)/common.sh

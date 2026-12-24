@@ -4,6 +4,7 @@ PKGNAME=lumo-code
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Lumo Code: AI coding assistant for the terminal by Proton"
+DESCRIPTION_ru="Lumo Code: ИИ-ассистент для программирования в терминале от Proton"
 URL="https://github.com/ProtonLumo/lumo-code"
 
 . $(dirname $0)/common.sh

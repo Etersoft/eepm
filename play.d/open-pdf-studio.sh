@@ -4,6 +4,7 @@ PKGNAME=open-pdf-studio
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Free, open-source PDF editor and annotator"
+DESCRIPTION_ru="Бесплатный PDF-редактор и средство аннотирования с открытым исходным кодом"
 URL="https://github.com/OpenAEC-Foundation/open-pdf-studio"
 
 . $(dirname $0)/common.sh

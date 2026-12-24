@@ -4,6 +4,7 @@ PKGNAME=sejda-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Sejda PDF Desktop - PDF editor (edit, merge, split, compress, convert, OCR)"
+DESCRIPTION_ru="Sejda PDF Desktop - редактор PDF (редактирование, объединение, разделение, сжатие, конвертация, OCR)"
 URL="https://www.sejda.com/desktop"
 
 . $(dirname $0)/common.sh

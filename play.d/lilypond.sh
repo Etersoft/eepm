@@ -4,6 +4,7 @@ PKGNAME=lilypond
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="LilyPond music engraving program"
+DESCRIPTION_ru="LilyPond - программа для вёрстки нот"
 URL="https://gitlab.com/lilypond/lilypond"
 
 . $(dirname $0)/common.sh

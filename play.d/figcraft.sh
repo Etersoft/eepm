@@ -4,6 +4,7 @@ PKGNAME=figcraft
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Interface design and prototyping tool'
+DESCRIPTION_ru="Инструмент проектирования интерфейсов и прототипирования"
 URL="https://github.com/storytold/figcraft"
 
 . $(dirname $0)/common.sh

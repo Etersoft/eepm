@@ -4,6 +4,7 @@ PKGNAME=vinteo-screencast
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="VINTEO Screencast (content sharing to Vinteo videoconference) from the official site"
+DESCRIPTION_ru="VINTEO Screencast (демонстрация контента в видеоконференции Vinteo) с официального сайта"
 URL="https://vinteo.ru/download/vinteo-screencast/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=zotero
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A free, easy-to-use tool to help you collect, organize, cite, and share your research sources."
+DESCRIPTION_ru="Бесплатный простой инструмент для сбора, систематизации, цитирования и обмена исследовательскими источниками"
 URL="https://github.com/zotero/zotero"
 
 . $(dirname $0)/common.sh

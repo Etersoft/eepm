@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Powerful yet simple to use screenshot software"
+DESCRIPTION_ru="Мощное и простое в использовании ПО для создания снимков экрана"
 URL="https://github.com/flameshot-org/flameshot"
 
 . $(dirname $0)/common.sh

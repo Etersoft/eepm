@@ -4,6 +4,7 @@ PKGNAME=procdump
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="ProcDump - Sysinternals process dump utility for Linux"
+DESCRIPTION_ru="ProcDump - утилита Sysinternals для дампа процессов в Linux"
 URL="https://github.com/microsoft/ProcDump-Linux"
 
 . $(dirname $0)/common.sh

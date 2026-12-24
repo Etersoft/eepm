@@ -4,6 +4,7 @@ PKGNAME="saby sabycenter nmh-transport"
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Saby (SBIS) desktop application from the official site"
+DESCRIPTION_ru="Настольное приложение Saby (СБИС) с официального сайта"
 URL="https://saby.ru/help/plugin/sbis3plugin"
 
 . $(dirname $0)/common.sh

@@ -6,6 +6,7 @@ PRODUCTALT="'' beta nightly"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Brave Origin — streamlined Brave browser (free on Linux)"
+DESCRIPTION_ru="Оптимизированный браузер Brave (бесплатный в Linux)"
 URL="https://brave.com/origin/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=agent-desktop
 SUPPORTEDARCHES="x86_64 aarch64" # any
 VERSION="$2"
 DESCRIPTION="Desktop automation CLI for AI agents"
+DESCRIPTION_ru="CLI для автоматизации рабочего стола ИИ-агентами"
 URL="https://github.com/vercel-labs/agent-desktop"
 
 . $(dirname $0)/common.sh

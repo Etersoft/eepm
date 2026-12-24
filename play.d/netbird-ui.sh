@@ -4,6 +4,7 @@ PKGNAME=netbird-ui
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="GUI for managing NetBird's WireGuard® overlay network."
+DESCRIPTION_ru="Графический интерфейс управления оверлейной сетью NetBird на основе WireGuard(R)"
 URL="https://github.com/netbirdio/netbird"
 
 . $(dirname $0)/common.sh

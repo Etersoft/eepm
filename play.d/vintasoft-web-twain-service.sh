@@ -4,6 +4,7 @@ PKGNAME=VintasoftWebTwainService
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Vintasoft Web TWAIN service (Linux edition)"
+DESCRIPTION_ru="Служба Vintasoft Web TWAIN (редакция для Linux)"
 URL="https://www.vintasoft.com/docs/vstwain-dotnet-web/Programming-Twain_Web-Vintasoft_Web_TWAIN_service_for_Linux.html"
 
 . $(dirname $0)/common.sh

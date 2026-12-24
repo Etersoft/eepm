@@ -4,6 +4,7 @@ PKGNAME=solidcraft
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="An open-source parametric 3D CAD application"
+DESCRIPTION_ru="Открытое приложение параметрического 3D-САПР"
 URL="https://github.com/tangency-labs/solidcraft"
 
 . $(dirname "$0")/common.sh

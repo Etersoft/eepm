@@ -4,6 +4,7 @@ PKGNAME=fluffychat
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="FluffyChat - open source, nonprofit and cute Matrix messenger from the official site"
+DESCRIPTION_ru="FluffyChat - открытый, некоммерческий и симпатичный мессенджер Matrix с официального сайта"
 URL="https://github.com/krille-chan/fluffychat"
 
 . $(dirname $0)/common.sh

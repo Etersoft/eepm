@@ -4,6 +4,7 @@ PKGNAME=cups-pdf
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Virtual PDF printer for CUPS (PDF backend) from EPEL"
+DESCRIPTION_ru="Виртуальный PDF-принтер для CUPS (бэкенд PDF) из EPEL"
 URL="https://www.cups-pdf.de/"
 
 . $(dirname $0)/common.sh

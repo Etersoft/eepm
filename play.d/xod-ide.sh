@@ -4,6 +4,7 @@ PKGNAME=xod-client-electron
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A visual programming language for microcontrollers"
+DESCRIPTION_ru="Визуальный язык программирования для микроконтроллеров"
 URL="https://xod.io/"
 
 . $(dirname $0)/common.sh

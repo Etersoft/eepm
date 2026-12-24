@@ -4,6 +4,7 @@ PKGNAME=pdfcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='PDF reader and editor'
+DESCRIPTION_ru="Программа чтения и редактирования PDF"
 URL="https://github.com/storytold/pdfcraft"
 
 . $(dirname $0)/common.sh

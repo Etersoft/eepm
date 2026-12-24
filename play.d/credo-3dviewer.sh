@@ -4,6 +4,7 @@ PKGNAME=credo-3dviewer
 VERSION="$2"
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="TIM CREDO 3D VIEWER (free point cloud viewer) from the official site"
+DESCRIPTION_ru="TIM CREDO 3D VIEWER (бесплатная программа просмотра облаков точек) с официального сайта"
 URL="https://credo-dialogue.ru/produkty/tim-kredo-3d-vyuver.html"
 
 . $(dirname $0)/common.sh

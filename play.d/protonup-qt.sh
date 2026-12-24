@@ -4,6 +4,7 @@ PKGNAME=ProtonUp-Qt
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Install and manage GE-Proton and Luxtorpeda for Steam and Wine-GE for Lutris with this graphical user interface'
+DESCRIPTION_ru="Графический интерфейс для установки и управления GE-Proton и Luxtorpeda для Steam и Wine-GE для Lutris"
 URL="https://github.com/DavidoTek/ProtonUp-Qt"
 
 . $(dirname $0)/common.sh

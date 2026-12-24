@@ -5,6 +5,7 @@ SUPPORTEDARCHES=""
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="An open-source tool for writers for Linux from the official site"
+DESCRIPTION_ru="Открытый инструмент для писателей под Linux с официального сайта"
 URL="http://www.theologeek.ch/manuskript"
 
 . $(dirname $0)/common.sh

@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Build and distribute virtualized development environments"
+DESCRIPTION_ru="Создание и распространение виртуализированных сред разработки"
 URL="https://vagrantup.com"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=syncthing
 SUPPORTEDARCHES="x86_64 aarch64 i686"
 VERSION="$2"
 DESCRIPTION="Continuous file synchronization between devices"
+DESCRIPTION_ru="Непрерывная синхронизация файлов между устройствами"
 URL="https://syncthing.net/"
 
 . $(dirname $0)/common.sh

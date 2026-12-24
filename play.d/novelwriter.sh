@@ -4,6 +4,7 @@ PKGNAME=novelwriter
 SUPPORTEDARCHES=""
 VERSION="$2"
 DESCRIPTION="novelWriter - a markdown-like editor for novels"
+DESCRIPTION_ru="novelWriter - редактор романов с разметкой, похожей на Markdown"
 URL="https://github.com/vkbo/novelWriter"
 
 . $(dirname $0)/common.sh

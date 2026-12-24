@@ -4,6 +4,7 @@ PKGNAME=oh-my-pi
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Oh My Pi - terminal AI coding agent with built-in development tools"
+DESCRIPTION_ru="Oh My Pi - терминальный ИИ-агент для программирования со встроенными инструментами разработки"
 URL="https://github.com/can1357/oh-my-pi"
 
 . $(dirname $0)/common.sh

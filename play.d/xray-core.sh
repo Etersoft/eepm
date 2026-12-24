@@ -4,6 +4,7 @@ PKGNAME=xray-core
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Xray-core - a platform for building proxies to bypass network restrictions (VLESS, VMess, Trojan, Shadowsocks)"
+DESCRIPTION_ru="Xray-core - платформа для построения прокси и обхода сетевых ограничений (VLESS, VMess, Trojan, Shadowsocks)"
 URL="https://github.com/XTLS/Xray-core"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=yaak
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Yaak - local-first API client"
+DESCRIPTION_ru="API-клиент, ориентированный прежде всего на локальную работу"
 URL="https://github.com/mountain-loop/yaak"
 
 . $(dirname $0)/common.sh

@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="LibreWolf - a custom version of Firefox, focused on privacy, security and freedom"
+DESCRIPTION_ru="LibreWolf - особая версия Firefox с упором на приватность, безопасность и свободу"
 URL="https://librewolf.net/"
 CODEBERG_RELEASES_URL="https://codeberg.org/librewolf/bsys6/releases"
 

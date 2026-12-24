@@ -4,6 +4,7 @@ PKGNAME=bellsoft-java11-full
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='BellSoft Liberica JDK 11 Full (see liberica-jdk for other Java versions)'
+DESCRIPTION_ru="BellSoft Liberica JDK 11 Full (другие версии Java см. в liberica-jdk)"
 URL="https://github.com/bell-sw/Liberica/"
 
 . $(dirname $0)/common.sh

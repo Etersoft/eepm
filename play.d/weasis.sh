@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Weasis DICOM medical viewer"
+DESCRIPTION_ru="Weasis - медицинский DICOM-просмотрщик"
 URL="https://github.com/nroduit/Weasis"
 
 . $(dirname $0)/common.sh

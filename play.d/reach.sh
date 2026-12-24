@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION=" A modern, cross-platform SSH client and remote management tool."
+DESCRIPTION_ru="Современный кроссплатформенный SSH-клиент и инструмент удалённого управления"
 URL="https://github.com/alexandrosnt/Reach"
 
 . $(dirname $0)/common.sh

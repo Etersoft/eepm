@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Free graphic design editor from Canva: vector, photo editor and page layout in one app (via Wine)"
+DESCRIPTION_ru="Бесплатный графический редактор от Canva: вектор, фоторедактор и вёрстка в одном приложении (через Wine)"
 URL="https://github.com/ryzendew/Linux-Affinity-Installer"
 
 . $(dirname $0)/common.sh

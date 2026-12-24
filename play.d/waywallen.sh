@@ -4,6 +4,7 @@ PKGNAME=waywallen
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Dynamic wallpaper solution for Linux desktops"
+DESCRIPTION_ru="Решение для динамических обоев рабочих столов Linux"
 URL="https://github.com/waywallen/waywallen"
 
 get_remove_packages()

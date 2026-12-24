@@ -4,6 +4,7 @@ PKGNAME=grok
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Grok Build is a terminal-based AI coding agent from xAI"
+DESCRIPTION_ru="Grok Build - терминальный ИИ-агент для программирования от xAI"
 URL="https://x.ai/cli"
 
 . $(dirname $0)/common.sh

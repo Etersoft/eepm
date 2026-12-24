@@ -4,6 +4,7 @@ PKGNAME=epic-games-launcher
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Epic Games Launcher from the official site"
+DESCRIPTION_ru="Epic Games Launcher с официального сайта"
 URL="https://launcher.epicgames.com/"
 
 get_remove_packages()

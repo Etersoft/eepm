@@ -4,6 +4,7 @@ PKGNAME=FreeCAD
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Free and open-source 3D parametric modeler from the official site"
+DESCRIPTION_ru="Бесплатный 3D-параметрический моделлер с открытым исходным кодом с официального сайта"
 URL="https://github.com/FreeCAD/FreeCAD"
 
 . $(dirname $0)/common.sh

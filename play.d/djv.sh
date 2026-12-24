@@ -4,6 +4,7 @@ PKGNAME=DJV2
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="DJV2 - Professional media review software for VFX, animation, and film production"
+DESCRIPTION_ru="DJV2 - профессиональное ПО для просмотра медиа в VFX, анимации и кинопроизводстве"
 URL="https://github.com/darbyjohnston/DJV/releases"
 
 . $(dirname $0)/common.sh

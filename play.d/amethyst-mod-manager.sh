@@ -4,6 +4,7 @@ PKGNAME=amethyst-mod-manager
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Amethyst Mod Manager - a Linux native mod manager for a variety of games"
+DESCRIPTION_ru="Amethyst Mod Manager - нативный менеджер модов Linux для различных игр"
 URL="https://github.com/ChrisDKN/Amethyst-Mod-Manager"
 
 . $(dirname $0)/common.sh

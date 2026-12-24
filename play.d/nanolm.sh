@@ -4,6 +4,7 @@ PKGNAME=nanolm-nanosoft
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="nanoLM - Nanosoft license manager server (for nanoCAD) from the official site"
+DESCRIPTION_ru="nanoLM - сервер менеджера лицензий Nanosoft (для nanoCAD) с официального сайта"
 URL="https://nanodev.ru"
 
 . $(dirname $0)/common.sh

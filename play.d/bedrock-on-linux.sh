@@ -4,6 +4,7 @@ PKGNAME=bedrock-on-linux
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='BedrockOnLinux - Minecraft Bedrock for Windows on Linux'
+DESCRIPTION_ru="BedrockOnLinux - Minecraft Bedrock для Windows в Linux"
 URL="https://github.com/Wyze3306/BedrockOnLinux"
 
 . $(dirname $0)/common.sh

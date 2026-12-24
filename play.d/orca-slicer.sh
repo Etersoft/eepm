@@ -4,6 +4,7 @@ PKGNAME=OrcaSlicer
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Orca Slicer is an open source slicer for FDM printers'
+DESCRIPTION_ru="Orca Slicer - открытый слайсер для FDM-принтеров"
 URL="https://github.com/OrcaSlicer/OrcaSlicer"
 
 . $(dirname $0)/common.sh

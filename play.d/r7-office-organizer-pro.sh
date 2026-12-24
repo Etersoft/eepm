@@ -4,6 +4,7 @@ PKGNAME=r7-organizer-pro
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="R7 Office Organizer Pro for Linux from the official site"
+DESCRIPTION_ru="R7 Office Организатор Pro для Linux с официального сайта"
 URL="https://support.r7-office.ru/download/organizer-pro/"
 
 . $(dirname $0)/common.sh

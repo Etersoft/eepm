@@ -4,6 +4,7 @@ PKGNAME=Gittyup
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Gittyup - graphical Git client (GitAhead fork)"
+DESCRIPTION_ru="Gittyup - графический Git-клиент (форк GitAhead)"
 URL="https://github.com/Murmele/Gittyup"
 
 . $(dirname $0)/common.sh

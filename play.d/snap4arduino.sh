@@ -4,6 +4,7 @@ PKGNAME=snap4arduino
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="Snap4Arduino binds Snap! and Arduino together"
+DESCRIPTION_ru="Snap4Arduino объединяет Snap! и Arduino"
 URL="https://github.com/bromagosa/Snap4Arduino"
 
 . $(dirname $0)/common.sh

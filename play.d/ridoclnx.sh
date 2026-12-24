@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="RiDocLNX - scanner software for Linux"
+DESCRIPTION_ru="RiDocLNX - ПО для сканирования в Linux"
 URL="https://riman.ru/ridoclnx"
 
 . $(dirname $0)/common.sh

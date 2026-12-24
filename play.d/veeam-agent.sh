@@ -4,6 +4,7 @@ PKGNAME=veeam
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Veeam Agent for Linux from the official Veeam repository"
+DESCRIPTION_ru="Veeam Agent для Linux из официального репозитория Veeam"
 URL="https://www.veeam.com/linux-backup-free.html"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=claude-code-webui
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Web interface for Claude Code CLI"
+DESCRIPTION_ru="Веб-интерфейс для Claude Code CLI"
 URL="https://github.com/sugyan/claude-code-webui"
 
 . $(dirname $0)/common.sh

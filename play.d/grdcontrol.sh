@@ -4,6 +4,7 @@ PKGNAME="grdcontrol"
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Guardant Control Center Implements Guardant SLK functional"
+DESCRIPTION_ru="Guardant Control Center реализует функции Guardant SLK"
 URL="https://www.guardant.ru/support/users/control-center/"
 
 . $(dirname $0)/common.sh

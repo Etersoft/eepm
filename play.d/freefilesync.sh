@@ -4,6 +4,7 @@ PKGNAME=freefilesync
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="FreeFileSync is a folder comparison and synchronization software that creates and manages backup copies of all your important files"
+DESCRIPTION_ru="FreeFileSync - программа сравнения и синхронизации папок, которая создаёт резервные копии всех важных файлов и управляет ими"
 URL="https://freefilesync.org"
 
 . $(dirname $0)/common.sh

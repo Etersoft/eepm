@@ -4,6 +4,7 @@ PKGNAME=cloudflare-warp
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Cloudflare Warp Client"
+DESCRIPTION_ru="Клиент Cloudflare Warp"
 URL="https://one.one.one.one/"
 
 . $(dirname $0)/common.sh

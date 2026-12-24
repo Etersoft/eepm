@@ -4,6 +4,7 @@ PKGNAME=ipfs-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="IPFS Desktop - desktop client for the InterPlanetary File System from the official site"
+DESCRIPTION_ru="IPFS Desktop - настольный клиент Межпланетной файловой системы с официального сайта"
 URL="https://github.com/ipfs/ipfs-desktop"
 
 . $(dirname $0)/common.sh

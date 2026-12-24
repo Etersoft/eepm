@@ -4,6 +4,7 @@ PKGNAME=trivalent
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Security-focused Chromium-based browser from the official secureblue repository"
+DESCRIPTION_ru="Браузер на основе Chromium с усиленной безопасностью из официального репозитория secureblue"
 URL="https://github.com/secureblue/Trivalent"
 
 . $(dirname $0)/common.sh

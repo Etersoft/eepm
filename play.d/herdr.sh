@@ -4,6 +4,7 @@ PKGNAME=herdr
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Terminal multiplexer for humans and AI agents"
+DESCRIPTION_ru="Терминальный мультиплексор для людей и ИИ-агентов"
 URL="https://herdr.dev/"
 
 . $(dirname $0)/common.sh

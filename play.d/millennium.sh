@@ -4,6 +4,7 @@ PKGNAME=millennium
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Open-source modding framework for Steam Client themes and plugins"
+DESCRIPTION_ru="Открытый фреймворк модификации тем и плагинов Steam Client"
 URL="https://github.com/SteamClientHomebrew/Millennium"
 
 . $(dirname $0)/common.sh

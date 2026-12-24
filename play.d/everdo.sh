@@ -4,6 +4,7 @@ PKGNAME=Everdo
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A productivity app for GTD (Getting Things Done) from the official site"
+DESCRIPTION_ru="Приложение для продуктивности по методологии GTD (Getting Things Done) с официального сайта"
 URL="https://everdo.net/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=gswitch
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Keyboard layout switcher with text correction for Linux (X11 + Wayland)"
+DESCRIPTION_ru="Переключатель раскладки клавиатуры с исправлением текста для Linux (X11 и Wayland)"
 URL="https://github.com/arumata/gswitch"
 
 . $(dirname $0)/common.sh

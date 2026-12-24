@@ -4,6 +4,7 @@ PKGNAME=crush
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A powerful terminal-based AI assistant for developers"
+DESCRIPTION_ru="Мощный терминальный ИИ-ассистент для разработчиков"
 URL="https://github.com/charmbracelet/crush"
 
 . $(dirname $0)/common.sh

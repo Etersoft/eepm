@@ -4,6 +4,7 @@ PKGNAME=stirling-pdf
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Web application for PDF operations (merge, split, convert, OCR)"
+DESCRIPTION_ru="Веб-приложение для операций с PDF (объединение, разделение, конвертация, OCR)"
 URL="https://github.com/Stirling-Tools/Stirling-PDF"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME="teamviewer"
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Teamviewer from the official site"
+DESCRIPTION_ru="TeamViewer с официального сайта"
 URL="https://www.teamviewer.com/ru-cis/download/linux"
 
 . $(dirname $0)/common.sh

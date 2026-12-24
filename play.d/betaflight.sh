@@ -4,6 +4,7 @@ PKGNAME=betaflight
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Cross platform configuration tool for the Betaflight firmware."
+DESCRIPTION_ru="Кроссплатформенная утилита настройки прошивки Betaflight"
 URL="https://github.com/betaflight/betaflight-configurator/"
 
 . $(dirname $0)/common.sh

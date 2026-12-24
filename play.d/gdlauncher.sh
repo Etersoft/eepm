@@ -4,6 +4,7 @@ PKGNAME=gdlauncher
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="All-In-One Minecraft Modded Launcher"
+DESCRIPTION_ru="Универсальный лаунчер модифицированного Minecraft"
 URL="https://gdlauncher.com/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=agent-browser
 SUPPORTEDARCHES="x86_64 aarch64" # any
 VERSION="$2"
 DESCRIPTION="Browser automation CLI for AI agents"
+DESCRIPTION_ru="CLI для автоматизации браузера ИИ-агентами"
 URL="https://github.com/vercel-labs/agent-browser"
 
 . $(dirname $0)/common.sh

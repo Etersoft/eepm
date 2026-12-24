@@ -4,6 +4,7 @@ PKGNAME=bssCryptoPlugin
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="BSS Crypto Plugin for Internet-Client of AB Rossiya bank (from the official site)"
+DESCRIPTION_ru="BSS Crypto Plugin для интернет-клиента банка АБ Россия с официального сайта"
 URL="https://online.abr.ru/ru/help/html/Basic/InstallCryptoPlagin.html"
 
 . $(dirname $0)/common.sh

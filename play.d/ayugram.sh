@@ -4,6 +4,7 @@ PKGNAME=ayugram-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Desktop Telegram client with good customization and Ghost mode"
+DESCRIPTION_ru="Настольный клиент Telegram с широкими возможностями настройки и режимом призрака"
 URL="https://github.com/AyuGram/AyuGramDesktop"
 FLATPAK_URL="https://github.com/0FL01/AyuGramDesktop-flatpak"
 

@@ -4,6 +4,7 @@ PKGNAME=koda
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Koda Desktop — AI assistant for developers'
+DESCRIPTION_ru="Koda Desktop - ИИ-ассистент для разработчиков"
 URL="https://kodacode.ru/"
 
 . $(dirname $0)/common.sh

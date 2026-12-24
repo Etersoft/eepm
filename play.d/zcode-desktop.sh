@@ -4,6 +4,7 @@ PKGNAME=zcode
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='ZCode — official desktop harness for GLM-5.2 from z.ai'
+DESCRIPTION_ru="ZCode - официальный настольный инструмент для GLM-5.2 от z.ai"
 URL="https://zcode.z.ai/"
 
 . $(dirname $0)/common.sh

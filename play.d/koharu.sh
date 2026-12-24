@@ -4,6 +4,7 @@ PKGNAME=koharu
 VERSION="$2"
 SUPPORTEDARCHES="x86_64 aarch64"
 DESCRIPTION='ML-powered manga translator'
+DESCRIPTION_ru="Переводчик манги на основе машинного обучения"
 URL="https://github.com/koharu-rs/koharu"
 
 . $(dirname $0)/common.sh

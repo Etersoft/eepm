@@ -4,6 +4,7 @@ PKGNAME=warp-terminal
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='The intelligent terminal from the official site'
+DESCRIPTION_ru="Интеллектуальный терминал с официального сайта"
 URL="https://www.warp.dev/"
 
 . $(dirname $0)/common.sh

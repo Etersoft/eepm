@@ -4,6 +4,7 @@ PKGNAME=virtualbox-extpack
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Oracle VM VirtualBox Extension pack from the official site (personal use only)'
+DESCRIPTION_ru="Пакет расширений Oracle VM VirtualBox с официального сайта (только для личного использования)"
 URL="https://www.virtualbox.org/wiki/Downloads"
 
 # The extension pack must match the installed VirtualBox, so the version we

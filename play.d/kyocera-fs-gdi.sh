@@ -4,6 +4,7 @@ PKGNAME=kyocera-fs-gdi
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Kyocera FS-1020/1025/1040/1060/1120/1125 GDI printer driver (PPD + rastertokpsl)"
+DESCRIPTION_ru="Драйвер принтера Kyocera FS-1020/1025/1040/1060/1120/1125 GDI (PPD и rastertokpsl)"
 URL="https://www.kyoceradocumentsolutions.eu/"
 
 . $(dirname $0)/common.sh

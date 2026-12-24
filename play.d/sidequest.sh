@@ -4,6 +4,7 @@ PKGNAME=sidequest
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='The SideQuest desktop application'
+DESCRIPTION_ru="Настольное приложение SideQuest"
 URL="https://sidequestvr.com/"
 
 . $(dirname $0)/common.sh

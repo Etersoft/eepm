@@ -4,6 +4,7 @@ PKGNAME=voicekey
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="VoiceKey - voice typing triggered by a hotkey"
+DESCRIPTION_ru="VoiceKey - голосовой ввод по горячей клавише"
 URL="https://voicehotkey.com"
 
 . $(dirname $0)/common.sh

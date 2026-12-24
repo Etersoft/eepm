@@ -3,6 +3,7 @@ PKGNAME=firefox
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Fast and Private Web Browser"
+DESCRIPTION_ru="Быстрый и приватный веб-браузер"
 URL="https://www.mozilla.org/en-US/firefox"
 
 . $(dirname $0)/common.sh

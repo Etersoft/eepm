@@ -4,6 +4,7 @@ PKGNAME=PacketTracer
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Cisco PacketTracer"
+DESCRIPTION_ru="Cisco Packet Tracer"
 URL="https://www.sysnettechsolutions.com/en/download-cisco-packet-tracer/"
 
 . $(dirname $0)/common.sh

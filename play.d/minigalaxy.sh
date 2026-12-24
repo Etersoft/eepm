@@ -4,6 +4,7 @@ PKGNAME=minigalaxy
 SUPPORTEDARCHES="noarch"
 VERSION="$2"
 DESCRIPTION="Simple GOG Linux client"
+DESCRIPTION_ru="Простой клиент GOG для Linux"
 URL="https://github.com/sharkwouter/minigalaxy"
 
 . $(dirname $0)/common.sh

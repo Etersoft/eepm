@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="PDF Commander (PDF viewer and editor) from the official site"
+DESCRIPTION_ru="PDF Commander (просмотрщик и редактор PDF) с официального сайта"
 URL="https://pdf-editor.su/pdf-commander-dlya-linux.php"
 
 . $(dirname $0)/common.sh

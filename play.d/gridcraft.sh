@@ -4,6 +4,7 @@ PKGNAME=gridcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Spreadsheet editor'
+DESCRIPTION_ru="Редактор электронных таблиц"
 URL="https://github.com/storytold/gridcraft"
 
 . $(dirname $0)/common.sh

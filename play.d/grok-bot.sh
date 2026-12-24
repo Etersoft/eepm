@@ -4,6 +4,7 @@ PKGNAME=grok-bot
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Grok Bot - desktop agent from xAI"
+DESCRIPTION_ru="Grok Bot - настольный агент от xAI"
 URL="https://x.ai/bot"
 
 . $(dirname $0)/common.sh

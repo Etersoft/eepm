@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="RMS Remote Access viewer (Remote Manipulator System client) from the official site"
+DESCRIPTION_ru="RMS Remote Access viewer (клиент Remote Manipulator System) с официального сайта"
 URL="https://rmansys.ru/files/linux/"
 
 . $(dirname $0)/common.sh

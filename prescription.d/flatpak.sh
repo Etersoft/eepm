@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Add flatpak support to system"
+DESCRIPTION_ru="Добавить поддержку Flatpak в систему"
 
 . $(dirname $0)/common.sh
 

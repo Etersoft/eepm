@@ -4,6 +4,7 @@ PKGNAME=mediamtx
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Ready-to-use SRT / WebRTC / RTSP / RTMP / LL-HLS media server and media proxy"
+DESCRIPTION_ru="Готовый к использованию медиасервер и медиапрокси SRT, WebRTC, RTSP, RTMP и LL-HLS"
 URL="https://github.com/bluenviron/mediamtx"
 
 . $(dirname $0)/common.sh

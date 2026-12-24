@@ -4,6 +4,7 @@ PKGNAME=chitubox-basic
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="All-in-one SLA/DLP/LCD slicer for 3D printing"
+DESCRIPTION_ru="Универсальный слайсер SLA/DLP/LCD для 3D-печати"
 URL="https://www.chitubox.com/"
 
 . $(dirname $0)/common.sh

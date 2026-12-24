@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Penguin Mail: mail, calendar and contacts client using GTK4 and libadwaita"
+DESCRIPTION_ru="Penguin Mail: клиент почты, календаря и контактов на GTK4 и libadwaita"
 URL="https://penguin-mail.com/"
 
 . $(dirname $0)/common.sh

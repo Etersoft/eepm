@@ -4,6 +4,7 @@ PKGNAME=teams-for-linux
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Unofficial Microsoft Teams for Linux client from the official site"
+DESCRIPTION_ru="Неофициальный клиент Microsoft Teams для Linux с официального сайта"
 
 . $(dirname $0)/common.sh
 

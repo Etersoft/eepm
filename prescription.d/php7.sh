@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Install php7 (or upgrade from php5)"
+DESCRIPTION_ru="Установить PHP 7 (или обновить с PHP 5)"
 
 . $(dirname $0)/common.sh
 

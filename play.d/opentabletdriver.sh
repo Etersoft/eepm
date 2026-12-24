@@ -4,6 +4,7 @@ PKGNAME=opentabletdriver
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Open source tablet driver with Linux packages from the official GitHub releases'
+DESCRIPTION_ru="Открытый драйвер планшетов с пакетами Linux из официальных релизов GitHub"
 URL="https://github.com/OpenTabletDriver/OpenTabletDriver"
 
 . $(dirname $0)/common.sh

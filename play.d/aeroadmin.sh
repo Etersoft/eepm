@@ -4,6 +4,7 @@ PKGNAME=aeroadmin
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="AeroAdmin (remote desktop) from the official site, runs under Wine"
+DESCRIPTION_ru="AeroAdmin (удалённый рабочий стол) с официального сайта, работает под Wine"
 URL="https://www.aeroadmin.com/"
 
 . $(dirname $0)/common.sh

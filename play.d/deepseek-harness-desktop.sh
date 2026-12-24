@@ -4,6 +4,7 @@ PKGNAME=deepseek-harness-desktop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Deepseek Harness Desktop (DSH) - desktop app for DeepSeek Harness from the official site"
+DESCRIPTION_ru="Deepseek Harness Desktop (DSH) - настольное приложение DeepSeek Harness с официального сайта"
 URL="https://github.com/dsh-tauri/deepseek-harness-desktop"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=hplip-plugin
 SUPPORTEDARCHES="x86_64 x86 armhf aarch64"
 VERSION="$2"
 DESCRIPTION='Binary plugin for HPs hplip printer driver library'
+DESCRIPTION_ru="Бинарный плагин для библиотеки драйверов принтеров HP HPLIP"
 URL="https://developers.hp.com/hp-linux-imaging-and-printing/binary_plugin.html"
 
 # The plugin must match the installed HPLIP, including during update checks.

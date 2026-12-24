@@ -4,6 +4,7 @@ PKGNAME=gigacode-cli
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='GigaCode CLI — AI coding assistant for the terminal'
+DESCRIPTION_ru="GigaCode CLI - ИИ-ассистент для программирования в терминале"
 URL="https://gigacode.ru/"
 
 . "$(dirname "$0")/common.sh"

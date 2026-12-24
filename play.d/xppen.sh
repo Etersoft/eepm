@@ -4,6 +4,7 @@ PKGNAME=XPPenLinux
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="XP-Pen (Official) Linux utility"
+DESCRIPTION_ru="Официальная утилита XP-Pen для Linux"
 URL="https://www.xp-pen.com/"
 
 . $(dirname $0)/common.sh

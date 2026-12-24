@@ -4,6 +4,7 @@ PKGNAME=vectorcraft
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Vector graphics editor'
+DESCRIPTION_ru="Редактор векторной графики"
 URL="https://github.com/storytold/vectorcraft"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=chatgpt
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Official OpenAI ChatGPT desktop app'
+DESCRIPTION_ru="Официальное настольное приложение OpenAI ChatGPT"
 URL="https://learn.chatgpt.com/docs/linux/linux-app"
 
 . $(dirname $0)/common.sh

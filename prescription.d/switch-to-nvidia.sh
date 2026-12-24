@@ -6,6 +6,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Switch to using Nvidia proprietary driver"
+DESCRIPTION_ru="Переключиться на проприетарный драйвер NVIDIA"
 
 . $(dirname $0)/common.sh
 

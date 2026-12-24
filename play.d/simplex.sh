@@ -4,6 +4,7 @@ PKGNAME=simplex
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='The first messaging network operating without user identifiers of any kind'
+DESCRIPTION_ru="Первая сеть обмена сообщениями, работающая без каких-либо идентификаторов пользователей"
 URL="https://github.com/simplex-chat/simplex-chat"
 
 . $(dirname $0)/common.sh

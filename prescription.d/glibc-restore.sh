@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Uninstall etersoft build of glibc"
+DESCRIPTION_ru="Удалить сборку glibc от Etersoft"
 
 . $(dirname $0)/common.sh
 

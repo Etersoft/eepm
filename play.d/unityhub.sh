@@ -4,6 +4,7 @@ PKGNAME=unityhub
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Unity Hub from the official site"
+DESCRIPTION_ru="Unity Hub с официального сайта"
 URL="https://unity.com/"
 
 . $(dirname $0)/common.sh

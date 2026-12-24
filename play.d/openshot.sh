@@ -4,6 +4,7 @@ PKGNAME=openshot-qt
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="OpenShot Video Editor from the official site"
+DESCRIPTION_ru="OpenShot Video Editor с официального сайта"
 URL="https://github.com/OpenShot/openshot-qt"
 
 . $(dirname $0)/common.sh

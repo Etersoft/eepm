@@ -4,6 +4,7 @@ PKGNAME=lemonade-server
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Lemonade Local LLM Server (AMD) — local AI server for text, images and speech'
+DESCRIPTION_ru="Lemonade Local LLM Server (AMD) - локальный ИИ-сервер для текста, изображений и речи"
 URL="https://github.com/lemonade-sdk/lemonade"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=zed-i18n
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Community build of the Zed editor with a multilingual interface"
+DESCRIPTION_ru="Сборка сообщества редактора Zed с многоязычным интерфейсом"
 URL="https://github.com/LI-NA/zed-i18n"
 
 . $(dirname $0)/common.sh

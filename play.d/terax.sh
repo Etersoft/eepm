@@ -4,6 +4,7 @@ PKGNAME=terax
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A lightweight AI terminal with a built-in editor, AI agents, and live web preview"
+DESCRIPTION_ru="Лёгкий ИИ-терминал со встроенным редактором, ИИ-агентами и живым веб-предпросмотром"
 URL="https://github.com/crynta/terax-ai"
 
 . $(dirname $0)/common.sh

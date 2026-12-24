@@ -4,6 +4,7 @@ PKGNAME=fvm
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Flutter Version Management: A simple CLI to manage Flutter SDK versions"
+DESCRIPTION_ru="Flutter Version Management: простой CLI для управления версиями Flutter SDK"
 URL="https://fvm.app/"
 
 . $(dirname $0)/common.sh

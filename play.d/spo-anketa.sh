@@ -4,6 +4,7 @@ PKGNAME=spo-anketa
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="SPO Anketa GS (MS) application for filling out a civil servant questionnaire"
+DESCRIPTION_ru="Приложение СПО «Анкета ГС (МС)» для заполнения анкеты госслужащего"
 URL="https://gossluzhba.gov.ru/spo/"
 
 . $(dirname $0)/common.sh

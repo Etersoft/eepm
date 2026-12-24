@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 PRODUCTALT="'' latest"
 VERSION="$2"
 DESCRIPTION="Claude is a next generation AI assistant built by Anthropic"
+DESCRIPTION_ru="Claude - ИИ-ассистент нового поколения, созданный Anthropic"
 URL="https://claude.ai/"
 
 . $(dirname $0)/common.sh

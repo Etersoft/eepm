@@ -4,6 +4,7 @@ PKGNAME=bothub-code-cli
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="BotHub Code CLI - AI coding agent for the terminal"
+DESCRIPTION_ru="BotHub Code CLI - ИИ-агент для программирования в терминале"
 URL="https://github.com/bothubcode/Code"
 
 . "$(dirname "$0")/common.sh"

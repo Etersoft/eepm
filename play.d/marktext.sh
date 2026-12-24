@@ -4,6 +4,7 @@ PKGNAME=marktext
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Open-source Markdown editor'
+DESCRIPTION_ru="Markdown-редактор с открытым исходным кодом"
 URL="https://github.com/marktext/marktext"
 
 . $(dirname $0)/common.sh

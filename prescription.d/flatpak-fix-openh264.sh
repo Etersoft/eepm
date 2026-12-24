@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Install OpenH264 codec into the Flatpak runtime (H.264 support)"
+DESCRIPTION_ru="Установить кодек OpenH264 в среду выполнения Flatpak (поддержка H.264)"
 
 . $(dirname $0)/common.sh
 

@@ -4,6 +4,7 @@ PKGNAME=sonarr
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Sonarr TV series manager"
+DESCRIPTION_ru="Sonarr - менеджер телесериалов"
 URL="https://github.com/Sonarr/Sonarr"
 
 . $(dirname $0)/common.sh

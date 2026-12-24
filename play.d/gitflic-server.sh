@@ -4,6 +4,7 @@ PKGNAME=gitflic-server-onpremise
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="GitFlic self-hosted server (free on-premise build) from the official site"
+DESCRIPTION_ru="Локальный сервер GitFlic (бесплатная сборка для развёртывания) с официального сайта"
 URL="https://gitflic.ru/"
 
 . $(dirname $0)/common.sh

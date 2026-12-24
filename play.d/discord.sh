@@ -4,6 +4,7 @@ PKGNAME=discord
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Discord from the official site"
+DESCRIPTION_ru="Discord с официального сайта"
 URL="https://discord.com"
 # allow to replace the official deb (installed by the previous epm play discord on deb systems)
 SKIPREPACK=1

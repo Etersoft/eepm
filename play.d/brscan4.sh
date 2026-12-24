@@ -4,6 +4,7 @@ PKGNAME=brscan4
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Brother SANE scanner driver (DCP/MFC models)"
+DESCRIPTION_ru="Драйвер сканера Brother SANE (модели DCP/MFC)"
 URL="http://support.brother.com"
 
 . $(dirname $0)/common.sh

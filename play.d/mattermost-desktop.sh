@@ -4,6 +4,7 @@ PKGNAME=mattermost-desktop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Mattermost Desktop application for Linux from the official site"
+DESCRIPTION_ru="Настольное приложение Mattermost для Linux с официального сайта"
 URL="https://mattermost.com/"
 
 . $(dirname $0)/common.sh
