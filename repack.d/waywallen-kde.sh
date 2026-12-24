@@ -9,12 +9,13 @@ KDE_EXTENSION_ID=org.waywallen.kde
 
 . $(dirname $0)/common.sh
 
-SOURCE_DIR="$(find "$BUILDROOT" -mindepth 1 -maxdepth 1 -type d -name 'waywallen-kde-*' -print -quit)"
-[ -n "$SOURCE_DIR" ] || fatal "Can't find unpacked Waywallen KDE integration"
-[ -f "$SOURCE_DIR/metadata.json" ] || fatal "Waywallen KDE integration has no metadata.json"
+METADATA_FILE="$(find "$BUILDROOT" -mindepth 1 -maxdepth 2 -type f -name metadata.json -print -quit)"
+[ -n "$METADATA_FILE" ] || fatal "Can't find unpacked Waywallen KDE integration"
+SOURCE_DIR="$(dirname "$METADATA_FILE")"
+[ "$SOURCE_DIR" != "$BUILDROOT" ] || fatal "Waywallen KDE integration archive has no top-level directory"
 
-SOURCE_DIR="${SOURCE_DIR#$BUILDROOT/}"
-move_dir "/$SOURCE_DIR" "/usr/share/plasma/wallpapers/$KDE_EXTENSION_ID"
+SOURCE_DIR="${SOURCE_DIR#"$BUILDROOT"}"
+move_dir "$SOURCE_DIR" "/usr/share/plasma/wallpapers/$KDE_EXTENSION_ID"
 
 # The standalone extension uses system Qt; reqstop hides libQt6 dependencies.
 add_unirequires libQt6Core.so.6 libQt6DBus.so.6 libQt6Gui.so.6 libQt6Qml.so.6 libQt6Quick.so.6
