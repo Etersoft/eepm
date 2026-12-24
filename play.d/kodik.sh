@@ -3,7 +3,7 @@
 PKGNAME=kodik
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
-DESCRIPTION="Kodik — это первая российская AI-IDE, которая действует как второй разработчик"
+DESCRIPTION="Kodik is the first Russian AI IDE that acts as a second developer"
 URL="https://kodik.ru"
 
 . $(dirname $0)/common.sh

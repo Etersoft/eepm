@@ -3,7 +3,7 @@
 PKGNAME=gosuslugi-plugin
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="официальный плагин для входа на Госуслуги по сертификату электронной подписи и подписания документов усиленной квалифицированной электронной подписью (УКЭП)"
+DESCRIPTION="Official plugin for signing in to Gosuslugi using an electronic signature certificate and signing documents with an enhanced qualified electronic signature (UKEP)"
 URL="https://www.gosuslugi.ru/landing/gosplugin"
 
 . $(dirname $0)/common.sh

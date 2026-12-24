@@ -2,7 +2,7 @@
 
 PKGNAME=max-wine
 SUPPORTEDARCHES="x86_64"
-DESCRIPTION='Быстрое и лёгкое приложение для общения и решения повседневных задач (перепаковка Qt версии через wine)'
+DESCRIPTION="Fast and lightweight communication and daily task app (repackaged Qt version via Wine)"
 URL="https://max.ru/"
 
 . $(dirname $0)/common.sh

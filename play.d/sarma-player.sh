@@ -3,7 +3,7 @@
 PKGNAME=Sarma.Player
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="Sarma.Player (Сарма.Плеер) video player, demo version from the official site"
+DESCRIPTION="Sarma.Player video player, demo version from the official site"
 URL="https://rapo.dev/spl/"
 TIPS="The demo version plays up to 3 files in a playlist and 6 minutes per session. Codecs are not included: install VLC with codecs (epm install vlc)."
 

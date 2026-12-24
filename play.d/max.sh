@@ -3,7 +3,7 @@
 PKGNAME=max
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION='Быстрое и лёгкое приложение для общения и решения повседневных задач'
+DESCRIPTION="Fast and lightweight communication and daily task app"
 URL="https://max.ru/"
 
 . $(dirname $0)/common.sh

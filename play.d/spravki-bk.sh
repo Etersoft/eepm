@@ -3,7 +3,7 @@
 PKGNAME=spravki-bk
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="Система подготовки отчетности «Справки БК»"
+DESCRIPTION="Spravki BK reporting preparation system"
 URL="http://www.kremlin.ru/structure/additional/12/"
 
 . $(dirname $0)/common.sh

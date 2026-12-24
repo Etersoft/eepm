@@ -3,7 +3,7 @@
 PKGNAME=piktomir
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="Piktomir ПиктоМир Младший брат КуМира"
+DESCRIPTION="Piktomir - younger sibling of KuMir"
 URL="https://piktomir.ru/"
 
 . $(dirname $0)/common.sh

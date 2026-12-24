@@ -3,7 +3,7 @@
 PKGNAME=GameCenterShowcase
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="VK Play — российская площадка для любителей игр, разработчиков и авторов контента"
+DESCRIPTION="VK Play - Russian platform for game lovers, developers and content creators"
 URL="https://vkplay.ru/about/?from=gamecenter"
 
 . $(dirname $0)/common.sh

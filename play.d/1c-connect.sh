@@ -3,7 +3,7 @@
 PKGNAME=1c-connect
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
-DESCRIPTION="1C Connect — Service & Help desk со встроенным удалённым доступом и мессенджером"
+DESCRIPTION="1C Connect - service and help desk with built-in remote access and messenger"
 URL="https://1c-connect.com"
 
 . $(dirname $0)/common.sh
