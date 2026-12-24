@@ -4,6 +4,7 @@ PKGNAME=effectcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Animation and compositing tool'
+DESCRIPTION_ru="Инструмент анимации и композитинга"
 URL="https://github.com/storytold/effectcraft"
 
 . $(dirname $0)/common.sh

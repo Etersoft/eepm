@@ -4,6 +4,7 @@ PKGNAME=kopia-ui
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="KopiaUI - desktop GUI for Kopia backup tool"
+DESCRIPTION_ru="KopiaUI - настольный графический интерфейс для инструмента резервного копирования Kopia"
 URL="https://github.com/kopia/kopia"
 
 . $(dirname $0)/common.sh

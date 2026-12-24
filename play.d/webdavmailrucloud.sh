@@ -4,6 +4,7 @@ PKGNAME=webdavmailrucloud
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="WebDAV emulator for Cloud.mail.ru / Yandex.Disk"
+DESCRIPTION_ru="Эмулятор WebDAV для Cloud.mail.ru и Яндекс.Диска"
 URL="https://github.com/yar229/WebDavMailRuCloud"
 
 . $(dirname $0)/common.sh

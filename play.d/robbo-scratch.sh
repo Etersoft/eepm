@@ -5,6 +5,7 @@ VERSION="$2"
 RELEASE="$3"
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="Robbo Scratch (visual programming environment for Robbo educational robotics) from the official site"
+DESCRIPTION_ru="Robbo Scratch (визуальная среда программирования для образовательной робототехники Robbo) с официального сайта"
 URL="https://robboclub.ru"
 TIPS="Robbo devices are USB serial adapters: add your user to the group owning /dev/ttyUSB* (uucp on ALT, dialout on other distros) to use them, f.i. 'sudo usermod -a -G uucp \$USER', then log in again."
 

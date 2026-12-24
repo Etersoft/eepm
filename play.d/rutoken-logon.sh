@@ -4,6 +4,7 @@ PKGNAME=rutokenlogon
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Rutoken Logon (OS and domain logon with Rutoken) from the official site"
+DESCRIPTION_ru="Rutoken Logon (вход в ОС и домен с помощью Rutoken) с официального сайта"
 URL="https://www.rutoken.ru/products/all/rutoken-logon-linux/"
 
 . $(dirname $0)/common.sh

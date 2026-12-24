@@ -4,6 +4,7 @@ PKGNAME=aws
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="AWS Command Line Interface v2"
+DESCRIPTION_ru="AWS Command Line Interface v2"
 URL="https://aws.amazon.com/cli/"
 
 . $(dirname $0)/common.sh

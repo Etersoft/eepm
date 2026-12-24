@@ -4,6 +4,7 @@ PKGNAME=xeoma
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Video surveillance with AI video analytics"
+DESCRIPTION_ru="Видеонаблюдение с ИИ-аналитикой видео"
 URL="https://felenasoft.com/xeoma/ru/"
 
 . $(dirname $0)/common.sh

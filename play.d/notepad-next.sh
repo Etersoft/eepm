@@ -4,6 +4,7 @@ PKGNAME=NotepadNext
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A cross-platform, reimplementation of Notepad++"
+DESCRIPTION_ru="Кроссплатформенная реализация Notepad++"
 URL="https://github.com/dail8859/NotepadNext"
 
 . $(dirname $0)/common.sh

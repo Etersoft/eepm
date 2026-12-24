@@ -3,6 +3,7 @@
 PKGNAME=yandex-telemost
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION='Yandex telemost from the official site'
+DESCRIPTION_ru="Яндекс Телемост с официального сайта"
 URL="https://www.commfort.com/ru/article-commfort-linux.shtml"
 
 . $(dirname $0)/common.sh

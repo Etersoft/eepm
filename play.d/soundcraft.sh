@@ -4,6 +4,7 @@ PKGNAME=soundcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Digital audio workstation'
+DESCRIPTION_ru="Цифровая звуковая рабочая станция"
 URL="https://github.com/storytold/soundcraft"
 
 . $(dirname $0)/common.sh

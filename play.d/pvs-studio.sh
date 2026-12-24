@@ -4,6 +4,7 @@ PKGNAME=pvs-studio
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="PVS-Studio static code analyzer for C and C++ from the official site"
+DESCRIPTION_ru="PVS-Studio - статический анализатор кода C и C++ с официального сайта"
 URL="https://pvs-studio.ru/ru/pvs-studio/"
 TIPS="PVS-Studio requires a license: run pvs-studio-analyzer credentials NAME KEY (a trial key can be requested on the site)."
 

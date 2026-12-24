@@ -4,6 +4,7 @@ PKGNAME=rudesktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="RuDesktop for Linux from the official site"
+DESCRIPTION_ru="RuDesktop для Linux с официального сайта"
 URL="https://rudesktop.ru/"
 
 . $(dirname $0)/common.sh

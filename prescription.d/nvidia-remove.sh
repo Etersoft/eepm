@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Remove all proprietary NVIDIA cards support"
+DESCRIPTION_ru="Удалить всю поддержку проприетарных видеокарт NVIDIA"
 
 . $(dirname $0)/common.sh
 

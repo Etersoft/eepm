@@ -6,6 +6,7 @@ SUPPORTEDARCHES="x86_64"
 SKIPREPACK=1
 VERSION="$2"
 DESCRIPTION="PostgreSQL for 1C from Postgres Professional"
+DESCRIPTION_ru="PostgreSQL для 1С от Postgres Professional"
 URL="https://postgrespro.ru/products/1c"
 TIPS="Run 'epm play postgrespro-1c=17' to install major version 17, 'epm play postgrespro-1c=17.5' to install exact version 17.5."
 

@@ -4,6 +4,7 @@ PKGNAME=helium
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Private, fast, and honest web browser based on Chromium"
+DESCRIPTION_ru="Приватный, быстрый и честный браузер на основе Chromium"
 URL="https://github.com/imputnet/helium-linux"
 
 . $(dirname $0)/common.sh

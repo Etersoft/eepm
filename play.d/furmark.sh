@@ -4,6 +4,7 @@ PKGNAME=furmark
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="GPU Stress Test OpenGL and Vulkan Graphics Benchmark"
+DESCRIPTION_ru="Стресс-тест GPU и графический бенчмарк OpenGL и Vulkan"
 URL="https://www.geeks3d.com/furmark/downloads/"
 
 . $(dirname $0)/common.sh

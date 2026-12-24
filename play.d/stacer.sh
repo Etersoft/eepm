@@ -3,6 +3,7 @@
 PKGNAME=stacer
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION='Linux System Optimizer and Monitoring'
+DESCRIPTION_ru="Оптимизатор и монитор системы Linux"
 URL="https://github.com/QuentiumYT/Stacer"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=lidarr
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Lidarr music library manager"
+DESCRIPTION_ru="Lidarr - менеджер музыкальной библиотеки"
 URL="https://github.com/Lidarr/Lidarr"
 
 . $(dirname $0)/common.sh

@@ -3,6 +3,7 @@
 PKGNAME=wps-office-dicts
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="Spellcheck dictionaries for WPS Office"
+DESCRIPTION_ru="Словари проверки орфографии для WPS Office"
 URL="https://github.com/slackalaxy/wps-office-dicts"
 VERSION="$2"
 

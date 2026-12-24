@@ -6,6 +6,7 @@ PKGNAME=libreoffice-tdf
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="LibreOffice, official build from The Document Foundation (with Russian langpack and help)"
+DESCRIPTION_ru="LibreOffice - официальная сборка от The Document Foundation (с русским языковым пакетом и справкой)"
 URL="https://www.libreoffice.org"
 TIPS="The TDF build installs in parallel to the distro package. Run it as libreoffice<major.minor> (f.i. libreoffice26.2) or from the application menu."
 

@@ -4,6 +4,7 @@ PKGNAME=v2rayn
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A GUI client for Windows, Linux and macOS, support Xray core and sing-box-core and others"
+DESCRIPTION_ru="Графический клиент для Windows, Linux и macOS с поддержкой Xray, sing-box и других ядер"
 URL="https://github.com/2dust/v2rayN"
 
 . $(dirname $0)/common.sh

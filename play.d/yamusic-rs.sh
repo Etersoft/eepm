@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Unofficial Yandex Music client written in Rust"
+DESCRIPTION_ru="Неофициальный клиент Яндекс Музыки, написанный на Rust"
 URL="https://github.com/SpolzerMod/yamusic-rs"
 
 . $(dirname $0)/common.sh

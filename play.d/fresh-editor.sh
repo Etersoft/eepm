@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="A lightweight, fast terminal-based text editor with LSP support and TypeScript plugins"
+DESCRIPTION_ru="Лёгкий и быстрый терминальный текстовый редактор с поддержкой LSP и плагинов TypeScript"
 URL="https://sinelaw.github.io/fresh/"
 
 . $(dirname $0)/common.sh

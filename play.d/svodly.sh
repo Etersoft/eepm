@@ -4,6 +4,7 @@ PKGNAME=svodly
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Svod.li (svodly) - personal and small business finance accounting from the official site"
+DESCRIPTION_ru="Svod.li (svodly) - личный и малый бизнес-бухгалтерский учёт с официального сайта"
 URL="https://svodly.ru/download"
 
 . $(dirname $0)/common.sh

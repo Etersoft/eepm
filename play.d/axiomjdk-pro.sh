@@ -5,6 +5,7 @@ PRODUCTALT="25 21 17 11 8 27"
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Axiom JDK Pro Full (Russian OpenJDK build with JavaFX) from the official site'
+DESCRIPTION_ru="Axiom JDK Pro Full (российская сборка OpenJDK с JavaFX) с официального сайта"
 URL="https://axiomjdk.ru/downloads/axiom-jdk"
 TIPS="Run 'epm play axiomjdk-pro=<25|21|17|11|8|27>' to install the selected Java version (25 LTS by default). Production use of Axiom JDK Pro requires a commercial subscription. Set JAVA_HOME=/usr/lib/jvm/axiomjdk-java<version>-pro-full.x86_64 if needed."
 

@@ -4,6 +4,7 @@ PKGNAME=FluxCast
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="FluxCast streams your Linux desktop to a Smart TV"
+DESCRIPTION_ru="FluxCast транслирует рабочий стол Linux на Smart TV"
 URL="https://github.com/IlyaP358/fluxcast"
 
 . $(dirname $0)/common.sh

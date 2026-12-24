@@ -4,6 +4,7 @@ PKGNAME=Kulibin
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Kulibin - digital educational environment application"
+DESCRIPTION_ru="Кулибин - приложение цифровой образовательной среды"
 URL="https://kulibin.app"
 
 . $(dirname $0)/common.sh

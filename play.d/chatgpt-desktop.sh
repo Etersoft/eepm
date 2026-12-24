@@ -4,6 +4,7 @@ PKGNAME=chat-gpt
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Unofficial ChatGPT Desktop Application from the official site'
+DESCRIPTION_ru="Неофициальное настольное приложение ChatGPT с официального сайта"
 URL="https://github.com/lencx/ChatGPT"
 
 . $(dirname $0)/common.sh

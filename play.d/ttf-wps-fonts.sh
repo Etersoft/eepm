@@ -3,6 +3,7 @@
 PKGNAME=ttf-wps-fonts
 SUPPORTEDARCHES=""
 DESCRIPTION="Symbol fonts required by wps-office"
+DESCRIPTION_ru="Символьные шрифты, необходимые для WPS Office"
 URL="https://github.com/ferion11/ttf-wps-fonts"
 VERSION="$2"
 

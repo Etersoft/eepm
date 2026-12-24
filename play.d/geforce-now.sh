@@ -4,6 +4,7 @@ PKGNAME=geforce-now
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='NVIDIA GeForce NOW cloud gaming from the official NVIDIA Flatpak repository'
+DESCRIPTION_ru="Облачный гейминг NVIDIA GeForce NOW из официального Flatpak-репозитория NVIDIA"
 URL="https://www.nvidia.com/en-us/geforce-now/"
 
 . $(dirname $0)/common.sh

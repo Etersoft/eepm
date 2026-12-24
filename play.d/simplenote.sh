@@ -4,6 +4,7 @@ PKGNAME=Simplenote
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION='A Simplenote React client packaged in Electron.'
+DESCRIPTION_ru="Клиент Simplenote на React, упакованный в Electron"
 URL="https://github.com/Automattic/simplenote-electron"
 
 . $(dirname $0)/common.sh

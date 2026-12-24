@@ -4,6 +4,7 @@ PKGNAME=cadcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Computer-aided design and drafting tool'
+DESCRIPTION_ru="Инструмент автоматизированного проектирования и черчения"
 URL="https://github.com/storytold/cadcraft"
 
 . $(dirname $0)/common.sh

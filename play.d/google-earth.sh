@@ -4,6 +4,7 @@ PKGNAME=google-earth-pro-stable
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="3D interface to explore the globe, terrain, streets, buildings and other planets (Pro version)"
+DESCRIPTION_ru="3D-интерфейс для исследования земного шара, рельефа, улиц, зданий и других планет (версия Pro)"
 URL="https://www.google.com/earth/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=abacusai
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="AbacusAI's powerful CLI AI assistant with agentic browsing, listening, and coding capabilities"
+DESCRIPTION_ru="Мощный CLI-ассистент AbacusAI с ИИ-агентом для просмотра веб-страниц, прослушивания и программирования"
 URL="https://abacus.ai/help/abacusai-desktop/cli-installation"
 
 . $(dirname $0)/common.sh

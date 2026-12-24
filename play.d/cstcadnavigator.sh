@@ -5,6 +5,7 @@ VERSION="$2"
 RELEASE="$3"
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="CST CAD Navigator from the official site"
+DESCRIPTION_ru="CST CAD Navigator с официального сайта"
 URL="https://cadsofttools.ru/products/cst-cad-navigator/download/"
 
 . $(dirname $0)/common.sh

@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Tonkeeper desktop from the official site"
+DESCRIPTION_ru="Настольное приложение Tonkeeper с официального сайта"
 URL="https://tonkeeper.com/desktop"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=libicu78
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='ICU 78.3 runtime libraries (libicudata/libicui18n/libicuuc .so.78) for apps built against Fedora 45'
+DESCRIPTION_ru="Библиотеки времени выполнения ICU 78.3 (libicudata/libicui18n/libicuuc .so.78) для приложений, собранных для Fedora 45"
 
 . $(dirname $0)/common.sh
 

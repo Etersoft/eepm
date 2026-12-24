@@ -4,6 +4,7 @@ PKGNAME=vtcode
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="VT Code - open-source Rust terminal coding agent"
+DESCRIPTION_ru="VT Code - открытый терминальный агент для программирования на Rust"
 URL="https://github.com/vinhnx/VTCode"
 
 . $(dirname $0)/common.sh

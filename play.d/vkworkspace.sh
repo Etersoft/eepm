@@ -4,6 +4,7 @@ PKGNAME=vkworkspace
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="VK WorkSpace for Linux from the official site"
+DESCRIPTION_ru="VK WorkSpace для Linux с официального сайта"
 URL="https://workspace.vk.ru/download/"
 
 . $(dirname $0)/common.sh

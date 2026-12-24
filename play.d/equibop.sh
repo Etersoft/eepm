@@ -4,6 +4,7 @@ PKGNAME=equibop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Custom Discord App aiming to give you better performance and improve linux support '
+DESCRIPTION_ru="Настраиваемое приложение Discord с упором на производительность и улучшенную поддержку Linux"
 URL="https://github.com/Equicord/Equibop"
 
 . $(dirname $0)/common.sh

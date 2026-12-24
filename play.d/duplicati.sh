@@ -4,6 +4,7 @@ PKGNAME=duplicati
 SUPPORTEDARCHES=""
 VERSION="$2"
 DESCRIPTION="Duplicati from the official site"
+DESCRIPTION_ru="Duplicati с официального сайта"
 URL="https://www.duplicati.com/"
 
 . $(dirname $0)/common.sh

@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Set up Stapler (stplr) with the community aides repository"
+DESCRIPTION_ru="Настроить Stapler (stplr) с репозиторием community aides"
 
 . $(dirname $0)/common.sh
 

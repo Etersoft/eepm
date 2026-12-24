@@ -4,6 +4,7 @@ PKGNAME=lumine-capture
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Fast, lightweight Wayland screenshot tool'
+DESCRIPTION_ru="Быстрый и лёгкий инструмент создания снимков экрана Wayland"
 URL="https://github.com/Netflate/LumineCapture"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=FBReader_Book_Reader
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="An ePub reader supporting Readium LCP DRM. Also opens fb2 and other formats. Free, fast, configurable"
+DESCRIPTION_ru="Программа для чтения ePub с поддержкой Readium LCP DRM. Также открывает FB2 и другие форматы. Бесплатная, быстрая, настраиваемая"
 URL="https://fbreader.org/en/linux"
 
 . $(dirname $0)/common.sh

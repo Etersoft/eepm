@@ -6,6 +6,7 @@ VERSION="$2"
 RELEASE="$3"
 SUPPORTEDARCHES="x86_64 x86 aarch64 armhf"
 DESCRIPTION="Vivaldi browser from the official site"
+DESCRIPTION_ru="Браузер Vivaldi с официального сайта"
 URL="https://vivaldi.com"
 TIPS="Run 'epm play vivaldi=snapshot' to install snapshot version of the browser."
 

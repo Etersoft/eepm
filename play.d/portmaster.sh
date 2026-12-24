@@ -4,6 +4,7 @@ PKGNAME=portmaster
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Portmaster from the official site"
+DESCRIPTION_ru="Portmaster с официального сайта"
 URL="https://safing.io/"
 
 . $(dirname $0)/common.sh

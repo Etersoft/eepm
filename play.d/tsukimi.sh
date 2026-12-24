@@ -4,6 +4,7 @@ PKGNAME=tsukimi
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='A Simple Third-party GTK4 Emby client'
+DESCRIPTION_ru="Простой сторонний клиент Emby на GTK4"
 URL="https://github.com/tsukinaha/tsukimi"
 
 . $(dirname $0)/common.sh

@@ -3,6 +3,7 @@ PKGNAME=RemoteDesktopManager
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Centralize, Manage and Secure Remote Connections"
+DESCRIPTION_ru="Централизация, управление и защита удалённых подключений"
 URL="https://devolutions.net/remote-desktop-manager/downloadfree/"
 
 . $(dirname $0)/common.sh

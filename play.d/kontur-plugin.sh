@@ -4,6 +4,7 @@ PKGNAME=kontur.plugin
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Kontur.Plugin (browser plugin for cryptographic operations in SKB Kontur services) from the official site"
+DESCRIPTION_ru="Kontur.Plugin (браузерный плагин криптографических операций в сервисах СКБ Контур) с официального сайта"
 URL="https://help.kontur.ru/plugin/"
 TIPS="Kontur.Plugin needs the Kontur.Plugin browser extension (install it from https://install.kontur.ru/) and CryptoPro CSP (install it with 'ecryptomgr install cprocsp', https://github.com/Etersoft/ecryptomgr)."
 

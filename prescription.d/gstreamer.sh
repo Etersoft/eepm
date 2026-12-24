@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Install GStreamer media codecs (libav/ffmpeg and good/bad/base plugins)"
+DESCRIPTION_ru="Установить медиакодеки GStreamer (libav/ffmpeg и плагины good/bad/base)"
 [ "$1" != "--run" ] && echo "$DESCRIPTION" && exit
 
 . $(dirname $0)/common.sh

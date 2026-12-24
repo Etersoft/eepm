@@ -4,6 +4,7 @@ PKGNAME=webex
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='AI-driven collaboration and customer experience that works for you'
+DESCRIPTION_ru="Совместная работа и обслуживание клиентов на основе ИИ, которые работают для вас"
 URL="https://www.webex.com/"
 
 . $(dirname $0)/common.sh

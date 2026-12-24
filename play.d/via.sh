@@ -4,6 +4,7 @@ PKGNAME=via
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="VIA keyboard configurator for QMK/VIA firmware keyboards"
+DESCRIPTION_ru="VIA - конфигуратор клавиатур с прошивками QMK/VIA"
 URL="https://github.com/the-via/releases"
 
 . $(dirname $0)/common.sh

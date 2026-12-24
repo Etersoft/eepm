@@ -4,6 +4,7 @@ PKGNAME=bitrix24
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Bitrix24 desktop client from the official site"
+DESCRIPTION_ru="Настольный клиент Bitrix24 с официального сайта"
 URL="https://www.bitrix24.ru/features/desktop.php"
 
 . $(dirname $0)/common.sh

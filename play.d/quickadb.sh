@@ -4,6 +4,7 @@ PKGNAME=QuickADB
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="QuickADB - graphical interface for automating ADB and fastboot commands"
+DESCRIPTION_ru="QuickADB - графический интерфейс для автоматизации команд ADB и fastboot"
 URL="https://github.com/codefl0w/QuickADB"
 
 . $(dirname $0)/common.sh

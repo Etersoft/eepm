@@ -4,6 +4,7 @@ PKGNAME=trustviewer
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="TrustViewer - free remote access from the official site"
+DESCRIPTION_ru="TrustViewer - бесплатный удалённый доступ с официального сайта"
 URL="https://trustservice.tech/"
 
 . $(dirname $0)/common.sh

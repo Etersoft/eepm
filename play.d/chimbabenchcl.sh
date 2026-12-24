@@ -4,6 +4,7 @@ PKGNAME=chimbabenchcl
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="ChimbaBenchCL - OpenCL benchmark for CPU and GPU"
+DESCRIPTION_ru="ChimbaBenchCL - бенчмарк OpenCL для процессора и видеокарты"
 URL="https://github.com/Shedou/ChimbaBenchCL"
 
 . $(dirname $0)/common.sh

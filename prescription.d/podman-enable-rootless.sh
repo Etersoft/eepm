@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Basic Setup to Use of Podman in a Rootless environment"
+DESCRIPTION_ru="Базовая настройка использования Podman в среде без root"
 
 . $(dirname $0)/common.sh
 

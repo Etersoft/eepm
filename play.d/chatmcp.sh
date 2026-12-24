@@ -4,6 +4,7 @@ PKGNAME=chatmcp
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="ChatMCP - AI chat client with MCP support"
+DESCRIPTION_ru="ChatMCP - ИИ-клиент для чатов с поддержкой MCP"
 URL="https://github.com/daodao97/chatmcp"
 
 . $(dirname $0)/common.sh

@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Sublime Merge - Git client from the makers of Sublime Text"
+DESCRIPTION_ru="Sublime Merge - Git-клиент от создателей Sublime Text"
 URL="https://www.sublimemerge.com/"
 TIPS="Run epm play sublime-merge=BUILD to install specific build (e.g. 2121)."
 

@@ -4,6 +4,7 @@ PKGNAME="mfcl2700dnlpr mfcl2700dncupswrapper"
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Brother MFC-L2700DN laser printer driver (LPR + CUPS wrapper) from the official site"
+DESCRIPTION_ru="Драйвер лазерного принтера Brother MFC-L2700DN (LPR и обёртка CUPS) с официального сайта"
 URL="https://support.brother.com"
 
 . $(dirname $0)/common.sh

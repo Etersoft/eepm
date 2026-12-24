@@ -4,6 +4,7 @@ PKGNAME=bitwig-studio
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Bitwig Studio from the official site"
+DESCRIPTION_ru="Bitwig Studio с официального сайта"
 URL="https://www.bitwig.com"
 
 . $(dirname $0)/common.sh

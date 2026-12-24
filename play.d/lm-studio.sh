@@ -4,6 +4,7 @@ PKGNAME=LM-Studio
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Download and run Llama, DeepSeek, Mistral, Phi on your computer."
+DESCRIPTION_ru="Загружайте и запускайте Llama, DeepSeek, Mistral и Phi на своём компьютере"
 URL="https://lmstudio.ai/"
 
 . $(dirname $0)/common.sh

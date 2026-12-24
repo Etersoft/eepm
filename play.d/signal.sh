@@ -4,6 +4,7 @@ PKGNAME=signal-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Signal private messenger from the official site'
+DESCRIPTION_ru="Signal - приватный мессенджер с официального сайта"
 DOWNURL="https://updates.signal.org/desktop/apt/pool/main/s/signal-desktop"
 URL="https://github.com/signalapp/Signal-Desktop/releases/"
 

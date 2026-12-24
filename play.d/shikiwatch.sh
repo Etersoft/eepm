@@ -4,6 +4,7 @@ PKGNAME=ShikiWatch
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Unofficial mobile and desktop application for Shikimori'
+DESCRIPTION_ru="Неофициальное мобильное и настольное приложение Shikimori"
 URL="https://github.com/wheremyfiji/ShikiWatch"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=jazz
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Online meeting service from the official site"
+DESCRIPTION_ru="Сервис онлайн-встреч с официального сайта"
 URL="https://salutejazz.ru/"
 
 . $(dirname $0)/common.sh

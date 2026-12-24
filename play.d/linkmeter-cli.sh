@@ -4,6 +4,7 @@ PKGNAME=linkmeter-cli
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Linkmeter CLI - network speed testing tool"
+DESCRIPTION_ru="Linkmeter CLI - инструмент проверки скорости сети"
 URL="https://linkmeter.net/"
 
 . $(dirname $0)/common.sh

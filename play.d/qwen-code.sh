@@ -4,6 +4,7 @@ PKGNAME=qwen-code
 SUPPORTEDARCHES="x86_64 aarch64" # any
 VERSION="$2"
 DESCRIPTION="Open-source AI agent based on Gemini CLI by QwenLM"
+DESCRIPTION_ru="Открытый ИИ-агент от QwenLM на основе Gemini CLI"
 URL="https://github.com/QwenLM/qwen-code"
 
 . $(dirname $0)/common.sh

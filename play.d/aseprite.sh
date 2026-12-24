@@ -3,6 +3,7 @@
 PKGNAME=aseprite
 SUPPORTEDARCHES="x86_64 aarch64"
 DESCRIPTION="Animated sprite editor and pixel art tool (built locally via Stapler)"
+DESCRIPTION_ru="Редактор анимированных спрайтов и инструмент для пиксель-арта (собирается локально через Stapler)"
 URL="https://www.aseprite.org"
 
 . $(dirname $0)/common.sh

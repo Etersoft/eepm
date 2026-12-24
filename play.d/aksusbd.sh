@@ -4,6 +4,7 @@ PKGNAME=aksusbd
 SUPPORTEDARCHES="x86_64 x86 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Sentinel LDK daemon (HASP) from the official site"
+DESCRIPTION_ru="Демон Sentinel LDK (HASP) с официального сайта"
 
 . $(dirname $0)/common.sh
 

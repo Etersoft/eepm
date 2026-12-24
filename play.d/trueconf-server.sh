@@ -5,6 +5,7 @@ SKIPREPACK=1
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="TrueConf server for Linux from the official site"
+DESCRIPTION_ru="Сервер TrueConf для Linux с официального сайта"
 URL="https://trueconf.ru"
 
 . $(dirname $0)/common.sh

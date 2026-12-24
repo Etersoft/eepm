@@ -4,6 +4,7 @@ PKGNAME=urserver
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="Unified Remote Server from the official site"
+DESCRIPTION_ru="Unified Remote Server с официального сайта"
 URL="https://www.unifiedremote.com/"
 
 . $(dirname $0)/common.sh

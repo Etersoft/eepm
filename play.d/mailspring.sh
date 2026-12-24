@@ -4,6 +4,7 @@ PKGNAME=mailspring
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Mailspring - a beautiful, fast and fully open source mail client"
+DESCRIPTION_ru="Mailspring - красивый, быстрый и полностью открытый почтовый клиент"
 URL="https://www.getmailspring.com/"
 
 . $(dirname $0)/common.sh

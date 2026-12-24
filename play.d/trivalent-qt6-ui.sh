@@ -4,6 +4,7 @@ PKGNAME=trivalent-qt6-ui
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Qt 6 native file dialog integration for Trivalent"
+DESCRIPTION_ru="Интеграция нативного диалога выбора файлов Qt 6 для Trivalent"
 URL="https://github.com/secureblue/Trivalent"
 
 . $(dirname $0)/common.sh

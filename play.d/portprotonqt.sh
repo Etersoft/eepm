@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Modern GUI for managing and launching games from PortProton and Steam"
+DESCRIPTION_ru="Современный графический интерфейс для управления и запуска игр PortProton и Steam"
 URL="https://git.linux-gaming.ru/Linux-Gaming/PortProtonQt"
 
 . $(dirname $0)/common.sh

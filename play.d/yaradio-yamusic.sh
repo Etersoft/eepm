@@ -4,6 +4,7 @@ PKGNAME=yaradio-yamusic
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Yandex Radio + Yandex Music - unofficial desktop application"
+DESCRIPTION_ru="Яндекс Радио и Яндекс Музыка - неофициальное настольное приложение"
 URL="https://github.com/dedpnd/yaradio-yamusic"
 
 . $(dirname $0)/common.sh

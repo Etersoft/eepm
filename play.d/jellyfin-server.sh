@@ -4,6 +4,7 @@ PKGNAME=jellyfin-server
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Jellyfin is the volunteer-built media solution that puts you in control of your media."
+DESCRIPTION_ru="Jellyfin - созданное волонтёрами медиарешение, которое даёт вам контроль над вашими медиаданными"
 URL="https://jellyfin.org/"
 
 . $(dirname $0)/common.sh

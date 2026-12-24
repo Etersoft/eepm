@@ -4,6 +4,7 @@ PKGNAME=bitdesk
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="BitDesk (Dostup 365) - remote desktop access and control"
+DESCRIPTION_ru="BitDesk (Доступ 365) - удалённый доступ и управление рабочим столом"
 URL="https://dostup365.ru"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=gigatool
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="MultiTool: AI assistant for documents, spreadsheets, presentations and research"
+DESCRIPTION_ru="MultiTool: ИИ-ассистент для документов, таблиц, презентаций и исследований"
 URL="https://multitool.works/"
 
 . $(dirname $0)/common.sh

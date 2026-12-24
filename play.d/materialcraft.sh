@@ -4,6 +4,7 @@ PKGNAME=materialcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Node-based material designer'
+DESCRIPTION_ru="Дизайнер материалов на основе узлов"
 URL="https://github.com/storytold/materialcraft"
 
 . $(dirname "$0")/common.sh

@@ -4,6 +4,7 @@ PKGNAME=telemost
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Unofficial Yandex Telemost client for Linux'
+DESCRIPTION_ru="Неофициальный клиент Яндекс Телемоста для Linux"
 URL="https://github.com/Miron200683/telemost"
 
 scriptdir="$(dirname "$0")"

@@ -4,6 +4,7 @@ PKGNAME=beekeeper-studio
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Beekeeper Studio - SQL editor and database manager"
+DESCRIPTION_ru="Beekeeper Studio - редактор SQL и менеджер баз данных"
 URL="https://github.com/beekeeper-studio/beekeeper-studio"
 
 . $(dirname $0)/common.sh

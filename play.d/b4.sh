@@ -3,6 +3,7 @@ PKGNAME=b4
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Network packet processor with a friendly UI for circumventing Deep Packet Inspection (DPI) systems"
+DESCRIPTION_ru="Сетевой обработчик пакетов с удобным интерфейсом для обхода систем глубокого анализа пакетов (DPI)"
 URL="https://github.com/DanielLavrushin/b4"
 
 . $(dirname $0)/common.sh

@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Beyond Compare 5: Compare, sync, and merge files and folders for Linux from the official site"
+DESCRIPTION_ru="Beyond Compare 5: сравнение, синхронизация и объединение файлов и папок в Linux с официального сайта"
 URL="https://www.scootersoftware.com/"
 
 . $(dirname $0)/common.sh

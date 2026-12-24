@@ -4,6 +4,7 @@ PKGNAME=gigaideCE
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='GIGA IDE — IDE based on IDEA/PyCharm'
+DESCRIPTION_ru="GIGA IDE - IDE на основе IDEA/PyCharm"
 URL="https://gitverse.ru/features/gigaide/#desktop"
 
 . $(dirname $0)/common.sh

@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Remove all possible python2 packages"
+DESCRIPTION_ru="Удалить все возможные пакеты Python 2"
 
 . $(dirname $0)/common.sh
 

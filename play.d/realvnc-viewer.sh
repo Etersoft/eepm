@@ -4,6 +4,7 @@ PKGNAME=realvnc-vnc-viewer
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Real VNC Viewer from the official site"
+DESCRIPTION_ru="RealVNC Viewer с официального сайта"
 URL="https://www.realvnc.com/en/connect/download/viewer/"
 
 . $(dirname $0)/common.sh

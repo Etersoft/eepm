@@ -4,6 +4,7 @@ PKGNAME=qoder
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Agent Programming Platform for Real Software."
+DESCRIPTION_ru="Платформа агентного программирования для реальных программных продуктов"
 URL="https://qoder.com/"
 
 . $(dirname $0)/common.sh

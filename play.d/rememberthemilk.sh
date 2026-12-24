@@ -4,6 +4,7 @@ PKGNAME=rememberthemilk
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='The smart to-do app for busy people'
+DESCRIPTION_ru="Умное приложение для составления списков дел для занятых людей"
 URL="https://www.rememberthemilk.com/"
 
 . $(dirname $0)/common.sh

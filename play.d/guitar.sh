@@ -4,6 +4,7 @@ PKGNAME=guitar
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Guitar - Git GUI client"
+DESCRIPTION_ru="Guitar - графический Git-клиент"
 URL="https://github.com/soramimi/Guitar"
 
 . $(dirname $0)/common.sh

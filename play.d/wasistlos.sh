@@ -4,6 +4,7 @@ PKGNAME=wasistlos
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="WasIstLos - an unofficial WhatsApp desktop application"
+DESCRIPTION_ru="WasIstLos - неофициальное настольное приложение WhatsApp"
 URL="https://github.com/xeco23/WasIstLos"
 
 . $(dirname $0)/common.sh

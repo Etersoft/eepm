@@ -4,6 +4,7 @@ PKGNAME=da-desktop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="AbacusAI Desktop AI assistant"
+DESCRIPTION_ru="Настольный ИИ-ассистент AbacusAI"
 URL="https://github.com/abacusai/deepagent-releases"
 
 . $(dirname $0)/common.sh

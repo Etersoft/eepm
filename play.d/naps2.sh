@@ -4,6 +4,7 @@ PKGNAME=naps2
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Scan documents to PDF and more, as simply as possible."
+DESCRIPTION_ru="Сканирование документов в PDF и другие форматы максимально просто"
 URL="https://github.com/cyanfish/naps2/releases/"
 
 . $(dirname $0)/common.sh

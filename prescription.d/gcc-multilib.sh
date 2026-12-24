@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES='x86_64'
 DESCRIPTION="Install gcc with support for building 32-bit applications"
+DESCRIPTION_ru="Установить gcc с поддержкой сборки 32-битных приложений"
 
 . $(dirname $0)/common.sh
 

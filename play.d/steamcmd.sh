@@ -4,6 +4,7 @@ PKGNAME=steamcmd
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Steam console client for downloading game servers"
+DESCRIPTION_ru="Консольный клиент Steam для загрузки игровых серверов"
 URL="https://developer.valvesoftware.com/wiki/SteamCMD"
 
 . $(dirname $0)/common.sh

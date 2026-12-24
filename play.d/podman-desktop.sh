@@ -4,6 +4,7 @@ PKGNAME=podman-desktop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="is the best free and open source tool to work with Containers and Kubernetes for developers."
+DESCRIPTION_ru="Podman Desktop - лучший бесплатный инструмент с открытым исходным кодом для работы с контейнерами и Kubernetes"
 URL="https://podman-desktop.io/"
 
 . $(dirname $0)/common.sh

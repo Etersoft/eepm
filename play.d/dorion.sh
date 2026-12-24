@@ -4,6 +4,7 @@ PKGNAME=dorion
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Dorion - lightweight alternative Discord client"
+DESCRIPTION_ru="Dorion - лёгкий альтернативный клиент Discord"
 URL="https://github.com/SpikeHD/Dorion"
 
 . $(dirname $0)/common.sh

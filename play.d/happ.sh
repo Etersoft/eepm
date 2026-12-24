@@ -4,6 +4,7 @@ PKGNAME=happ
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Proxy utility with Xray core (VLESS, VMess, Trojan, Shadowsocks, Socks)"
+DESCRIPTION_ru="Прокси-утилита с ядром Xray (VLESS, VMess, Trojan, Shadowsocks, Socks)"
 URL="https://github.com/Happ-proxy/happ-desktop"
 
 . $(dirname $0)/common.sh

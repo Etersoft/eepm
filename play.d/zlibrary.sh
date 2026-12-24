@@ -4,6 +4,7 @@ PKGNAME=z-library
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Z-Library Desktop Launcher"
+DESCRIPTION_ru="Лаунчер Z-Library Desktop"
 URL="https://ru.wikipedia.org/wiki/Z-Library"
 
 . $(dirname $0)/common.sh

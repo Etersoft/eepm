@@ -6,6 +6,7 @@ PRODUCTALT="'' beta nightly"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Brave browser from the official site"
+DESCRIPTION_ru="Браузер Brave с официального сайта"
 
 . $(dirname $0)/common.sh
 

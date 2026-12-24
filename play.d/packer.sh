@@ -4,6 +4,7 @@ PKGNAME=packer
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="A tool for creating identical machine images for multiple platforms from a single source configuration"
+DESCRIPTION_ru="Инструмент создания одинаковых образов машин для нескольких платформ из одной конфигурации"
 URL="https://developer.hashicorp.com/packer"
 
 . $(dirname $0)/common.sh

@@ -3,6 +3,7 @@ PKGNAME=firefox-esr
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Firefox ESR - Fast and Private Web Browser"
+DESCRIPTION_ru="Firefox ESR - быстрый и приватный веб-браузер"
 URL="https://www.mozilla.org/en-US/firefox"
 
 . $(dirname $0)/common.sh

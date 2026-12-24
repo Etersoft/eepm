@@ -4,6 +4,7 @@ PKGNAME=android-sdk
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Android SDK Command-line Tools (sdkmanager, avdmanager) for SDK in ~/Android/Sdk'
+DESCRIPTION_ru="Android SDK Command-line Tools (sdkmanager, avdmanager) для SDK в каталоге ~/Android/Sdk"
 URL="https://developer.android.com/tools"
 
 . $(dirname $0)/common.sh

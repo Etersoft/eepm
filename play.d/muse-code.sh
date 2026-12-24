@@ -4,6 +4,7 @@ PKGNAME=muse-code
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Muse Code - AI coding agent from Meta"
+DESCRIPTION_ru="Muse Code - ИИ-агент для программирования от Meta"
 URL="https://dev.meta.ai/"
 
 . $(dirname $0)/common.sh

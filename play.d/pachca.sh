@@ -4,6 +4,7 @@ PKGNAME=pachca
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Pachca corporate messenger from the official site"
+DESCRIPTION_ru="Корпоративный мессенджер Пачка с официального сайта"
 URL="https://pachca.com/apps"
 
 . $(dirname $0)/common.sh

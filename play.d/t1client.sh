@@ -4,6 +4,7 @@ PKGNAME=t1client-standalone
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="DSSL Trassir Client"
+DESCRIPTION_ru="Клиент DSSL Trassir"
 URL="https://confluence.trassir.com/pages/viewpage.action?pageId=36865118"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=Trezor-Suite
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Management software for Trezor hardware cryptocurrency wallets"
+DESCRIPTION_ru="ПО для управления аппаратными криптовалютными кошельками Trezor"
 URL="https://github.com/trezor/trezor-suite/releases"
 
 . $(dirname $0)/common.sh

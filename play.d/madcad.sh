@@ -4,6 +4,7 @@ PKGNAME=uimadcad
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='uimadcad is a GUI (Graphical User Interface) meant to ease the use of pymadcad'
+DESCRIPTION_ru="uimadcad - графический интерфейс пользователя (GUI), упрощающий использование pymadcad"
 URL="https://madcad.netlify.app/uimadcad"
 
 . $(dirname $0)/common.sh

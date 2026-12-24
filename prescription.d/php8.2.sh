@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Install php8.2 (or upgrade from a previous version)"
+DESCRIPTION_ru="Установить PHP 8.2 (или обновить с предыдущей версии)"
 
 . $(dirname $0)/common.sh
 

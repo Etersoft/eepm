@@ -4,6 +4,7 @@ PKGNAME=jdownloader2
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Download management tool that makes downloading as easy and fast as it should be"
+DESCRIPTION_ru="Инструмент управления загрузками, делающий скачивание таким простым и быстрым, каким оно должно быть"
 URL="https://jdownloader.org/jdownloader2"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=nomachine
 SUPPORTEDARCHES="x86_64 x86"
 VERSION="$2"
 DESCRIPTION="NoMachine from the official site"
+DESCRIPTION_ru="NoMachine с официального сайта"
 URL="https://www.nomachine.com"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=pstube
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="PsTube (formerly FluTube) - Watch and download videos without ads. From the official site"
+DESCRIPTION_ru="PsTube (ранее FluTube) - просмотр и загрузка видео без рекламы. С официального сайта"
 URL="https://github.com/prateekmedia/pstube"
 
 . $(dirname $0)/common.sh

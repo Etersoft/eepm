@@ -4,6 +4,7 @@ PKGNAME=r7-office
 SKIPREPACK=1
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="R7 Office for Linux from the official site"
+DESCRIPTION_ru="R7 Office для Linux с официального сайта"
 URL="https://r7-office.ru/"
 
 . $(dirname $0)/common.sh

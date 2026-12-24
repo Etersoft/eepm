@@ -3,6 +3,7 @@
 PKGNAME=wine
 SUPPORTEDARCHES="x86_64 x86"
 DESCRIPTION='Wine 32/64 from the repo'
+DESCRIPTION_ru="Wine 32/64 из репозитория"
 VERSION="$2"
 TIPS="Run epm play wine=wine-vanilla to install wine-vanilla package"
 

@@ -4,6 +4,7 @@ PKGNAME=Joplin
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Joplin - an open source note taking and to-do application with synchronisation capabilities"
+DESCRIPTION_ru="Joplin - приложение с открытым исходным кодом для заметок и списков задач с синхронизацией"
 URL="https://joplinapp.org/"
 
 . $(dirname $0)/common.sh

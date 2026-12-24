@@ -4,6 +4,7 @@ PKGNAME=SMathStudioDesktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="SMath Studio from the official site"
+DESCRIPTION_ru="SMath Studio с официального сайта"
 URL="https://www.smath.com/ru-RU/"
 
 . $(dirname $0)/common.sh

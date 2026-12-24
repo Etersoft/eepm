@@ -4,6 +4,7 @@ PKGNAME=claude-desktop-wine
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Claude Desktop (Wine based)"
+DESCRIPTION_ru="Claude Desktop (на базе Wine)"
 URL="https://claude.com/download"
 
 . $(dirname $0)/common.sh

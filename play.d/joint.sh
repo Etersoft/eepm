@@ -4,6 +4,7 @@ PKGNAME=joint
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Joint (PRO32 Connect, Getscreen) - remote access to computers from the official site'
+DESCRIPTION_ru="Joint (PRO32 Connect, Getscreen) - удалённый доступ к компьютерам с официального сайта"
 URL="https://jointhub.ru/"
 
 . $(dirname $0)/common.sh

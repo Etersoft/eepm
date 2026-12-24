@@ -6,6 +6,7 @@ PRODUCTALT="'' beta"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Kubo - An IPFS implementation in Go from the official site"
+DESCRIPTION_ru="Kubo - реализация IPFS на Go с официального сайта"
 URL="https://github.com/ipfs/kubo"
 
 . $(dirname $0)/common.sh

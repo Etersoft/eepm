@@ -4,6 +4,7 @@ PKGNAME=waywallen-kde
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Waywallen desktop integration for KDE Plasma"
+DESCRIPTION_ru="Интеграция Waywallen с рабочим столом KDE Plasma"
 URL="https://github.com/waywallen/waywallen-display"
 
 . $(dirname $0)/common.sh

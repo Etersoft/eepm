@@ -4,6 +4,7 @@ PKGNAME=kimi-cli
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Kimi CLI - AI coding agent from Moonshot AI"
+DESCRIPTION_ru="Kimi CLI - ИИ-агент для программирования от Moonshot AI"
 URL="https://github.com/MoonshotAI/kimi-cli"
 
 . $(dirname $0)/common.sh

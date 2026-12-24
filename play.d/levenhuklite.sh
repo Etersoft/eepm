@@ -4,6 +4,7 @@ PKGNAME=LevenhukLite
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="LevenhukLite microscope"
+DESCRIPTION_ru="Микроскоп LevenhukLite"
 URL="https://www.levenhuk.ru/"
 
 . $(dirname $0)/common.sh

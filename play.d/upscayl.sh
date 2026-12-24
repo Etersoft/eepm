@@ -4,6 +4,7 @@ PKGNAME=upscayl
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Free and Open Source AI Image Upscaler'
+DESCRIPTION_ru="Бесплатное ИИ-приложение для увеличения изображений с открытым исходным кодом"
 URL="https://github.com/upscayl/upscayl"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=virtualhere
 SUPPORTEDARCHES="x86_64 armhf mips mipsel aarch64 x86"
 VERSION="$2"
 DESCRIPTION='Generic VirtualHere USB Server from the official site'
+DESCRIPTION_ru="Универсальный сервер VirtualHere USB с официального сайта"
 URL="https://www.virtualhere.com/"
 
 . $(dirname $0)/common.sh

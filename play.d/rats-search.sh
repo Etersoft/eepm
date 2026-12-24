@@ -4,6 +4,7 @@ PKGNAME=rats-search
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='A BitTorrent search program for desktop and web'
+DESCRIPTION_ru="Поисковая программа BitTorrent для компьютера и веба"
 URL="https://github.com/librats/rats-search"
 
 . $(dirname $0)/common.sh

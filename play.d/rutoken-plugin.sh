@@ -4,6 +4,7 @@ PKGNAME=rutokenplugin
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Rutoken Plugin (digital signature in browsers) from the official site"
+DESCRIPTION_ru="Rutoken Plugin (электронная подпись в браузерах) с официального сайта"
 URL="https://www.rutoken.ru/products/all/rutoken-plugin/"
 
 . $(dirname $0)/common.sh

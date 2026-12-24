@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Penetration testing framework from Rapid7"
+DESCRIPTION_ru="Фреймворк тестирования на проникновение от Rapid7"
 URL="https://www.metasploit.com/"
 
 . $(dirname $0)/common.sh

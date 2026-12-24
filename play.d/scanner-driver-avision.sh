@@ -4,6 +4,7 @@ PKGNAME=scanner-driver-avision
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Avision Scanner Driver"
+DESCRIPTION_ru="Драйвер сканера Avision"
 URL="https://www.avision.com/"
 
 . $(dirname $0)/common.sh

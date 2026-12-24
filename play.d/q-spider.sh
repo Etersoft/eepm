@@ -4,6 +4,7 @@ PKGNAME=q-spider
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='A player that allows you to run QSP games in your browser.'
+DESCRIPTION_ru="Плеер, который позволяет запускать игры QSP в браузере."
 URL="https://github.com/QSPFoundation/qspider/releases"
 
 . $(dirname $0)/common.sh

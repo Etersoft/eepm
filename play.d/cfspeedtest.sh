@@ -4,6 +4,7 @@ PKGNAME=cfspeedtest
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="cfspeedtest - unofficial CLI for speed.cloudflare.com"
+DESCRIPTION_ru="cfspeedtest - неофициальный CLI для speed.cloudflare.com"
 URL="https://github.com/code-inflation/cfspeedtest"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=devilutionx
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='DevilutionX - Diablo and Hellfire for modern systems (game data from GOG or original CD required)'
+DESCRIPTION_ru="DevilutionX - Diablo и Hellfire для современных систем (требуются игровые данные GOG или оригинальный компакт-диск)"
 URL="https://github.com/diasurgical/DevilutionX"
 
 . $(dirname $0)/common.sh

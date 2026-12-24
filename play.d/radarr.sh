@@ -4,6 +4,7 @@ PKGNAME=radarr
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Radarr movie library manager"
+DESCRIPTION_ru="Radarr - менеджер библиотеки фильмов"
 URL="https://github.com/Radarr/Radarr"
 
 . $(dirname $0)/common.sh

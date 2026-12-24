@@ -4,6 +4,7 @@ PKGNAME=AppFlowy
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="AppFlowy - an open source Notion alternative"
+DESCRIPTION_ru="AppFlowy - открытая альтернатива Notion"
 URL="https://www.appflowy.io/"
 
 . $(dirname $0)/common.sh

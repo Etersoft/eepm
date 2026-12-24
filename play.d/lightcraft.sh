@@ -4,6 +4,7 @@ PKGNAME=lightcraft
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Non-destructive photo editor'
+DESCRIPTION_ru="Редактор фотографий без разрушения оригинала"
 URL="https://github.com/storytold/lightcraft"
 
 . $(dirname $0)/common.sh

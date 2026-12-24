@@ -4,6 +4,7 @@ PKGNAME=openvpn
 SKIPREPACK=1
 SUPPORTEDARCHES="x86_64 aarch64"
 DESCRIPTION="OpenVPN - open source VPN daemon from the official repo"
+DESCRIPTION_ru="OpenVPN - VPN-демон с открытым исходным кодом из официального репозитория"
 URL="https://openvpn.net/"
 
 . $(dirname $0)/common.sh

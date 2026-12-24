@@ -4,6 +4,7 @@ PKGNAME=figma-linux-next
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Figma Linux Next - an unofficial Electron-based Figma desktop app for Linux"
+DESCRIPTION_ru="Figma Linux Next - неофициальное настольное приложение Figma на Electron для Linux"
 URL="https://github.com/arximus88/figma-linux-next"
 
 . $(dirname $0)/common.sh

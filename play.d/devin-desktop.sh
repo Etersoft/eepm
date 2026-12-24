@@ -4,6 +4,7 @@ PKGNAME=devin-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Devin Desktop — AI-powered code editor"
+DESCRIPTION_ru="Devin Desktop - редактор кода с ИИ"
 URL="https://devin.ai"
 
 . $(dirname $0)/common.sh

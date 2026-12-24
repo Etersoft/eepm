@@ -4,6 +4,7 @@ PKGNAME=android-studio
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='The official Android IDE'
+DESCRIPTION_ru="Официальная IDE для разработки под Android"
 URL="https://developer.android.com/studio"
 
 . $(dirname $0)/common.sh

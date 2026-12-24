@@ -3,6 +3,7 @@
 PKGNAME=nagstamon
 VERSION="$2"
 DESCRIPTION="Desktop status monitor for Nagios, Icinga, Zabbix and other monitoring systems"
+DESCRIPTION_ru="Настольный монитор состояния Nagios, Icinga, Zabbix и других систем мониторинга"
 URL="https://nagstamon.de/"
 
 . $(dirname $0)/common.sh

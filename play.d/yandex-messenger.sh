@@ -4,6 +4,7 @@ PKGNAME=yandex-messenger
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Yandex Messenger (Wine) from the official site"
+DESCRIPTION_ru="Яндекс Мессенджер (Wine) с официального сайта"
 URL="https://360.yandex.ru/business/messenger/"
 
 . $(dirname $0)/common.sh

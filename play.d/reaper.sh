@@ -4,6 +4,7 @@ PKGNAME=reaper
 SUPPORTEDARCHES="x86_64 x86 armhf aarch64"
 VERSION="$2"
 DESCRIPTION='REAPER is a complete digital audio production application for computers, offering a full multitrack audio and MIDI recording, editing, processing, mixing and mastering toolset.'
+DESCRIPTION_ru="REAPER - полноценное приложение для производства цифрового аудио на компьютерах, предлагающее полный набор инструментов для многодорожечной записи аудио и MIDI, редактирования, обработки, сведения и мастеринга"
 URL="https://www.reaper.fm/index.php"
 
 . $(dirname $0)/common.sh

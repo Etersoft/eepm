@@ -4,6 +4,7 @@ PKGNAME=amnezia-vpn
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="AmneziaVPN client for self-hosted VPN (from the official site)"
+DESCRIPTION_ru="Клиент AmneziaVPN для собственного VPN-сервера с официального сайта"
 URL="https://github.com/amnezia-vpn/amnezia-client"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=vk-calls
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="VK Calls for Linux from the official site"
+DESCRIPTION_ru="VK Calls для Linux с официального сайта"
 URL="https://calls.vk.com/"
 
 . $(dirname $0)/common.sh

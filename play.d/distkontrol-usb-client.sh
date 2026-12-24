@@ -4,6 +4,7 @@ PKGNAME=distkontrol-usb-client
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="DistKontrolUSB Client (use USB devices over a network) from the official site"
+DESCRIPTION_ru="Клиент DistKontrolUSB (использование USB-устройств по сети) с официального сайта"
 URL="https://www.distkontrol.com/"
 TIPS="Run 'sudo dkclt64' to use the GUI client (it needs root permissions), or run 'serv distkontrol-usb-client on' to start the console client as a service and control it with 'dkclient -t \"HELP\"'."
 

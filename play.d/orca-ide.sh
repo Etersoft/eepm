@@ -4,6 +4,7 @@ PKGNAME=orca-ide
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Orca - IDE for running multiple AI coding agents in parallel'
+DESCRIPTION_ru="Orca - IDE для параллельного запуска нескольких ИИ-агентов программирования"
 URL="https://github.com/stablyai/orca"
 
 . "$(dirname $0)/common.sh"

@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Stream Tube - a native YouTube client with SponsorBlock and libmpv playback"
+DESCRIPTION_ru="Stream Tube - нативный клиент YouTube с SponsorBlock и воспроизведением через libmpv"
 URL="https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop"
 
 . $(dirname $0)/common.sh

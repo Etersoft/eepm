@@ -4,6 +4,7 @@ PKGNAME=gigacode-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='GigaCode Desktop — AI assistant for development and office tasks'
+DESCRIPTION_ru="GigaCode Desktop - ИИ-ассистент для разработки и офисных задач"
 URL="https://gigacode.ru/"
 
 . "$(dirname "$0")/common.sh"

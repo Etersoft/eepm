@@ -3,6 +3,7 @@
 PKGNAME=hytale-launcher
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="Hytale Launcher (Native Linux, Self-Updating)"
+DESCRIPTION_ru="Hytale Launcher (нативный для Linux, с самообновлением)"
 URL="https://hytale.com"
 
 . $(dirname $0)/common.sh

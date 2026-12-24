@@ -4,6 +4,7 @@ PKGNAME=portproton
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='PortProton (from the repository if the package is there, or from the official site)'
+DESCRIPTION_ru="PortProton (из репозитория, если пакет там доступен, или с официального сайта)"
 URL="https://github.com/Castro-Fidel/PortProton_dpkg/releases"
 
 # ALT hack

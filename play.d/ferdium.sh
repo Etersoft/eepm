@@ -4,6 +4,7 @@ PKGNAME=ferdium
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Ferdium helps you organize how you use your favourite apps"
+DESCRIPTION_ru="Ferdium помогает организовать работу с любимыми приложениями"
 URL="https://ferdium.org/"
 . $(dirname $0)/common.sh
 

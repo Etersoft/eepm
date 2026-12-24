@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES='x86_64'
 DESCRIPTION="Remove all 32 bit packages from 64 bit system"
+DESCRIPTION_ru="Удалить все 32-битные пакеты из 64-битной системы"
 
 . $(dirname $0)/common.sh
 

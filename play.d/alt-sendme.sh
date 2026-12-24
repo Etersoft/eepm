@@ -4,6 +4,7 @@ PKGNAME=alt-sendme
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Frictionless, real-time file transfer tool"
+DESCRIPTION_ru="Инструмент для беспрепятственной передачи файлов в реальном времени"
 URL=" https://github.com/tonyantony300/alt-sendme "
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=tabby-terminal
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION='A terminal for a more modern age'
+DESCRIPTION_ru="Терминал для современной эпохи"
 URL="https://github.com/Eugeny/tabby"
 
 . $(dirname $0)/common.sh

@@ -9,6 +9,7 @@ SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Kaspersky Endpoint Security for Linux from the official site"
+DESCRIPTION_ru="Kaspersky Endpoint Security для Linux с официального сайта"
 URL="https://www.kaspersky.ru/small-to-medium-business-security/downloads/endpoint"
 TIPS="Kaspersky Endpoint Security for Linux requires a commercial license (activation code or key file).
 After install configure it interactively:

@@ -4,6 +4,7 @@ PKGNAME=yandex-document
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Yandex 360 desktop office suite for editing documents and spreadsheets offline"
+DESCRIPTION_ru="Настольный офисный пакет Яндекс 360 для редактирования документов и таблиц без подключения к сети"
 URL="https://360.yandex.ru/documents/desktop/"
 
 . $(dirname $0)/common.sh

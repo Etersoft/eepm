@@ -4,6 +4,7 @@ PKGNAME=claude-desktop
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Claude Desktop native client from the official site'
+DESCRIPTION_ru="Нативный настольный клиент Claude с официального сайта"
 URL="https://claude.ai/download"
 
 . $(dirname $0)/common.sh

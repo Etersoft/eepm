@@ -4,6 +4,7 @@ PKGNAME=Cherry-Studio
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Cherry Studio - AI productivity studio with smart chat, autonomous agents, and 300+ assistants"
+DESCRIPTION_ru="Cherry Studio - ИИ-студия для продуктивной работы с умным чатом, автономными агентами и более чем 300 ассистентами"
 URL="https://github.com/CherryHQ/cherry-studio"
 
 . $(dirname $0)/common.sh

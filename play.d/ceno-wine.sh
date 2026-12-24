@@ -4,6 +4,7 @@ PKGNAME=ceno-wine
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Ceno Browser - censorship-resistant web browser (Windows version via Wine)"
+DESCRIPTION_ru="Ceno Browser - браузер с устойчивостью к цензуре (версия для Windows через Wine)"
 URL="https://ceno.app/download/"
 
 . $(dirname $0)/common.sh

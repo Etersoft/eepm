@@ -4,6 +4,7 @@ PKGNAME=opera-gx-stable
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Opera GX gaming browser from the official site"
+DESCRIPTION_ru="Игровой браузер Opera GX с официального сайта"
 URL="https://www.opera.com/gx"
 
 . $(dirname $0)/common.sh

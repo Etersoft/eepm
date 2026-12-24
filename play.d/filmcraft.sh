@@ -4,6 +4,7 @@ PKGNAME=filmcraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Non-linear video editor'
+DESCRIPTION_ru="Видеоредактор с нелинейным монтажом"
 URL="https://github.com/storytold/filmcraft"
 
 . $(dirname $0)/common.sh

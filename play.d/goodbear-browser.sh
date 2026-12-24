@@ -4,6 +4,7 @@ PKGNAME=goodbear-browser
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Good Bear - Firefox based browser with Russian Ministry of Digital Development certificates support"
+DESCRIPTION_ru="Good Bear - браузер на основе Firefox с поддержкой сертификатов Минцифры России"
 URL="https://github.com/Goudron/good-bear"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=horizon-launcher
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Horizon launcher for Minecraft: Java Edition rewritten in Rust"
+DESCRIPTION_ru="Лаунчер Horizon для Minecraft: Java Edition, переписанный на Rust"
 URL="https://github.com/horizon-rust/horizon"
 
 . $(dirname $0)/common.sh

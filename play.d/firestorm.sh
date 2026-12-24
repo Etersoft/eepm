@@ -4,6 +4,7 @@ PKGNAME=firestorm
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Firestorm Second Life viewer'
+DESCRIPTION_ru="Просмотрщик Second Life Firestorm"
 URL="https://www.firestormviewer.org/"
 
 . $(dirname $0)/common.sh

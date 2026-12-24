@@ -4,6 +4,7 @@ PKGNAME=smart-product-drivers
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="SMART Product Drivers for SMART Board interactive whiteboards"
+DESCRIPTION_ru="Драйверы SMART Product для интерактивных досок SMART Board"
 URL="https://support.smarttech.com/docs/software/notebook/notebook-11/en/notebook-11-downloads/11-1sp3.cshtml"
 
 . $(dirname $0)/common.sh

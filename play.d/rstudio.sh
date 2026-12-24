@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION='RStudio from the official site'
+DESCRIPTION_ru="RStudio с официального сайта"
 URL="https://posit.co/"
 
 . $(dirname $0)/common.sh

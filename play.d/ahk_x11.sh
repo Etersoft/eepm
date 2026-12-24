@@ -4,6 +4,7 @@ PKGNAME=ahk_x11
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='AutoHotkey for Linux (X11-based systems)'
+DESCRIPTION_ru="AutoHotkey для Linux (системы на базе X11)"
 URL="https://github.com/phil294/AHK_X11"
 
 . $(dirname $0)/common.sh

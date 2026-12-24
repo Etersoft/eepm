@@ -4,6 +4,7 @@ PKGNAME=notecraft
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Local-first note-taking app with canvas pages and OneNote import"
+DESCRIPTION_ru="Локальное приложение для заметок с холстами и импортом из OneNote"
 URL="https://github.com/AlienTechSoftware/notecraft"
 
 . $(dirname "$0")/common.sh

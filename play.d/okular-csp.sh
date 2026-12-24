@@ -11,6 +11,7 @@ SKIPREPACK=1
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Okular GOST (free version) with CryptoPro support from the official site"
+DESCRIPTION_ru="Okular GOST (бесплатная версия) с поддержкой КриптоПро с официального сайта"
 URL="https://packages.lab50.net"
 REPOURL="https://packages.lab50.net"
 

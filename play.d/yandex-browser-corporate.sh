@@ -4,6 +4,7 @@ PKGNAME=yandex-browser-corporate
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Yandex Browser Corporate from the official site"
+DESCRIPTION_ru="Яндекс Браузер Корпоративный с официального сайта"
 URL="https://browser.yandex.ru/corp/"
 
 . $(dirname $0)/common.sh

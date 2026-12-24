@@ -4,6 +4,7 @@ PKGNAME=ElegooSlicer
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='ElegooSlicer is an open source slicer for FDM printers (OrcaSlicer fork)'
+DESCRIPTION_ru="ElegooSlicer - открытый 3D-слайсер для FDM-принтеров (форк OrcaSlicer)"
 URL="https://github.com/ELEGOO-3D/ElegooSlicer"
 
 . $(dirname $0)/common.sh

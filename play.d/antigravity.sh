@@ -4,6 +4,7 @@ PKGNAME=antigravity
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="An agentic development platform from Google, evolving the IDE into the agent-first era"
+DESCRIPTION_ru="Платформа разработки с ИИ-агентами от Google, которая переводит IDE в эпоху, где главную роль играют агенты"
 URL="https://antigravity.google"
 
 . $(dirname $0)/common.sh

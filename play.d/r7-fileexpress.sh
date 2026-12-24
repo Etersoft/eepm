@@ -4,6 +4,7 @@ PKGNAME=r7fe
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="R7 File-Express (R7-Disk desktop client) from the official site"
+DESCRIPTION_ru="R7 File-Express (настольный клиент R7-Диск) с официального сайта"
 URL="https://support.r7-office.ru/download/file-express/"
 
 . $(dirname $0)/common.sh

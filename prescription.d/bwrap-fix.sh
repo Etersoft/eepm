@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Enable unprivileged bubblewrap mode"
+DESCRIPTION_ru="Включить непривилегированный режим bubblewrap"
 
 . $(dirname $0)/common.sh
 

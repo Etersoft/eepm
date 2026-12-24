@@ -3,6 +3,7 @@ PKGNAME=waterfox
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Fast and Private Web Browser"
+DESCRIPTION_ru="Быстрый и приватный веб-браузер"
 URL="https://www.waterfox.net/"
 
 . $(dirname $0)/common.sh

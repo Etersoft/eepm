@@ -4,6 +4,7 @@ PKGNAME=rtcontrolcenter
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="Rutoken Control Center (Rutoken devices management) from the official site"
+DESCRIPTION_ru="Rutoken Control Center (управление устройствами Rutoken) с официального сайта"
 URL="https://www.rutoken.ru/support/download/rutoken-control-center/"
 
 . $(dirname $0)/common.sh

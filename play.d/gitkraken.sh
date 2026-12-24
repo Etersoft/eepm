@@ -4,6 +4,7 @@ PKGNAME=gitkraken
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="GitKraken Client from the official site"
+DESCRIPTION_ru="GitKraken Client с официального сайта"
 URL="https://www.gitkraken.com/"
 
 . $(dirname $0)/common.sh

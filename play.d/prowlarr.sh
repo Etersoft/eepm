@@ -4,6 +4,7 @@ PKGNAME=prowlarr
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Prowlarr indexer manager for Sonarr/Radarr/Lidarr"
+DESCRIPTION_ru="Prowlarr - менеджер индексаторов для Sonarr, Radarr и Lidarr"
 URL="https://github.com/Prowlarr/Prowlarr"
 
 . $(dirname $0)/common.sh

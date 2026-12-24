@@ -4,6 +4,7 @@ PKGNAME=yucca
 SUPPORTEDARCHES="x86_64 armhf aarch64"
 VERSION="$2"
 DESCRIPTION="Simple solution for video surveillance"
+DESCRIPTION_ru="Простое решение для видеонаблюдения"
 URL="https://yucca.app/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=mssql-server-fts
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="MS SQL Server Full Text Search"
+DESCRIPTION_ru="Полнотекстовый поиск MS SQL Server"
 URL="https://packages.microsoft.com/"
 
 . $(dirname $0)/common.sh

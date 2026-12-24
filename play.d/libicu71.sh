@@ -4,6 +4,7 @@ PKGNAME=libicu71
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='ICU 71.1 runtime libraries (libicudata/libicui18n/libicuuc .so.71) for apps built against RED OS 8 / Fedora 37'
+DESCRIPTION_ru="Библиотеки времени выполнения ICU 71.1 (libicudata/libicui18n/libicuuc .so.71) для приложений, собранных для RED OS 8 и Fedora 37"
 
 . $(dirname $0)/common.sh
 

@@ -4,6 +4,7 @@ PKGNAME=ClipGrab
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="ClipGrab - A friendly downloader for YouTube and other sites from the official site"
+DESCRIPTION_ru="ClipGrab - удобный загрузчик видео с YouTube и других сайтов с официального сайта"
 URL="https://clipgrab.org/"
 
 . $(dirname $0)/common.sh

@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="AnyDesk from the official site"
+DESCRIPTION_ru="AnyDesk с официального сайта"
 URL="https://anydesk.com/en/downloads/linux"
 
 . $(dirname $0)/common.sh

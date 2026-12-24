@@ -5,6 +5,7 @@ PRODUCTALT="25 21 17 11 8 27"
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='BellSoft Liberica JDK Full (OpenJDK build with JavaFX) from the official site'
+DESCRIPTION_ru="BellSoft Liberica JDK Full (сборка OpenJDK с JavaFX) с официального сайта"
 URL="https://github.com/bell-sw/Liberica/"
 TIPS="Run 'epm play liberica-jdk=<25|21|17|11|8|27>' to install the selected Java version (25 LTS by default). Set JAVA_HOME=/usr/lib/jvm/liberica-jdk-<version> if needed."
 

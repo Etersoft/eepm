@@ -4,6 +4,7 @@ PKGNAME=mimo-code
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION="MiMo Code: AI coding agent for the terminal by Xiaomi"
+DESCRIPTION_ru="MiMo Code: ИИ-агент для программирования в терминале от Xiaomi"
 URL="https://github.com/XiaomiMiMo/MiMo-Code"
 
 . $(dirname $0)/common.sh

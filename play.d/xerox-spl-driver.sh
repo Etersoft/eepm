@@ -4,6 +4,7 @@ PKGNAME=xerox-spl-driver
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Xerox SPL Linux Driver for printers and scanners"
+DESCRIPTION_ru="Драйвер Xerox SPL для принтеров и сканеров Linux"
 URL="https://www.support.xerox.com"
 
 . $(dirname $0)/common.sh

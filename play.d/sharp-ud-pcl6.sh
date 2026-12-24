@@ -4,6 +4,7 @@ PKGNAME=sharp-ud-pcl6
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Sharp Universal PCL6 printer driver for Linux"
+DESCRIPTION_ru="Универсальный драйвер принтера Sharp PCL6 для Linux"
 URL="https://sharpone.sharp.co.uk/"
 
 . $(dirname $0)/common.sh

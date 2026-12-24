@@ -4,6 +4,7 @@ PKGNAME=artipic
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Artipic Photo Editor (raster graphics editor) from the official site"
+DESCRIPTION_ru="Artipic Photo Editor (редактор растровой графики) с официального сайта"
 URL="https://www.artipic.ru/"
 
 . $(dirname $0)/common.sh

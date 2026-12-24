@@ -4,6 +4,7 @@ PKGNAME=katusha-m247-ps
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Linux Print Driver for katusha m247 Printer"
+DESCRIPTION_ru="Драйвер печати Linux для принтера Katusha M247"
 URL="https://katusha-it.ru/downloads"
 
 . $(dirname $0)/common.sh

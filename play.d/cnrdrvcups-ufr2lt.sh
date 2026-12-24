@@ -4,6 +4,7 @@ PKGNAME=cnrdrvcups-ufr2lt-uk
 SUPPORTEDARCHES="x86_64 x86 aarch64"
 VERSION="$2"
 DESCRIPTION="Canon UFR II LT Printer Driver for Linux from the official site"
+DESCRIPTION_ru="Драйвер принтера Canon UFR II LT для Linux с официального сайта"
 URL="https://www.canon-europe.com/support/consumer/products/printers/"
 
 . $(dirname $0)/common.sh

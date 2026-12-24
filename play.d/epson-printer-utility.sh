@@ -4,6 +4,7 @@ PKGNAME=epson-printer-utility
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Epson Printer Utility - Linux Epson Printer Utility from the official site"
+DESCRIPTION_ru="Epson Printer Utility - утилита для принтеров Epson в Linux с официального сайта"
 URL="https://support.epson.net/linux/Printer/LSB_distribution_pages/en/utility.php"
 
 . $(dirname $0)/common.sh

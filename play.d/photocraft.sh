@@ -4,6 +4,7 @@ PKGNAME=photocraft
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION='Photo editor'
+DESCRIPTION_ru="Редактор фотографий"
 URL="https://github.com/storytold/photocraft"
 
 . $(dirname $0)/common.sh

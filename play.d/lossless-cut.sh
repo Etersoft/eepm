@@ -4,6 +4,7 @@ PKGNAME=lossless-cut
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION='The swiss army knife of lossless video/audio editing'
+DESCRIPTION_ru="Швейцарский армейский нож для редактирования видео и аудио без потерь"
 URL="https://github.com/mifi/lossless-cut"
 
 . $(dirname $0)/common.sh

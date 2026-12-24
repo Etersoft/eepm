@@ -5,6 +5,7 @@ VERSION="$2"
 RELEASE="$3"
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="TIM CREDO VIEWER (free viewer for CREDO projects) from the official site"
+DESCRIPTION_ru="TIM CREDO VIEWER (бесплатная программа просмотра проектов CREDO) с официального сайта"
 URL="https://credo-dialogue.ru/produkty/tim-kredo-viewer.html"
 
 . $(dirname $0)/common.sh

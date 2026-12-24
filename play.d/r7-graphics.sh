@@ -4,6 +4,7 @@ PKGNAME=r7draw-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="R7 Graphics (R7-Grafika) diagram editor from the official site"
+DESCRIPTION_ru="R7 Graphics (R7-Графика) - редактор диаграмм с официального сайта"
 URL="https://support.r7-office.ru/download/grafika-desktop/"
 TIPS="R7 Graphics asks for a license file on the first run (Choose license); without it the application closes."
 

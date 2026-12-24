@@ -4,6 +4,7 @@ PKGNAME=Heroic
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Is an Open Source Game Launcher for Linux. It supports launching games from the Epic Games Store, GOG Games and Amazon Games'
+DESCRIPTION_ru="Игровой лаунчер для GOG, Amazon и Epic Games для Linux, Windows и macOS"
 URL="https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher"
 
 . $(dirname $0)/common.sh

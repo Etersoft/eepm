@@ -4,6 +4,7 @@ PKGNAME=unreal-engine
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Unreal Engine (stub for epm pack)"
+DESCRIPTION_ru="Unreal Engine (заглушка для epm pack)"
 URL="https://www.unrealengine.com/"
 
 . $(dirname $0)/common.sh

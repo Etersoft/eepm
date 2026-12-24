@@ -4,6 +4,7 @@ PKGNAME=ocenaudio
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Easy, fast and powerful audio editor"
+DESCRIPTION_ru="Простой, быстрый и мощный аудиоредактор"
 URL="https://www.ocenaudio.com/"
 
 . $(dirname $0)/common.sh

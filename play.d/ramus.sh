@@ -3,6 +3,7 @@
 PKGNAME=ramus
 SUPPORTEDARCHES=""
 DESCRIPTION="Java-based IDEF0 & DFD Modeler"
+DESCRIPTION_ru="Средство моделирования IDEF0 и DFD на Java"
 URL="https://github.com/Vitaliy-Yakovchuk/ramus"
 
 . $(dirname $0)/common.sh

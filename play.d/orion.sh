@@ -4,6 +4,7 @@ PKGNAME=orion
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Orion Web Browser by DoublOne Studios (Linux beta, WebKitGTK/GTK4)'
+DESCRIPTION_ru="Orion Web Browser от DoublOne Studios (бета-версия для Linux, WebKitGTK/GTK4)"
 URL="https://github.com/DoublOne-Studios/orion-linux"
 
 . $(dirname $0)/common.sh

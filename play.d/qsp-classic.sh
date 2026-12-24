@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION='Classic QSP player'
+DESCRIPTION_ru="Классический плеер QSP"
 URL="https://github.com/QSPFoundation/qspgui/releases"
 
 . $(dirname $0)/common.sh

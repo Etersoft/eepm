@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES=''
 DESCRIPTION="Switch to using PipeWire"
+DESCRIPTION_ru="Переключиться на использование PipeWire"
 [ "$1" != "--run" ] && echo "Switch to using Pipeware" && exit
 
 . $(dirname $0)/common.sh

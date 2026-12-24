@@ -4,6 +4,7 @@ PKGNAME=element-desktop
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A feature-rich client for Matrix.org"
+DESCRIPTION_ru="Функциональный клиент для Matrix.org"
 URL="https://element.io/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=pantum-r
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="CUPS and SANE drivers for new Pantum series (cm2100, kanas_r, mx910de_r)"
+DESCRIPTION_ru="Драйверы CUPS и SANE для новых серий Pantum (cm2100, kanas_r, mx910de_r)"
 URL="https://www.pantum.ru/service-and-support/driver/"
 
 . $(dirname $0)/common.sh

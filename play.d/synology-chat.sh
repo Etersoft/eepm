@@ -4,6 +4,7 @@ PKGNAME=synology-chat
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Synology Chat Client from the official site'
+DESCRIPTION_ru="Клиент Synology Chat с официального сайта"
 URL="https://synology.com"
 
 . $(dirname $0)/common.sh

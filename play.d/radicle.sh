@@ -4,6 +4,7 @@ PKGNAME=radicle
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Radicle is a sovereign code forge built on Git.'
+DESCRIPTION_ru="Radicle - суверенная платформа для совместной разработки кода на Git"
 URL="https://radicle.xyz/"
 
 . $(dirname $0)/common.sh

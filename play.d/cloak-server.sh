@@ -4,6 +4,7 @@ PKGNAME=cloak-server
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="Cloak server - a censorship circumvention tool to evade deep packet inspection"
+DESCRIPTION_ru="Сервер Cloak - средство обхода цензуры для противодействия глубокому анализу пакетов"
 URL="https://github.com/cbeuw/Cloak"
 
 . $(dirname $0)/common.sh

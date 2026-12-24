@@ -5,6 +5,7 @@ SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 RELEASE="$3"
 DESCRIPTION="Microsoft PowerShell from the official site"
+DESCRIPTION_ru="Microsoft PowerShell с официального сайта"
 URL="https://github.com/PowerShell/PowerShell"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=rocketchat
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Rocket.Chat Linux Desktop Client from the official site'
+DESCRIPTION_ru="Настольный клиент Rocket.Chat для Linux с официального сайта"
 URL="https://github.com/RocketChat/Rocket.Chat.Electron"
 
 . $(dirname $0)/common.sh

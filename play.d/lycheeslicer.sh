@@ -4,6 +4,7 @@ PKGNAME=lycheeslicer
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Lychee Slicer - A powerful and versatile Slicer for Resin and Filament 3D Printers from the official site"
+DESCRIPTION_ru="Lychee Slicer - мощный и универсальный слайсер для фотополимерных и FDM-3D-принтеров с официального сайта"
 URL="https://mango3d.io/downloads/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME="activinspire activinspire-help-ru activresources-core-ru"
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Promethean ActivInspire - software for ActivBoard and ActivPanel interactive whiteboards"
+DESCRIPTION_ru="Promethean ActivInspire - ПО для интерактивных досок ActivBoard и ActivPanel"
 URL="https://support.prometheanworld.com/product/activinspire"
 
 . $(dirname $0)/common.sh

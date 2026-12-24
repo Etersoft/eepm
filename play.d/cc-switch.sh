@@ -4,6 +4,7 @@ PKGNAME=cc-switch
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='CC-Switch — All-in-One assistant for Claude Code, Codex and Gemini CLI'
+DESCRIPTION_ru="CC-Switch - универсальный помощник для Claude Code, Codex и Gemini CLI"
 URL="https://github.com/farion1231/cc-switch"
 
 . $(dirname $0)/common.sh

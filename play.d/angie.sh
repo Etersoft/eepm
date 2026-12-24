@@ -4,6 +4,7 @@ PKGNAME=angie
 SKIPREPACK=1
 SUPPORTEDARCHES="x86_64 aarch64"
 DESCRIPTION="ANGIE (a web server, that was forked from nginx) from the official site"
+DESCRIPTION_ru="ANGIE - веб-сервер, ответвлённый от nginx, с официального сайта"
 URL="https://angie.software/"
 
 . $(dirname $0)/common.sh

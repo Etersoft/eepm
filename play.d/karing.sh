@@ -4,6 +4,7 @@ PKGNAME=karing
 VERSION="$2"
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="Simple & Powerful proxy utility - singbox GUI based on flutter"
+DESCRIPTION_ru="Простая и мощная прокси-утилита - GUI для sing-box на Flutter"
 URL="https://karing.app/"
 
 . $(dirname $0)/common.sh

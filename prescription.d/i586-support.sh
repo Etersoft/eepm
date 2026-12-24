@@ -2,6 +2,7 @@
 
 SUPPORTEDARCHES='x86_64'
 DESCRIPTION="Add 32 bit support on 64 bit system"
+DESCRIPTION_ru="Добавить поддержку 32-битных приложений в 64-битной системе"
 
 . $(dirname $0)/common.sh
 

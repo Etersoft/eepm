@@ -4,6 +4,7 @@ PKGNAME=mssql-server
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="MS SQL Server from the official site"
+DESCRIPTION_ru="MS SQL Server с официального сайта"
 URL="https://packages.microsoft.com/"
 TIPS="Run 'epm play mssql-server=2022' to install other year (2017, 2019, 2022, 2025, preview)."
 

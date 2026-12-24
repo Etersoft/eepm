@@ -4,6 +4,7 @@ PKGNAME=sing-box
 SUPPORTEDARCHES="x86_64 aarch64 armhf"
 VERSION="$2"
 DESCRIPTION="The universal proxy platform (sing-box)"
+DESCRIPTION_ru="Универсальная прокси-платформа sing-box"
 URL="https://github.com/SagerNet/sing-box"
 
 . $(dirname $0)/common.sh

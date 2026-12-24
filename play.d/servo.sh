@@ -4,6 +4,7 @@ PKGNAME=servo
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='A prototype web browser engine written in the Rust language'
+DESCRIPTION_ru="Прототип движка веб-браузера, написанный на Rust"
 URL="https://servo.org"
 
 . $(dirname $0)/common.sh

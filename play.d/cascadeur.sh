@@ -4,6 +4,7 @@ PKGNAME=cascadeur
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Cascadeur - a physics‑based 3D animation software"
+DESCRIPTION_ru="Cascadeur - ПО для физически достоверной 3D-анимации"
 URL="https://cascadeur.com/download"
 
 . $(dirname $0)/common.sh

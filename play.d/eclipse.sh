@@ -5,6 +5,7 @@ PRODUCTALT="java jee cpp embedcpp php modeling rcp dsl scout committers"
 SUPPORTEDARCHES="x86_64 aarch64 riscv64"
 VERSION="$2"
 DESCRIPTION="Eclipse IDE from the official site"
+DESCRIPTION_ru="Eclipse IDE с официального сайта"
 URL="https://eclipseide.org/"
 TIPS="Run 'epm play eclipse=<edition>' to install another edition: $PRODUCTALT (java by default)."
 

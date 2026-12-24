@@ -5,6 +5,7 @@ PKGNAME="suld-driver2-1.00.39 suld-driver2-common-1 suld-ppd-4"
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Samsung Unified Linux Driver (universal printer/scanner driver) from the SULDR repository"
+DESCRIPTION_ru="Samsung Unified Linux Driver (универсальный драйвер принтеров и сканеров) из репозитория SULDR"
 URL="https://www.bchemnet.com/suldr/"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=PineconeMC
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='A fork of Prism Launcher with integrated support for Ely.by accounts'
+DESCRIPTION_ru="Форк Prism Launcher со встроенной поддержкой аккаунтов Ely.by"
 URL="https://github.com/ElyPrismLauncher/Launcher"
 
 . $(dirname $0)/common.sh

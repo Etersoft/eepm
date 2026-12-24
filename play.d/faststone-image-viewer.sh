@@ -4,6 +4,7 @@ PKGNAME=faststone-image-viewer
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='An image browser, converter and editor that supports all major graphic formats.'
+DESCRIPTION_ru="Просмотрщик, конвертер и редактор изображений с поддержкой всех основных графических форматов"
 URL="https://www.faststone.org/FSViewerDetail.htm"
 
 . $(dirname $0)/common.sh

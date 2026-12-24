@@ -4,6 +4,7 @@ PKGNAME=postman
 SUPPORTEDARCHES="x86_64 aarch64"
 VERSION="$2"
 DESCRIPTION='Postman is an API platform for building and using APIs'
+DESCRIPTION_ru="Postman - платформа API для создания и использования API"
 URL="https://www.postman.com"
 
 . $(dirname $0)/common.sh

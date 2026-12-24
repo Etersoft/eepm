@@ -4,6 +4,7 @@ PKGNAME=firestorm-os
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION='Firestorm Open Simulator viewer'
+DESCRIPTION_ru="Просмотрщик Open Simulator Firestorm"
 URL="https://www.firestormviewer.org/"
 
 . $(dirname $0)/common.sh

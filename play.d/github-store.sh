@@ -4,6 +4,7 @@ PKGNAME=github-store
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A free, open-source app store for GitHub releases"
+DESCRIPTION_ru="Бесплатный магазин приложений с открытым исходным кодом для релизов GitHub"
 URL="https://github.com/OpenHub-Store/GitHub-Store"
 
 . $(dirname $0)/common.sh

@@ -4,6 +4,7 @@ PKGNAME=everty-desk
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="Everty Desk - remote access (RustDesk based) from the official site"
+DESCRIPTION_ru="Everty Desk - удалённый доступ (на базе RustDesk) с официального сайта"
 URL="https://desk.everty.ru/"
 
 . $(dirname $0)/common.sh

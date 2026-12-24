@@ -4,6 +4,7 @@ PKGNAME=git-butler
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="GitButler - Git client for modern workflows (branches, undo, AI)"
+DESCRIPTION_ru="GitButler - Git-клиент для современных рабочих процессов (ветки, отмена, ИИ)"
 URL="https://gitbutler.com/"
 
 . $(dirname $0)/common.sh

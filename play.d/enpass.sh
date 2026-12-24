@@ -4,6 +4,7 @@ PKGNAME=enpass
 SUPPORTEDARCHES="x86_64"
 VERSION="$2"
 DESCRIPTION="A multiplatform password manager"
+DESCRIPTION_ru="Кроссплатформенный менеджер паролей"
 URL=" http://enpass.io/ "
 
 . $(dirname $0)/common.sh

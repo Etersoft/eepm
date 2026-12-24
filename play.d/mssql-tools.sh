@@ -3,6 +3,7 @@
 PKGNAME="mssql-tools msodbcsql17"
 SUPPORTEDARCHES="x86_64"
 DESCRIPTION="MS SQL Server sqlcmd and bcp from the official site"
+DESCRIPTION_ru="Утилиты sqlcmd и bcp MS SQL Server с официального сайта"
 URL="https://packages.microsoft.com/"
 
 . $(dirname $0)/common.sh
