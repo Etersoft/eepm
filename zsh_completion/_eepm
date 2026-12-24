@@ -302,7 +302,7 @@ _epm() {
         changelog|cl|-cl|search|s|find|sr|-s|-ql|ql|get-files|filelist|requires|deplist|depends|req|depends-on|whatdepends|rdepends|whatrequires|wd|required-by|provides|prov|whatprovides|conflicts|policy|resolve)
           _epm_available_packages && ret=0
           ;;
-        remove|rm|del|delete|uninstall|erase|purge|e|-e|-P|site|url|epme)
+        remove|rm|del|delete|uninstall|erase|purge|e|-e|-P|site|url|epme|upgrade|up|dist-upgrade)
           _epm_installed_packages && ret=0
           ;;
         qf|wp|which|belongs|-qf|-S|epmqf)

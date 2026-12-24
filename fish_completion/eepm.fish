@@ -5,7 +5,7 @@ function __eepm_complete_repos
 end
 
 function __eepm_list_commands
-    string split '|' query q info packages filelist qp grep query_package ql get-files changelog cl qi show qa list-installed ls li list-available programs requires deplist depends req depends-on whatdepends rdepends whatrequires wd required-by provides prov whatprovides conflicts policy resolve qf wp which belongs install Install reinstall add i it installed simulate prescription recipe rm del remove delete uninstall erase purge e autoorphans remove-orphans update full-upgrade Upgrade upgrade update-repo ur up search search-file s find sr filesearch sf status list assure repo autoremove package-cleanup mark tool print addrepo ar repofix removerepo remove-repo rr check fix verify dedup release-upgrade upgrade-release upgrade-system release-switch history checkpkg integrity Downgrade release-downgrade downgrade-release downgrade-system downgrade distro-sync download fetch fc remove-old-kernels remove-old-kernel kernel-update kernel-upgrade update-kernel upgrade-kernel stats clean delete-cache dc restore audit site url ei ik epminstall epm-install selfinstall repack play pack checksystem create-fake desktop moo optimize | sort -u
+    string split '|' query q info packages filelist qp grep query_package ql get-files changelog cl qi show qa list-installed ls li list-available programs requires deplist depends req depends-on whatdepends rdepends whatrequires wd required-by provides prov whatprovides conflicts policy resolve qf wp which belongs install Install reinstall add i it installed simulate prescription recipe rm del remove delete uninstall erase purge e autoorphans remove-orphans update full-upgrade Upgrade upgrade dist-upgrade update-repo ur up search search-file s find sr filesearch sf status list assure repo autoremove package-cleanup mark tool print addrepo ar repofix removerepo remove-repo rr check fix verify dedup release-upgrade upgrade-release upgrade-system release-switch history checkpkg integrity Downgrade release-downgrade downgrade-release downgrade-system downgrade distro-sync download fetch fc remove-old-kernels remove-old-kernel kernel-update kernel-upgrade update-kernel upgrade-kernel stats clean delete-cache dc restore audit site url ei ik epminstall epm-install selfinstall repack play pack checksystem create-fake desktop moo optimize | sort -u
 end
 
 function __eepm_list_installed_packages
@@ -247,7 +247,7 @@ complete -c epm -c eepm -c upm -n '__fish_seen_subcommand_from install Install r
 complete -c epmi -f -a '(__eepm_list_available_packages)'
 complete -c epmI -f -a '(__eepm_list_available_packages)'
 
-complete -c epm -c eepm -c upm -n '__fish_seen_subcommand_from rm del remove delete uninstall erase purge e autoorphans remove-orphans' -f -a '(__eepm_list_installed_packages)'
+complete -c epm -c eepm -c upm -n '__fish_seen_subcommand_from rm del remove delete uninstall erase purge e autoorphans remove-orphans upgrade up dist-upgrade' -f -a '(__eepm_list_installed_packages)'
 complete -c epme -f -a '(__eepm_list_installed_packages)'
 
 complete -c epm -c eepm -c upm -n '__fish_seen_subcommand_from play' -f -a '(__eepm_list_available_play)'

@@ -14,7 +14,7 @@ EEMP_COMMANDS+="|install|Install|reinstall|add|i|it|installed|simulate|prescript
 # remove complete commands
 EEMP_COMMANDS+="|rm|del|remove|delete|uninstall|erase|purge|e|autoorphans|remove-orphans"
 # update complete commands
-EEMP_COMMANDS+="|update|full-upgrade|Upgrade|update-repo|ur|up"
+EEMP_COMMANDS+="|update|full-upgrade|Upgrade|upgrade|dist-upgrade|update-repo|ur|up"
 # search complete commands
 EEMP_COMMANDS+="|search|search-file|s|find|sr|filesearch|sf"
 # complex complete commands
@@ -335,7 +335,7 @@ __eepm_complete_commands() {
                 __eepm_list_available_packages
                 return 0 
                 ;;
-            remove|rm|del|delete|uninstall|erase|purge|e|-e|-P|site|url)
+            remove|rm|del|delete|uninstall|erase|purge|e|-e|-P|site|url|upgrade|up|dist-upgrade)
                 __eepm_list_installed_packages
                 return 0 
                 ;;
