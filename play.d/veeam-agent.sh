@@ -27,7 +27,7 @@ elver=9
 REPOURL="$REPOBASE/agent-13/rpm/el/$elver/x86_64"
 
 case "$(epm print info -g)" in
-    dnf-*|yum-*)
+    dnf-*|dnf5-*|yum-*)
         # native repo: works out of the box on RHEL/Rocky/Alma/CentOS/Oracle/
         # RedOS/ROSA/etc. blksnap builds via DKMS (needs dkms, gcc, kernel headers).
         epm repo addkey veeam "$REPOURL/" "$KEYURL" "Veeam Backup for GNU/Linux"
