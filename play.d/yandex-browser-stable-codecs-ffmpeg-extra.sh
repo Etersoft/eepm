@@ -23,7 +23,12 @@ esac
 
 [ -x "$BROWSER_BIN" ] || fatal "$BROWSER_PKG is not installed. Install it first with: epm play $BROWSER_PKG"
 
-VERSION=$(grep -ao "Chrome/[0-9.]*" "$BROWSER_BIN" | head -n1 | cut -d/ -f2 | cut -d. -f1)
+# The Chromium version (156.0.8078.2530) ends with the same build number as the package version (26.12.1.2530).
+# Do not search for Chrome/<version>: since 26.12 the binary does not contain it as a single string.
+BROWSER_VERSION="$(epm print version for package "$BROWSER_PKG" 2>/dev/null | head -n1)"
+[ -n "$BROWSER_VERSION" ] || fatal "Can't get version of the installed package $BROWSER_PKG"
+
+VERSION=$(grep -aow "[1-9][0-9][0-9]\.0\.[0-9]*\.${BROWSER_VERSION##*.}" "$BROWSER_BIN" | head -n1 | cut -d. -f1)
 [ -n "$VERSION" ] || fatal "Can't detect browser Chrome version from $BROWSER_BIN"
 
 
