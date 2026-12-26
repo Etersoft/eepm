@@ -1,18 +1,15 @@
 #!/bin/sh -x
 
-# It will be run with two args: buildroot spec
 BUILDROOT="$1"
 SPEC="$2"
 
-PREINSTALL_PACKAGES="rpm-build-python3 mono-full libgtk-sharp2"
-
-
 . $(dirname $0)/common.sh
 
-add_requires mono-full libgtk-sharp2
+# LTTng is only used for optional .NET tracing
+ignore_lib_requires liblttng-ust.so.0
 
-# set_autoreq 'yes,nomonolib,nomono'
+# loaded at runtime by Avalonia
+add_unirequires libICE.so.6 libSM.so.6
 
-subst 's|env python.*|env python3|' $BUILDROOT/usr/lib/duplicati/utility-scripts/DuplicatiVerify.py
-subst 's|/usr/bin/bash|/bin/bash|' $BUILDROOT/usr/lib/duplicati/{lvm-scripts/*.sh,run-script-example.sh} $BUILDROOT/usr/bin/{duplicati-server,duplicati-cli,duplicati}
-
+# loaded at runtime by .NET (ICU and OpenSSL)
+add_unirequires libicu openssl
