@@ -1,18 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# detect OS
-ID="$(./bin/epm print info -d)"
-VERSION_ID="$(./bin/epm print info -v)"
-CI_SYSTEM_ID="$ID-$VERSION_ID"
-
-# args
-APP="$1"
-SAFE_APP="${APP//[^a-zA-Z0-9_]/_}"
-
-# vars
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# GitHub PR tests run the checkout. GitLab passes its installed package explicitly.
+APP="$1"
+epm_bin="${2:-$REPO_ROOT/bin/epm}"
+ID="$("$epm_bin" print info -d)"
+VERSION_ID="$("$epm_bin" print info -v)"
+CI_SYSTEM_ID="$ID-$VERSION_ID"
 
 PROJECT_DIR="${CI_PROJECT_DIR:-$REPO_ROOT}"
 RESULTS_ROOT="$PROJECT_DIR/epm-results/$CI_SYSTEM_ID"
@@ -22,12 +18,12 @@ ERR_DIR="$RESULTS_ROOT/epm-errors"
 LOG_DIR="$RESULTS_ROOT/epm-logs"
 REQ_DIR="$RESULTS_ROOT/epm-requires"
 FILES_DIR="$RESULTS_ROOT/epm-files"
-IPFS_DIR="$RESULTS_ROOT/ipfs"
-IPFS_PARTS_DIR="$IPFS_DIR/db-parts"
 
 mkdir -p "$PLAY_DIR" "$ERR_DIR" "$LOG_DIR" "$REQ_DIR" "$FILES_DIR"
-
-cd "$REPO_ROOT/bin"
+if [ -n "${3:-}" ]; then
+  # Image tags such as fedora:latest cannot be inferred from epm print info.
+  printf '%s\n' "$3" > "$RESULTS_ROOT/image"
+fi
 
 LOG_FILE="$LOG_DIR/$APP.log"
 
@@ -41,59 +37,42 @@ get_package_name() {
   local app="$1"
 
   if [[ "$app" == *=* ]]; then
-    ./epm play --package-name "${app%%=*}" "${app#*=}"
+    "$epm_bin" play --package-name "${app%%=*}" "${app#*=}"
   else
-    ./epm play --package-name "$app"
+    "$epm_bin" play --package-name "$app"
   fi
 }
 
-# IPFS
-PLAY_OPTS="--latest"
-SPLIT_DOWNLOAD_MODE=0
-IPFS_UPDATE_ENABLED=0
-
-if [ -n "${CI_USE_IPFS:-}" ] && [ -f "$PROJECT_DIR/ipfs/eget-ipfs-db.txt" ]; then
-  PLAY_OPTS=""
-  SPLIT_DOWNLOAD_MODE=1
-fi
-
-if [ -n "${CI_USE_IPFS:-}" ] && [ -n "${CI_IPFS_UPDATE:-}" ] && [ "$SPLIT_DOWNLOAD_MODE" -eq 0 ]; then
-  IPFS_UPDATE_ENABLED=1
-fi
-
+PLAY_OPTS=(--latest)
+unset EGET_IPFS_HITS
 if [ -n "${CI_USE_IPFS:-}" ]; then
-  PLAY_OPTS="$PLAY_OPTS --ipfs"
-
-  if [ "$IPFS_UPDATE_ENABLED" -eq 1 ]; then
-    export EGET_IPFS_FORCE_LOAD=1
-    export EGET_IPFS_API=/ip4/91.232.225.49/tcp/5001
-
-    ./epm -y install kubo
-
-    ipfs --api "$EGET_IPFS_API" diag sys >/dev/null 2>&1 || {
-      echo "ERROR: can't access external ipfs API ($EGET_IPFS_API)"
-
-    }
-
-  fi 
+  PLAY_OPTS+=(--ipfs)
 fi
-
-IPFS_DB_CAPTURE=0
-EGET_DB_PATH="/var/lib/eepm/eget-ipfs-db.txt"
-PRE_DB_SNAPSHOT=""
-if [ "$IPFS_UPDATE_ENABLED" -eq 1 ]; then
-  IPFS_DB_CAPTURE=1
-  mkdir -p "$IPFS_PARTS_DIR"
-  if [ -f "$EGET_DB_PATH" ]; then
-    PRE_DB_SNAPSHOT="$(mktemp)"
-    cp -f "$EGET_DB_PATH" "$PRE_DB_SNAPSHOT"
+if [ -n "${CI_DOWNLOAD:-}" ]; then
+  # The same URL -> CID table is used for all tests. Never update it here.
+  test -s "$PROJECT_DIR/ipfs/eget-ipfs-db.txt"
+  test -f "$PROJECT_DIR/ipfs/failed"
+  if grep -Fxq -- "$APP" "$PROJECT_DIR/ipfs/failed"; then
+    echo "ERROR: p11 download failed for $APP; see ipfs/errors/$APP-download.log" | tee "$ERR_DIR/$APP.log"
+    exit 1
+  fi
+  cp "$PROJECT_DIR/ipfs/eget-ipfs-db.txt" /var/lib/eepm/
+  unset EGET_IPFS_FORCE_LOAD
+  export EPM_IPFS_DB_UPDATE_SKIPPING=1
+  export EGET_GITHUB_CACHE="$PROJECT_DIR/ipfs/github"
+  # Debian and Fedora recipes may select different upstream packages.
+  if [ "$ID" = ALTLinux ]; then
+    export EGET_IPFS_ONLY=1
+    mkdir -p "$RESULTS_ROOT/ipfs-hits"
+    export EGET_IPFS_HITS="$RESULTS_ROOT/$APP.hits"
+    : > "$EGET_IPFS_HITS"
   fi
 fi
 
 echo "Installing $APP"
 
 set +e
-./epm play $PLAY_OPTS --auto "$APP" 2>&1 | tee "$LOG_FILE"
+"$epm_bin" play "${PLAY_OPTS[@]}" --auto "$APP" 2>&1 | tee "$LOG_FILE"
 rc=${PIPESTATUS[0]}
 set -e
 
@@ -102,44 +81,46 @@ if [ "$rc" -eq 0 ] && has_failure_markers; then
   rc=1
 fi
 
+collect_metadata() {
+  local package version release
+  local -a packages installed=()
+  read -ra packages <<< "$1"
+  for package in "${packages[@]}"; do
+    [[ "$package" =~ ^[[:alnum:]_][[:alnum:]_.+-]*$ ]] || continue
+    version=$("$epm_bin" --quiet print version for package "$package") || continue
+    [[ -n "$version" && "$version" != *[[:space:]]* ]] || continue
+    installed+=("$package")
+    # Match tests/update_versions.sh: only repacked RPMs carry the vendor release.
+    release=$("$epm_bin" --quiet print release for package "$package") || release=""
+    [[ "$release" == epm1.repacked.* ]] || release=""
+    printf '%s%s\n' "$version" "${release:+ ${release#epm1.repacked.}}" > "$PLAY_DIR/$package"
+  done
+  if [ "${#installed[@]}" -eq 0 ]; then
+    echo "WARNING: No installed package version found for $APP"
+    return
+  fi
+
+  # The public indexes use the play name, including the edition, not the RPM name.
+  "$epm_bin" --quiet req "${installed[@]}" > "$REQ_DIR/$APP" || rm -f "$REQ_DIR/$APP"
+  "$epm_bin" --quiet ql "${installed[@]}" > "$FILES_DIR/$APP" || rm -f "$FILES_DIR/$APP"
+}
+
 # result
 if [ "$rc" -eq 0 ]; then
   echo "V $APP: PASS"
 
   # Result metadata is best-effort and must not turn a successful test into a failure.
   if package_name="$(get_package_name "$APP")" && [[ -n "$package_name" ]]; then
-    ./epm print version for package "$package_name" \
-      >"$PLAY_DIR/$package_name" \
-      2>"$ERR_DIR/$package_name" || true
-
-    ./epm req "$package_name" >"$REQ_DIR/$package_name" 2>&1 || true
-    ./epm ql "$package_name" >"$FILES_DIR/$package_name" 2>&1 || true
+    collect_metadata "$package_name"
   else
     echo "WARNING: Can't determine package name for $APP; skipping result metadata"
+  fi
+  if [ -n "${EGET_IPFS_HITS:-}" ]; then
+    mv -- "$EGET_IPFS_HITS" "$RESULTS_ROOT/ipfs-hits/$APP"
   fi
 else
   echo "X $APP: FAIL"
   mv -vf "$LOG_FILE" "$ERR_DIR/$APP.log"
-fi
-
-# Save updated IPFS DB and per-app delta for summary merge.
-if [ "$IPFS_DB_CAPTURE" -eq 1 ] && [ -f "$EGET_DB_PATH" ]; then
-  cp -f "$EGET_DB_PATH" "$IPFS_DIR/eget-ipfs-db.txt"
-  if [ -n "$PRE_DB_SNAPSHOT" ] && [ -f "$PRE_DB_SNAPSHOT" ]; then
-    grep -Fvx -f "$PRE_DB_SNAPSHOT" "$EGET_DB_PATH" > "$IPFS_PARTS_DIR/$SAFE_APP.txt" || true
-  else
-    cp -f "$EGET_DB_PATH" "$IPFS_PARTS_DIR/$SAFE_APP.txt"
-  fi
-fi
-
-if [ -n "$PRE_DB_SNAPSHOT" ] && [ -f "$PRE_DB_SNAPSHOT" ]; then
-  rm -f "$PRE_DB_SNAPSHOT"
-fi
-
-# cleanup empty error files and dir
-if [ -d "$ERR_DIR" ]; then
-  find "$ERR_DIR" -type f -size 0 -delete
-  rmdir "$ERR_DIR" 2>/dev/null || true
 fi
 
 echo "Exit code: $rc"
