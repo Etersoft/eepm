@@ -1055,8 +1055,9 @@ if [ -z "$VERSION" ] && [ -z "$force" ] && [ -z "$latest" ] ; then
     # by default use latest known version to install (also sets RELEASE)
     load_latest_version $PKGNAME
     CHECKED_VERSION="$VERSION"
-    # hack
-    [ -n "VERSION" ] && [ -z "$RELEASE" ] && RELEASE="1"
+    # Use release 1 for a known version. Without a catalog entry,
+    # let recipes search upstream for any release.
+    [ -n "$VERSION" ] && [ -z "$RELEASE" ] && RELEASE="1"
 fi
 
 # Repacking turns an upstream build like 3.3.3-7 into RPM version 3.3.3+7

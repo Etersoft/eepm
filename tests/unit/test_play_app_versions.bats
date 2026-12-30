@@ -9,7 +9,9 @@ setup() {
     cat >epm <<'STUB'
 #!/bin/sh
 case "$*" in
-    "tool eget -q -O- "*/app-versions/demo) echo "$CATALOG" ;;
+    "tool eget -q -O- "*/app-versions/demo)
+        [ "$CATALOG" != missing ] || exit 1
+        echo "$CATALOG" ;;
     "installed demo"|"status --repacked demo") exit 0 ;;
     "print version for package demo") echo 3.3.2 ;;
     "print release for package demo") echo epm1.repacked.1 ;;
@@ -49,4 +51,18 @@ SCRIPT
         run env CATALOG="$entry" sh ./demo.sh --run
         [ "${lines[-1]}" = "$entry" ]
     done
+}
+
+@test "play searches all releases when the catalog entry is missing or empty" {
+    for entry in missing ''; do
+        run env CATALOG="$entry" sh ./demo.sh --run
+        [ "$status" -eq 0 ]
+        [ "${lines[-1]}" = '* *' ]
+    done
+}
+
+@test "play still defaults to release 1 for a version-only catalog entry" {
+    run env CATALOG=3.3.3 sh ./demo.sh --run
+    [ "$status" -eq 0 ]
+    [ "${lines[-1]}" = '3.3.3 1' ]
 }
