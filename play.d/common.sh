@@ -217,6 +217,16 @@ print_url_not_supported()
     exit 78
 }
 
+# Only an explicit install may bring in a missing parent application.
+can_install_play_dependency()
+{
+    [ "$1" = "--run" ] && [ -z "$print_url" ] || return 1
+    case " $EPM_OPTIONS " in
+        *' --download-only '*|*' --save-only '*|*' --dry-run '*|*' --nodeps '*) return 1 ;;
+    esac
+    return 0
+}
+
 install_libavformat61_on_sisyphus()
 {
     [ -n "$PKGURL" ] && [ -z "$print_url" ] || return 0
