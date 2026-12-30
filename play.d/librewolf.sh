@@ -30,11 +30,17 @@ case $pkgtype in
         ;;
 esac
 
-if [ "$VERSION" != "*" ] && [ -n "$RELEASE" ] && [ "$RELEASE" != "*" ] ; then
-    VERSION="$VERSION-$RELEASE"
-fi
-
-PKGURL="$(eget --list --latest "$CODEBERG_RELEASES_URL" "librewolf-$VERSION-linux-$arch-$suffix")"
+# Upstream includes the release in both the directory and the filename.
+# Accept a full version from the command line or separate catalog fields.
+case "$VERSION" in
+    '*'|*-*) build="$VERSION" ;;
+    *) build="$VERSION-$RELEASE" ;;
+esac
+file="librewolf-$build-linux-$arch-$suffix"
+case "$build" in
+    *'*'*) PKGURL="$(eget --list --latest "$CODEBERG_RELEASES_URL" "$file")" ;;
+    *) PKGURL="https://dl.librewolf.net/librewolf/$build/$file" ;;
+esac
 
 [ -n "$PKGURL" ] || fatal "Can't get LibreWolf $pkgformat package URL from $CODEBERG_RELEASES_URL"
 

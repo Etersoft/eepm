@@ -5,7 +5,7 @@ setup() {
     ln -s "$BATS_TEST_DIRNAME/../../play.d" play
     # Keep common.sh from finding the checkout's epm ahead of the test stub.
     mkdir recipes
-    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop,cisco-secure-client,jdownloader2,vintasoft-web-twain-service}.sh recipes/
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop,cisco-secure-client,jdownloader2,vintasoft-web-twain-service,librewolf}.sh recipes/
     export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
     export EGET_IPFS_DB="$PWD/db"
     cat > epm <<'STUB'
@@ -14,6 +14,11 @@ case "$*" in
     "tool eget -q -O- "*/app-versions/*) echo "$CATALOG 1" ;;
     "print info -a") echo "$SYSTEMARCH" ;;
     "print info -p") echo "$PKGFORMAT" ;;
+    "status --installed glibc-core") exit 0 ;;
+    "status --installed glibc-core 2.35") exit "${OLD_GLIBC:-0}" ;;
+    'tool eget --list --latest https://codeberg.org/librewolf/bsys6/releases '*)
+        echo "$6" > wolf-mask
+        echo 'https://dl.librewolf.net/librewolf/162.0.1-2/librewolf-162.0.1-2-linux-x86_64-rpm.rpm' ;;
     "print info --debian-arch")
         case "$SYSTEMARCH" in x86_64) echo amd64 ;; aarch64) echo arm64 ;; esac ;;
     'tool json --get-json-value https://abacus.ai/api/_getCodeLlmVersion?platform=linux-'*'&quality=stable ["result","name"]')
@@ -45,6 +50,28 @@ case "$*" in
 esac
 STUB
     chmod +x epm
+}
+
+@test "LibreWolf builds exact catalog and explicit URLs without reading Codeberg" {
+    export CATALOG=162.0.1 PKGFORMAT=rpm
+    run sh recipes/librewolf.sh --run
+    [ "$status" -eq 0 ]
+    [ "${lines[-1]}" = "https://dl.librewolf.net/librewolf/162.0.1-1/librewolf-162.0.1-1-linux-x86_64-rpm.rpm" ]
+    run env SYSTEMARCH=aarch64 PKGFORMAT=deb sh recipes/librewolf.sh --run 158.0.1 2
+    [ "${lines[-1]}" = "https://dl.librewolf.net/librewolf/158.0.1-2/librewolf-158.0.1-2-linux-arm64-deb.deb" ]
+    run env OLD_GLIBC=1 sh recipes/librewolf.sh --run 162.0.1-2
+    [[ "${lines[-1]}" == */162.0.1-2/librewolf-162.0.1-2-linux-x86_64-deb.deb ]]
+    [ ! -e wolf-mask ]
+}
+
+@test "LibreWolf looks up the release for a version without a build number" {
+    export PKGFORMAT=rpm
+    run sh recipes/librewolf.sh --run 162.0.1
+    [ "$status" -eq 0 ]
+    [ "$(cat wolf-mask)" = 'librewolf-162.0.1-*-linux-x86_64-rpm.rpm' ]
+    run env EPM_OPTIONS="--latest --print-url" sh recipes/librewolf.sh --run
+    [ "$status" -eq 0 ]
+    [ "$(cat wolf-mask)" = 'librewolf-*-linux-x86_64-rpm.rpm' ]
 }
 
 @test "cursor-agent restores build separators from catalog versions without fetching the installer" {
