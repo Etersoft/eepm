@@ -9,7 +9,13 @@ URL="https://www.realvnc.com/en/connect/download/viewer/"
 
 . $(dirname $0)/common.sh
 
-warn_version_is_not_supported
+# The vendor publishes only the Latest alias. Only an explicit version
+# should trigger a lookup of a versioned URL in the IPFS cache.
+if [ -n "$2" ] ; then
+    warn_version_is_not_supported
+else
+    VERSION="*"
+fi
 
 pkgtype="$(epm print info -p)"
 
