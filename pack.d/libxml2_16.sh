@@ -3,7 +3,8 @@
 TAR="$1"
 RETURNTARNAME="$2"
 
-. $(dirname $0)/common.sh
+scriptdir=$(dirname "$0")
+. "$scriptdir/common.sh"
 
 epm assure ostree || fatal
 ARCH="$(epm print info -a)"
@@ -21,13 +22,21 @@ trap 'exit 1' HUP INT TERM
 
 prepare_flatpak_runtime "$REPO" "$TAR" "$RUNTIME"
 COMMIT="$FLATPAK_RUNTIME_COMMIT"
-ostree pull --repo="$REPO" --subpath="$LIBPATH/libxml2.so.16" flathub "$COMMIT" || fatal
+
+# Flathub returns HTTP 403 to the default libostree client.
+# Identify EPM on both requests, keeping the signed commit pinned.
+pull_runtime()
+{
+    ostree pull --repo="$REPO" --http-header=User-Agent=EPM "$@" flathub "$COMMIT" || fatal
+}
+
+pull_runtime --subpath="$LIBPATH/libxml2.so.16"
 
 # Resolve the symlink, then use the same commit for the library and manifest
 # even if the remote runtime is updated during packing.
 LIBFILE="$(ostree ls --repo="$REPO" "$COMMIT" "$LIBPATH/libxml2.so.16" | sed -n 's/.* -> \(libxml2\.so\.16\.[0-9.]*\)$/\1/p')"
 [ -n "$LIBFILE" ] || fatal "Can't resolve libxml2.so.16 in GNOME 49"
-ostree pull --repo="$REPO" --subpath="$LIBPATH/$LIBFILE" --subpath=/files/manifest.json flathub "$COMMIT" || fatal
+pull_runtime --subpath="$LIBPATH/$LIBFILE" --subpath=/files/manifest.json
 ostree cat --repo="$REPO" "$COMMIT" /files/manifest.json > "$REPO/manifest.json" || fatal
 VERSION="$(sed -n '/"name": "components\/libxml2.bst"/,/"sources"/p' "$REPO/manifest.json" | sed -n 's/.*"version": "\([0-9.]*\)".*/\1/p' | head -n1)"
 [ -n "$VERSION" ] || fatal "Can't determine libxml2 version from the runtime manifest"
