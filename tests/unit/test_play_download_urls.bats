@@ -5,7 +5,7 @@ setup() {
     ln -s "$BATS_TEST_DIRNAME/../../play.d" play
     # Keep common.sh from finding the checkout's epm ahead of the test stub.
     mkdir recipes
-    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop}.sh recipes/
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop,cisco-secure-client}.sh recipes/
     export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
     export EGET_IPFS_DB="$PWD/db"
     cat > epm <<'STUB'
@@ -24,6 +24,11 @@ case "$*" in
     'tool json --get-json-value https://registry.npmjs.org/@qwen-code/qwen-code/latest ["version"]')
         touch npm-requested
         echo "$NPM_VERSION" ;;
+    "tool eget -O- https://yrityksille.elisa.fi/"*)
+        touch elisa-requested
+        for v in 5.1.9.9 5.1.23.1 5.1.24.1; do
+            echo "https://static.elisa.com/files/cisco-secure-client-linux64-$v-predeploy-deb-k9.tgz"
+        done ;;
     "install "*) touch install-requested; echo "$*" ;;
     "--quiet tool eget -q -O- https://cursor.com/install")
         touch installer-requested
@@ -139,4 +144,25 @@ STUB
     [ ! -e abacus-api ]
     run env EPM_OPTIONS="--latest --print-url" DESKTOP_VERSION=null sh recipes/abacusai-desktop.sh --run
     [ "$status" -ne 0 ]
+}
+
+@test "cisco-secure-client has direct links for recorded catalog versions" {
+    for version in 5.1.19.1862 5.1.21.2728; do
+        run env CATALOG="$version" sh recipes/cisco-secure-client.sh --run
+        [ "$status" -eq 0 ]
+        [[ "${lines[-1]}" == https://static.elisa.com/v2/image/*/cisco-secure-client-linux64-"$version"-predeploy-deb-k9.tgz ]]
+    done
+    [ ! -e elisa-requested ]
+}
+
+@test "cisco-secure-client matches new catalog releases exactly and only sorts for latest" {
+    run env CATALOG=5.1.23.1 sh recipes/cisco-secure-client.sh --run
+    [ "$status" -eq 0 ]
+    [[ "${lines[-1]}" == */cisco-secure-client-linux64-5.1.23.1-predeploy-deb-k9.tgz ]]
+    run env EPM_OPTIONS="--latest --print-url" sh recipes/cisco-secure-client.sh --run
+    [ "$status" -eq 0 ]
+    [[ "${lines[-1]}" == */cisco-secure-client-linux64-5.1.24.1-predeploy-deb-k9.tgz ]]
+    run sh recipes/cisco-secure-client.sh --run 5.1.23
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"No public download"* ]]
 }
