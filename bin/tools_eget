@@ -965,12 +965,23 @@ __eget_ipfs_db_last()
 	echo "$last"
 }
 
-get_cid_by_url()
+get_ipfs_entry_by_url()
 {
     local URL="$1"
     [ -n "$EGET_IPFS_DB" ] || return
     is_fileurl "$URL" && return 1
-    __eget_ipfs_db_tac | grep -F "$URL Qm" | cut -f2 -d" " | grep -E "Qm[[:alnum:]]{44}" | head -n1
+    # Different URLs can share a CID but have different file names.
+    __eget_ipfs_db_tac | awk -v url="$URL" '
+        !found && $1 == url && length($2) == 46 && $2 ~ /^Qm[[:alnum:]]+$/ {
+            print $2, $3
+            found = 1
+        }
+    '
+}
+
+get_cid_by_url()
+{
+    get_ipfs_entry_by_url "$1" | cut -d" " -f1
 }
 
 put_cid_and_url()
@@ -2265,7 +2276,8 @@ sget()
     #    return
     #fi
 
-    local CID="$(get_cid_by_url "$REALURL")"
+    local entry="$(get_ipfs_entry_by_url "$REALURL")"
+    local CID="${entry%% *}"
     if [ -n "$CID" ] && [ -z "$EGET_IPFS_FORCE_LOAD" ] ; then
 
         if [ -n "$GETIPFSCID" ] ; then
@@ -2274,7 +2286,7 @@ sget()
         fi
 
         if [ -n "$GETFILENAME" ] ; then
-            get_filename_by_cid "$CID"
+            echo "${entry#* }"
             exit
         fi
 
@@ -2284,8 +2296,7 @@ sget()
         fi
 
         if [ -z "$TARGET" ] ; then
-            # TODO: in some cases we can get name from URL...
-            TARGET="$(get_filename_by_cid "$CID")"
+            TARGET="${entry#* }"
             if [ -z "$TARGET" ] ; then
                 TARGET="$CID"
             fi
