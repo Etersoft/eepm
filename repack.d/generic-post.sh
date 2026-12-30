@@ -65,6 +65,34 @@ for i in / /bin /sbin /opt \
     mv $SPEC.new $SPEC
 done
 
+# Keep plain %dir entries until the recipes and system directory filters
+# have finished. The build tree may have extra owner permissions for cleanup.
+case "$PKG" in
+    *.rpm)
+        a='' rpm -qp --qf '[%{FILEMODES:octal} %{FILENAMES}\n]' "$PKG" > "$SPEC.modes" || fatal "Cannot read directory modes from $PKG"
+        awk '
+            FILENAME == ARGV[1] {
+                if ($1 ~ /^0?4[0-7][0-7][0-7][0-7]$/) {
+                    mode = substr($1, length($1) - 3)
+                    path = substr($0, length($1) + 2)
+                    gsub(/%/, "%%", path)
+                    if (mode != "0755") modes[path] = mode
+                }
+                next
+            }
+            /^%dir[[:space:]]+"?\// {
+                path = $0
+                sub(/^%dir[[:space:]]+"?/, "", path)
+                sub(/\/*"?$/, "", path)
+                if (path in modes) printf "%%attr(%s,-,-) ", modes[path]
+            }
+            { print }
+        ' "$SPEC.modes" "$SPEC" > "$SPEC.new" || fatal "Cannot restore directory modes in $SPEC"
+        mv "$SPEC.new" "$SPEC" || fatal
+        rm -f "$SPEC.modes"
+        ;;
+esac
+
 for DESKTOPFILE in $BUILDROOT/usr/share/applications/*.desktop ; do
     [ -f "$DESKTOPFILE" ] || continue
 
