@@ -59,6 +59,37 @@ assert_deferred()
     grep -q 'https://download.etersoft.ru/pub Etersoft/Sisyphus/Deferred/x86_64 classic' "$APT_ALL_SOURCES_LIST" || fatal 'Deferred URL missing'
     ! grep -q 'ALTLinux/Sisyphus\|altlinux Sisyphus' "$APT_ALL_SOURCES_LIST" || fatal 'Sisyphus repo remains'
 }
+# Unknown targets must fail before asking for root or changing any sources.
+(
+    assure_root() { touch "$TESTDIR/asked-for-root"; }
+    EPM_YUM_REPOS_DIR="$TESTDIR/yum.repos.d"
+    mkdir "$EPM_YUM_REPOS_DIR"
+    echo '[p10]' > "$EPM_YUM_REPOS_DIR/alt-p10.repo"
+    write_repo p10/branch
+    cp "$APT_ALL_SOURCES_LIST" "$TESTDIR/original"
+    for target in p99 p11. p11f c10f9 'p10 p11' $'p11\np99' ; do
+        for PMTYPE in apt-rpm dnf5-rpm ; do
+            if (epm_repo switch "$target") >"$TESTDIR/error" 2>&1 ; then
+                fatal "$PMTYPE accepted unknown branch $target"
+            fi
+            grep -q -- '--list' "$TESTDIR/error"
+            [ ! -e "$TESTDIR/asked-for-root" ]
+            cmp "$TESTDIR/original" "$APT_ALL_SOURCES_LIST"
+            grep -Fxq '[p10]' "$EPM_YUM_REPOS_DIR/alt-p10.repo"
+        done
+    done
+)
+# A bad branch left by a previous version must still be replaceable.
+write_repo p99/branch
+epm_repo switch p11 >/dev/null || fatal "Switch from p99 failed"
+grep -Fq 'p11/branch/x86_64' "$APT_ALL_SOURCES_LIST"
+# Preserve numbered targets used by release upgrades and downgrades.
+targets="$(quiet=1 epm_repo switch --list)"
+for target in p7 c7 c8.2 c9f2 c10f3 c11f1 ; do
+    [[ " $targets " == *" $target "* ]] || fatal "Missing switch target $target"
+    epm_repo switch "$target" >/dev/null || fatal "Switch to $target failed"
+    grep -Fq "$target/branch/x86_64" "$APT_ALL_SOURCES_LIST"
+done
 for REPO_SEPARATOR in " " / ; do
 for branch in p10/branch p11/branch Sisyphus ; do
     write_repo "$branch"
