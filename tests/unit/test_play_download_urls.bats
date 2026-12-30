@@ -5,7 +5,7 @@ setup() {
     ln -s "$BATS_TEST_DIRNAME/../../play.d" play
     # Keep common.sh from finding the checkout's epm ahead of the test stub.
     mkdir recipes
-    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop,cisco-secure-client,jdownloader2}.sh recipes/
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop,cisco-secure-client,jdownloader2,vintasoft-web-twain-service}.sh recipes/
     export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
     export EGET_IPFS_DB="$PWD/db"
     cat > epm <<'STUB'
@@ -33,6 +33,10 @@ case "$*" in
         touch jd-requested
         echo "$JD_HEAD" ;;
     "pack "*) touch pack-requested; echo "$*" ;;
+    "tool eget --list --latest https://www.vintasoft.com/"*" VintasoftWebTwainService-*.rpm")
+        touch vinta-requested
+        echo "$VINTA_URL"
+        exit "${VINTA_STATUS:-0}" ;;
     "install "*) touch install-requested; echo "$*" ;;
     "--quiet tool eget -q -O- https://cursor.com/install")
         touch installer-requested
@@ -190,4 +194,30 @@ STUB
     run env JD_HEAD='<meta name="date" content="2026-11-30T16:32:19+0100" />' sh recipes/jdownloader2.sh --run
     [ "$status" -eq 0 ]
     [[ "${lines[-1]}" == *"JDownloader.jar 20261130" ]]
+}
+
+@test "vintasoft uses the cache key directly for known versions without running install in print mode" {
+    run env CATALOG=15.5.2 sh recipes/vintasoft-web-twain-service.sh --run
+    [ "$status" -eq 0 ]
+    [ "${lines[-1]}" = "https://www.vintasoft.com/zip/VintasoftWebTwainService-15.5.2.rpm" ]
+    [ ! -e install-requested ]
+    run env EPM_OPTIONS="" sh recipes/vintasoft-web-twain-service.sh --run 15.5.1
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"install --scripts https://www.vintasoft.com/zip/VintasoftWebTwainService-15.5.1.rpm"* ]]
+    [ ! -e vinta-requested ]
+}
+
+@test "vintasoft never installs an empty or failed latest lookup" {
+    export EPM_OPTIONS=--latest
+    run sh recipes/vintasoft-web-twain-service.sh --run
+    [ "$status" -ne 0 ]
+    [ -e vinta-requested ]
+    export VINTA_URL=https://www.vintasoft.com/zip/VintasoftWebTwainService-15.5.3.rpm
+    run env VINTA_STATUS=1 sh recipes/vintasoft-web-twain-service.sh --run
+    [ "$status" -ne 0 ]
+    [ ! -e install-requested ]
+    run env EPM_OPTIONS="--latest --print-url" sh recipes/vintasoft-web-twain-service.sh --run
+    [ "$status" -eq 0 ]
+    [ "${lines[-1]}" = "$VINTA_URL" ]
+    [ ! -e install-requested ]
 }
