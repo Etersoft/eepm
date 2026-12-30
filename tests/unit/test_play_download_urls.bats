@@ -5,7 +5,7 @@ setup() {
     ln -s "$BATS_TEST_DIRNAME/../../play.d" play
     # Keep common.sh from finding the checkout's epm ahead of the test stub.
     mkdir recipes
-    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice}.sh recipes/
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop}.sh recipes/
     export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
     export EGET_IPFS_DB="$PWD/db"
     cat > epm <<'STUB'
@@ -14,6 +14,11 @@ case "$*" in
     "tool eget -q -O- "*/app-versions/*) echo "$CATALOG 1" ;;
     "print info -a") echo "$SYSTEMARCH" ;;
     "print info -p") echo "$PKGFORMAT" ;;
+    "print info --debian-arch")
+        case "$SYSTEMARCH" in x86_64) echo amd64 ;; aarch64) echo arm64 ;; esac ;;
+    'tool json --get-json-value https://abacus.ai/api/_getCodeLlmVersion?platform=linux-'*'&quality=stable ["result","name"]')
+        echo "$4" > abacus-api
+        echo "$DESKTOP_VERSION" ;;
     'tool eget --list --latest https://www.freeoffice.com/en/support/installation/linux softmaker-freeoffice-*-amd64.tgz')
         echo 'https://www.softmaker.net/down/softmaker-freeoffice-2026-1509-amd64.tgz' ;;
     'tool json --get-json-value https://registry.npmjs.org/@qwen-code/qwen-code/latest ["version"]')
@@ -110,4 +115,28 @@ STUB
     [[ "${lines[-1]}" == */softmaker-freeoffice-2026-1509-amd64.tgz ]]
     run sh recipes/freeoffice.sh --run 1238
     [[ "${lines[-1]}" == */softmaker-freeoffice-2024-1238-amd64.tgz ]]
+}
+
+@test "abacusai-desktop selects stable vendor releases for each Linux architecture and format" {
+    export EPM_OPTIONS="--latest --print-url" DESKTOP_VERSION=2.5.10
+    for pair in x86_64:x64:amd64 aarch64:arm64:arm64; do
+        IFS=: read -r SYSTEMARCH platform debarch <<< "$pair"
+        export SYSTEMARCH
+        run env PKGFORMAT=rpm sh recipes/abacusai-desktop.sh --run
+        [ "$status" -eq 0 ]
+        [[ "$(cat abacus-api)" == *"platform=linux-$platform&quality=stable" ]]
+        [ "${lines[-1]}" = "https://downloads.abacus.ai/abacusai/releases/2.5.10/abacusai-app-2.5.10-el8.$SYSTEMARCH.rpm" ]
+        run env PKGFORMAT=deb sh recipes/abacusai-desktop.sh --run
+        [ "$status" -eq 0 ]
+        [[ "${lines[-1]}" == */2.5.10/abacusai-app_2.5.10_"$debarch".deb ]]
+    done
+}
+
+@test "abacusai-desktop fetches a pinned version directly and rejects missing release metadata" {
+    run env PKGFORMAT=rpm sh recipes/abacusai-desktop.sh --run 2.3.4
+    [ "$status" -eq 0 ]
+    [[ "${lines[-1]}" == https://downloads.abacus.ai/*/2.3.4/abacusai-app-2.3.4-el8.x86_64.rpm ]]
+    [ ! -e abacus-api ]
+    run env EPM_OPTIONS="--latest --print-url" DESKTOP_VERSION=null sh recipes/abacusai-desktop.sh --run
+    [ "$status" -ne 0 ]
 }
