@@ -227,16 +227,18 @@ can_install_play_dependency()
     return 0
 }
 
-install_libavformat61_on_sisyphus()
+# Prefer the system FFmpeg 7 libraries when all five are available.
+install_ffmpeg7_if_needed()
 {
-    [ -n "$PKGURL" ] && [ -z "$print_url" ] || return 0
-    case " $EPM_OPTIONS " in
-        *' --download-only '*|*' --save-only '*|*' --dry-run '*) return 0 ;;
-    esac
-    [ "$(epm print info -e)" = "ALTLinux/Sisyphus" ] || return 0
-
-    a='' rpm -q --whatprovides 'libavformat.so.61()(64bit)' >/dev/null 2>&1 ||
-        epm play libavformat61 || fatal "Can't install the FFmpeg 7 compatibility library"
+    local lib
+    can_install_play_dependency "$1" || return 0
+    for lib in libavformat.so.61 libavcodec.so.61 libavutil.so.59 libswresample.so.5 libswscale.so.8 ; do
+        [ -r "/usr/lib64/ffmpeg7/$lib" ] && continue
+        is_soname_present "$lib" && continue
+        epm status --installable "$lib()(64bit)" 2>/dev/null && continue
+        epm play ffmpeg7 || fatal
+        break
+    done
 }
 
 # set awaited pkgname to check with

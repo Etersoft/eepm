@@ -43,4 +43,9 @@ if [ "$(epm print info -s)" = "alt" ] ; then
     a='' patchelf --replace-needed libcurl.so.4 libcurl-openssl.so.4 $BUILDROOT$PRODUCTDIR/libs/libsentry.so || fatal
 fi
 
+# start_vdi_client.sh puts this directory on LD_LIBRARY_PATH.
+if [ "$(epm print info -e)" = "ALTLinux/Sisyphus" ] ; then
+    link_ffmpeg7_libs "$PRODUCTDIR/libs" || :
+fi
+
 add_electron_deps

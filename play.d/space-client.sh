@@ -22,7 +22,9 @@ else
     PKGURL="$BASEURL/$PKGNAME-$VERSION-$RELEASE.x86_64.rpm"
 fi
 
-install_libavformat61_on_sisyphus
+if [ -n "$PKGURL" ] && [ "$(epm print info -e)" = "ALTLinux/Sisyphus" ] ; then
+    install_ffmpeg7_if_needed "$1"
+fi
 install_pkgurl || exit
 
 echo

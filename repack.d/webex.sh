@@ -26,15 +26,9 @@ add_unirequires libEGL.so.1
 remove_file $PRODUCTDIR/lib/libstdc++.so.6
 
 # The Qt multimedia plugin searches /opt/Webex/lib via its RUNPATH.
-if [ -r /usr/lib64/ffmpeg7/libavcodec.so.61 ] && epm status --installed ffmpeg7 ; then
-    add_directrequires ffmpeg7
+if link_ffmpeg7_libs "$PRODUCTDIR/lib" ; then
     # libavutil dlopens this library when Webex probes hardware acceleration.
     add_unirequires libva-drm.so.2
-    for lib in /usr/lib64/ffmpeg7/*.so.* ; do
-        link="$PRODUCTDIR/lib/${lib##*/}"
-        ln -s "$lib" "$BUILDROOT$link" || fatal
-        pack_file "$link"
-    done
 else
     # System FFmpeg can pull in Samba, which needs system GSSAPI. Otherwise
     # keep Webex's GSSAPI: system Kerberos may conflict with its libcrypto.

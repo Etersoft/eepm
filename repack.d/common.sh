@@ -723,6 +723,19 @@ EOF
     warning "UPX compression hides linked libraries: dependency autodetection will miss them. Add Requires manually (or unpack the binary with: upx -d)."
 }
 
+# Link the private FFmpeg 7 build only in the application's library path.
+link_ffmpeg7_libs()
+{
+    local libdir="$1" lib link
+    [ -r /usr/lib64/ffmpeg7/libavcodec.so.61 ] && epm status --installed ffmpeg7 || return 1
+    add_directrequires ffmpeg7
+    for lib in /usr/lib64/ffmpeg7/*.so.* ; do
+        link="$libdir/${lib##*/}"
+        ln -s "$lib" "$BUILDROOT$link" || fatal
+        pack_file "$link"
+    done
+}
+
 add_libs_requires()
 {
     [ -f "$BUILDROOT/.eepm_stop_libs_requires" ] && return 0
