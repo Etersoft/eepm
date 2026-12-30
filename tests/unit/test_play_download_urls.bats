@@ -5,7 +5,7 @@ setup() {
     ln -s "$BATS_TEST_DIRNAME/../../play.d" play
     # Keep common.sh from finding the checkout's epm ahead of the test stub.
     mkdir recipes
-    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese}.sh recipes/
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code}.sh recipes/
     export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
     export EGET_IPFS_DB="$PWD/db"
     cat > epm <<'STUB'
@@ -14,6 +14,9 @@ case "$*" in
     "tool eget -q -O- "*/app-versions/*) echo "$CATALOG 1" ;;
     "print info -a") echo "$SYSTEMARCH" ;;
     "print info -p") echo "$PKGFORMAT" ;;
+    'tool json --get-json-value https://registry.npmjs.org/@qwen-code/qwen-code/latest ["version"]')
+        touch npm-requested
+        echo "$NPM_VERSION" ;;
     "install "*) touch install-requested; echo "$*" ;;
     "--quiet tool eget -q -O- https://cursor.com/install")
         touch installer-requested
@@ -77,4 +80,22 @@ STUB
     run sh recipes/trainchinese.sh --run
     [ "$status" -eq 0 ]
     [[ "${lines[-1]}" == "install "*ipfs://Qm*"?filename=trainchineseDesktop.deb" ]]
+}
+
+@test "qwen-code uses the npm CLI version even when the latest GitHub release is an SDK" {
+    export EPM_OPTIONS="--latest --print-url"
+    run env NPM_VERSION=0.35.0 sh recipes/qwen-code.sh --run
+    [ "$status" -eq 0 ]
+    [ -e npm-requested ]
+    [ "${lines[-1]}" = "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.35.0.tgz" ]
+    run env NPM_VERSION=null sh recipes/qwen-code.sh --run
+    [ "$status" -ne 0 ]
+}
+
+@test "qwen-code uses explicit and catalog versions without a registry lookup" {
+    run sh recipes/qwen-code.sh --run 0.30.3
+    [[ "${lines[-1]}" == */qwen-code-0.30.3.tgz ]]
+    run env CATALOG=0.31.1 sh recipes/qwen-code.sh --run
+    [[ "${lines[-1]}" == */qwen-code-0.31.1.tgz ]]
+    [ ! -e npm-requested ]
 }

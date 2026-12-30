@@ -10,7 +10,9 @@ URL="https://github.com/QwenLM/qwen-code"
 . $(dirname $0)/common.sh
 
 if [ "$VERSION" = "*" ] ; then
-    VERSION=$(get_github_tag https://github.com/QwenLM/qwen-code)
+    # GitHub releases also include SDK tags unrelated to the CLI.
+    VERSION="$(get_json_value 'https://registry.npmjs.org/@qwen-code/qwen-code/latest' '["version"]')"
+    [ -n "$VERSION" ] && [ "$VERSION" != null ] || fatal "Can't get Qwen Code CLI version from npm"
 fi
 
 PKGURL="https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-${VERSION}.tgz"
