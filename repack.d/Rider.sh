@@ -13,6 +13,9 @@ PRODUCTSUBDIR="JetBrains Rider"
 # The .NET SDK and IJent bundle musl binaries for other runtime targets.
 ignore_lib_requires 'libc.musl-.*' libc.so 'libc.so()(64bit)'
 
+# The mobile debugger deploys these libraries to Android devices.
+ignore_library_path "$PRODUCTDIR/lib/ReSharperHost/ICorDebugMobile/agent/android"
+
 subst "s|^Group:.*|Group: Development/Tools|" $SPEC
 #subst "s|^License: unknown$|License: GPLv2|" $SPEC
 subst "s|^URL:.*|URL: https://www.jetbrains.com/rider/|" $SPEC

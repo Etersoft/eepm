@@ -43,6 +43,9 @@ for d in "$BUILDROOT"$PRODUCTDIR/plugins/clion-radler/DotFiles/runtimes/linux-mu
     remove_dir "${d#"$BUILDROOT"}"
 done
 
+# The mobile debugger deploys these libraries to Android devices.
+ignore_library_path "$PRODUCTDIR/plugins/clion-radler/DotFiles/ICorDebugMobile/agent/android"
+
 # IJent also ships musl executables for remote hosts. Their libc.so is not
 # the host glibc (libc.so.6) and must not become an RPM requirement.
 ignore_lib_requires libc.so 'libc.so()(64bit)'
