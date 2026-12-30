@@ -282,12 +282,11 @@ check_option()
 # Check if daemon-reload is needed and run it automatically
 check_daemon_reload()
 {
-        [ -n "$show_command_only" ] && return 0
         local service="$1"
         [ -z "$service" ] && return 0
         # Check NeedDaemonReload property (read-only, no sudo needed)
         if $SYSTEMCTL $SYSTEMCTL_ARGS show -p NeedDaemonReload "$service" 2>/dev/null | grep -q "NeedDaemonReload=yes" ; then
-                info "Unit file changed, running daemon-reload..."
+                [ -n "$show_command_only" ] || info "Unit file changed, running daemon-reload..."
                 $SYSTEMCTL_RUNNER $SYSTEMCTL $SYSTEMCTL_ARGS daemon-reload
         fi
 }
