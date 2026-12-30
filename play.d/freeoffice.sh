@@ -10,12 +10,14 @@ URL="https://www.freeoffice.com/en/support/installation/linux"
 
 . $(dirname $0)/common.sh
 
-# TODO: rpm and deb
-YEAR=2024
-
 if [ "$VERSION" = "*" ] ; then
-    PKGURL="$(eget --list --latest https://www.freeoffice.com/en/support/installation/linux "softmaker-freeoffice-$YEAR-*-amd64.tgz")"
+    PKGURL="$(eget --list --latest "$URL" "softmaker-freeoffice-*-amd64.tgz")"
 else
+    # The catalog stores only the build number. Keep old 2024 links working.
+    case "$VERSION" in
+        12[0-9][0-9]) YEAR=2024 ;;
+        *) YEAR=2026 ;;
+    esac
     PKGURL="https://www.softmaker.net/down/softmaker-freeoffice-$YEAR-$VERSION-amd64.tgz"
 fi
 

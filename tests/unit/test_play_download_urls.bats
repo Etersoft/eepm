@@ -5,7 +5,7 @@ setup() {
     ln -s "$BATS_TEST_DIRNAME/../../play.d" play
     # Keep common.sh from finding the checkout's epm ahead of the test stub.
     mkdir recipes
-    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code}.sh recipes/
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice}.sh recipes/
     export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
     export EGET_IPFS_DB="$PWD/db"
     cat > epm <<'STUB'
@@ -14,6 +14,8 @@ case "$*" in
     "tool eget -q -O- "*/app-versions/*) echo "$CATALOG 1" ;;
     "print info -a") echo "$SYSTEMARCH" ;;
     "print info -p") echo "$PKGFORMAT" ;;
+    'tool eget --list --latest https://www.freeoffice.com/en/support/installation/linux softmaker-freeoffice-*-amd64.tgz')
+        echo 'https://www.softmaker.net/down/softmaker-freeoffice-2026-1509-amd64.tgz' ;;
     'tool json --get-json-value https://registry.npmjs.org/@qwen-code/qwen-code/latest ["version"]')
         touch npm-requested
         echo "$NPM_VERSION" ;;
@@ -98,4 +100,14 @@ STUB
     run env CATALOG=0.31.1 sh recipes/qwen-code.sh --run
     [[ "${lines[-1]}" == */qwen-code-0.31.1.tgz ]]
     [ ! -e npm-requested ]
+}
+
+@test "freeoffice follows the vendor page and preserves versioned links for older builds" {
+    run env EPM_OPTIONS="--latest --print-url" sh recipes/freeoffice.sh --run
+    [ "$status" -eq 0 ]
+    [[ "${lines[-1]}" == */softmaker-freeoffice-2026-1509-amd64.tgz ]]
+    run env CATALOG=1509 sh recipes/freeoffice.sh --run
+    [[ "${lines[-1]}" == */softmaker-freeoffice-2026-1509-amd64.tgz ]]
+    run sh recipes/freeoffice.sh --run 1238
+    [[ "${lines[-1]}" == */softmaker-freeoffice-2024-1238-amd64.tgz ]]
 }
