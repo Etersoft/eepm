@@ -81,6 +81,15 @@ epm_upgrade()
     return $_ret
 }
 
+# DNF5 may need to remove a subpackage dropped by the new build.
+# Only allow this implicitly when the user can see and confirm the plan.
+__epm_upgrade_dnf_allow_erasing()
+{
+    [ -z "$noremove" ] || return 1
+    [ -z "$allow_remove" ] || return 0
+    [ "$PMTYPE" = "dnf5-rpm" ] && [ -z "$non_interactive" ] && inputisatty && isatty
+}
+
 # download packages that would be upgraded, without installing them
 __epm_upgrade_download_only()
 {
@@ -98,7 +107,9 @@ __epm_upgrade_download_only()
             sudocmd apt-get $__EPM_APT_REPO_OPTIONS $(subst_option non_interactive -y) -d dist-upgrade
             ;;
         dnf-rpm|dnf5-rpm)
-            sudocmd $DNFCMD $(subst_option non_interactive -y) upgrade --downloadonly
+            local erasing=''
+            __epm_upgrade_dnf_allow_erasing && erasing=--allowerasing
+            sudocmd $DNFCMD $(subst_option non_interactive -y) upgrade --downloadonly $erasing
             ;;
         yum-rpm)
             sudocmd yum $(subst_option non_interactive -y) upgrade --downloadonly
@@ -210,14 +221,20 @@ __epm_upgrade_do()
         CMD="yum $OPTIONS upgrade $*"
         ;;
     dnf-rpm|dnf5-rpm)
-        local OPTIONS="$(subst_option non_interactive -y) $__EPM_DNF_REPO_OPTIONS"
+        local OPTIONS="$__EPM_DNF_REPO_OPTIONS" erasing='' rc
+        [ -n "$dryrun" ] || OPTIONS="$(subst_option non_interactive -y) $OPTIONS"
+        __epm_upgrade_dnf_allow_erasing && erasing=--allowerasing
         # keep kernel modules for all installed kernels
         if [ "$BASEDISTRNAME" = "alt" ] ; then
             load_helper epm-sh-altlinux
             OPTIONS="$OPTIONS $(__alt_dnf_installonly_opt)"
         fi
-        sudocmd_dnf $OPTIONS upgrade "$@"
-        return
+        sudocmd_dnf $OPTIONS upgrade $erasing "$@" && return 0
+        rc=$?
+        if [ "$PMTYPE" = "dnf5-rpm" ] && [ -z "$erasing" ] ; then
+            warning 'If obsolete packages block the upgrade, review the proposed removals with epm --allow-remove --simulate upgrade.'
+        fi
+        return "$rc"
         ;;
     snappy)
         CMD="snappy update"

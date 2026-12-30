@@ -607,8 +607,9 @@ check_option()
         ;;
     --noremove|--no-remove)  # HELPOPT: exit if any packages are to be removed during upgrade
         noremove="--no-remove"
+        allow_remove=""
         ;;
-    --allow-remove|--allow-erasing) # HELPOPT: allow removing conflicting packages during install
+    --allow-remove|--allow-erasing) # HELPOPT: allow removing conflicting packages during install or DNF upgrade
         noremove=""
         allow_remove="--allow-remove"
         ;;
