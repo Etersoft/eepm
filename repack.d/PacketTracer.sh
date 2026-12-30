@@ -9,9 +9,10 @@ PRODUCTDIR=/opt/pt
 . $(dirname $0)/common.sh
 
 # Some releases ship read-only example directories. rpmbuild cleans them as an unprivileged user.
-if [ -d "$BUILDROOT/opt/pt/saves" ] ; then
-    find "$BUILDROOT/opt/pt/saves" -type d -exec chmod u+w {} + || fatal
-fi
+for dir in saves templates ; do
+    [ -d "$BUILDROOT$PRODUCTDIR/$dir" ] || continue
+    find "$BUILDROOT$PRODUCTDIR/$dir" -type d -exec chmod u+w {} + || fatal
+done
 
 # reenable console output
 subst 's| > /dev/null 2>&1||' opt/pt/packettracer
