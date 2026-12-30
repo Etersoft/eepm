@@ -9,8 +9,6 @@ URL="https://www.cursor.com/cli"
 
 . $(dirname $0)/common.sh
 
-warn_version_is_not_supported
-
 arch="$(epm print info -a)"
 case "$arch" in
     x86_64)
@@ -21,16 +19,19 @@ case "$arch" in
         ;;
 esac
 
-install_script="$(fetch_url https://cursor.com/install)" || fatal "Can't fetch Cursor installer"
-
 if [ "$VERSION" = "*" ] ; then
+    install_script="$(fetch_url https://cursor.com/install)" || fatal "Can't fetch Cursor installer"
     VERSION="$(printf '%s\n' "$install_script" | sed -n 's|.*downloads.cursor.com/lab/\([^/][^/]*\)/.*|\1|p' | head -n1)"
     [ -n "$VERSION" ] || fatal "Can't get latest version from Cursor installer"
-    PKGURL="https://downloads.cursor.com/lab/$VERSION/linux/$arch/agent-cli-package.tar.gz"
 else
-    PKGURL="https://downloads.cursor.com/lab/$VERSION/linux/$arch/agent-cli-package.tar.gz"
+    # RPM versions keep the date but replace dashes in the build suffix.
+    case "$VERSION" in
+        ????.??.??[.~]*)
+            build="${VERSION#????.??.??}"
+            VERSION="${VERSION%"$build"}$(printf '%s' "$build" | tr '.~' '-')"
+            ;;
+    esac
 fi
 
-[ -n "$PKGURL" ] || fatal "Can't get package URL from Cursor installer"
-
+PKGURL="https://downloads.cursor.com/lab/$VERSION/linux/$arch/agent-cli-package.tar.gz"
 install_pack_pkgurl

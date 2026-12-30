@@ -1,0 +1,42 @@
+#!/usr/bin/env bats
+
+setup() {
+    cd "$BATS_TEST_TMPDIR"
+    ln -s "$BATS_TEST_DIRNAME/../../play.d" play
+    # Keep common.sh from finding the checkout's epm ahead of the test stub.
+    mkdir recipes
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent}.sh recipes/
+    export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
+    export EGET_IPFS_DB="$PWD/db"
+    cat > epm <<'STUB'
+#!/bin/sh
+case "$*" in
+    "tool eget -q -O- "*/app-versions/*) echo "$CATALOG 1" ;;
+    "print info -a") echo "$SYSTEMARCH" ;;
+    "print info -p") echo "$PKGFORMAT" ;;
+    "--quiet tool eget -q -O- https://cursor.com/install")
+        touch installer-requested
+        echo 'DOWNLOAD_URL="https://downloads.cursor.com/lab/2026.12.29-c9d2c23/${OS}/${ARCH}/agent-cli-package.tar.gz"' ;;
+    *) exit 1 ;;
+esac
+STUB
+    chmod +x epm
+}
+
+@test "cursor-agent restores build separators from catalog versions without fetching the installer" {
+    for version in 2026.12.23.045d656 2026.12.23~045d656 2026.12.23-045d656; do
+        run env CATALOG="$version" sh recipes/cursor-agent.sh --run
+        [ "$status" -eq 0 ]
+        [ "${lines[-1]}" = "https://downloads.cursor.com/lab/2026.12.23-045d656/linux/x64/agent-cli-package.tar.gz" ]
+    done
+    [ ! -e installer-requested ]
+}
+
+@test "cursor-agent supports timestamped versions and latest on arm64" {
+    export SYSTEMARCH=aarch64
+    run sh recipes/cursor-agent.sh --run 2026.01.02.03.04.05.abc123
+    [ "${lines[-1]}" = "https://downloads.cursor.com/lab/2026.01.02-03-04-05-abc123/linux/arm64/agent-cli-package.tar.gz" ]
+    run env EPM_OPTIONS="--latest --print-url" sh recipes/cursor-agent.sh --run
+    [ "${lines[-1]}" = "https://downloads.cursor.com/lab/2026.12.29-c9d2c23/linux/arm64/agent-cli-package.tar.gz" ]
+    [ -e installer-requested ]
+}
