@@ -5,7 +5,7 @@ setup() {
     ln -s "$BATS_TEST_DIRNAME/../../play.d" play
     # Keep common.sh from finding the checkout's epm ahead of the test stub.
     mkdir recipes
-    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop,cisco-secure-client}.sh recipes/
+    ln -s "$PWD"/play/{common,common-outformat,cursor-agent,realvnc-viewer,trainchinese,qwen-code,freeoffice,abacusai-desktop,cisco-secure-client,jdownloader2}.sh recipes/
     export PATH="$PWD:$PATH" SYSTEMARCH=x86_64 EPM_OPTIONS=--print-url EPMVERSION=3.64.77
     export EGET_IPFS_DB="$PWD/db"
     cat > epm <<'STUB'
@@ -29,6 +29,10 @@ case "$*" in
         for v in 5.1.9.9 5.1.23.1 5.1.24.1; do
             echo "https://static.elisa.com/files/cisco-secure-client-linux64-$v-predeploy-deb-k9.tgz"
         done ;;
+    "tool eget -H Range:bytes=0-8191 -O- https://jdownloader.org/jdownloader2")
+        touch jd-requested
+        echo "$JD_HEAD" ;;
+    "pack "*) touch pack-requested; echo "$*" ;;
     "install "*) touch install-requested; echo "$*" ;;
     "--quiet tool eget -q -O- https://cursor.com/install")
         touch installer-requested
@@ -165,4 +169,25 @@ STUB
     run sh recipes/cisco-secure-client.sh --run 5.1.23
     [ "$status" -ne 0 ]
     [[ "$output" == *"No public download"* ]]
+}
+
+@test "jdownloader2 prints the fixed JAR URL and uses the catalog date without the web page" {
+    run env EPM_OPTIONS="--latest --print-url" sh recipes/jdownloader2.sh --run
+    [ "$status" -eq 0 ]
+    [ "${lines[-1]}" = "https://installer.jdownloader.org/JDownloader.jar" ]
+    run env EPM_OPTIONS="" CATALOG=20261130 sh recipes/jdownloader2.sh --run
+    [ "$status" -eq 0 ]
+    [[ "${lines[-1]}" == *"jdownloader2 https://installer.jdownloader.org/JDownloader.jar 20261130" ]]
+    [ ! -e jd-requested ]
+}
+
+@test "jdownloader2 only fetches the page head for latest and requires a version date" {
+    export EPM_OPTIONS=--latest
+    run sh recipes/jdownloader2.sh --run
+    [ "$status" -ne 0 ]
+    [ -e jd-requested ]
+    [ ! -e pack-requested ]
+    run env JD_HEAD='<meta name="date" content="2026-11-30T16:32:19+0100" />' sh recipes/jdownloader2.sh --run
+    [ "$status" -eq 0 ]
+    [[ "${lines[-1]}" == *"JDownloader.jar 20261130" ]]
 }
