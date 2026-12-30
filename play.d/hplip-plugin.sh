@@ -14,9 +14,14 @@ get_target_version()
     epm print version for package hplip 2>/dev/null | head -n1
 }
 
-. $(dirname $0)/common.sh
+scriptdir=$(dirname "$0")
+. "$scriptdir/common.sh"
 
-VERSION="$(get_target_version)" || fatal "hplip package is not installed"
+if ! VERSION="$(get_target_version)" ; then
+    can_install_play_dependency "$1" || fatal "hplip package is not installed"
+    epm install hplip || fatal "Can't install hplip for the plugin."
+    VERSION="$(get_target_version)" || fatal "hplip package is not installed"
+fi
 [ -n "$VERSION" ] || fatal "Can't determine the installed hplip version"
 
 export EGET_OPTIONS="--user-agent"
