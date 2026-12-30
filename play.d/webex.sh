@@ -16,7 +16,7 @@ pkgtype="$(epm print info -p)"
 case "$pkgtype" in
     rpm)
         # Webex's Qt multimedia plugin still needs FFmpeg 7.
-        if [ -z "$print_url" ] ; then
+        if can_install_play_dependency "$1" ; then
             for lib in libavformat.so.61 libavcodec.so.61 libavutil.so.59 libswresample.so.5 libswscale.so.8 ; do
                 [ -r "/usr/lib64/ffmpeg7/$lib" ] && continue
                 is_soname_present "$lib" && continue
@@ -35,6 +35,5 @@ case "$pkgtype" in
         ;;
 esac
 
-install_libavformat61_on_sisyphus
 install_pkgurl
 
