@@ -33,26 +33,37 @@ else
     download_page="https://openide.ru/download/"
 fi
 
+# Nuxt stores links as indexes. Resolve both objects in the same payload,
+# since their positions can change between builds.
+get_eap_url()
+{
+    fetch_url "$download_payload" | epm --inscript --quiet tool json -b |
+        awk -F '\t' -v field="$eap_pkgurl_field" '
+            index($1, ",\"" field "\"]") && $2 ~ /^[0-9]+$/ { ref="[" $2 "]" }
+            $1 ~ /^\[[0-9]+\]$/ { urls[$1]=$2 }
+            END { print urls[ref] }
+        ' | tr -d '"'
+}
+
 if [ "$VERSION" = "*" ]; then
     if [ "$BRANCH" = "eap" ] ; then
-        # Nuxt payload stores field values as indexes in the root array.
-        pkgurl_index="$(get_json_value "$download_payload" '[5,"'$eap_pkgurl_field'"]')"
-        if [ -n "$pkgurl_index" ] ; then
-            PKGURL="$(get_json_value "$download_payload" "[$pkgurl_index]")"
-            case "$PKGURL" in
-                https://*.tar.gz) install_pack_pkgurl; exit ;;
-            esac
-        fi
+        PKGURL="$(get_eap_url)"
+        case "$PKGURL" in
+            https://*.tar.gz) install_pack_pkgurl; exit ;;
+        esac
         VERSION=""
     else
         VERSION="$(eget -q -O- "$download_page" | grep "Сборка:" | sed -e "s|.*Сборка:</span>[[:space:]]||" -e "s|</p>.*||")"
     fi
 
     if [ -z "$VERSION" ] ; then
-        VERSION="$(eget -q -O- 'https://download.openide.ru/?marker=0' |
-            sed 's|</Key>|</Key>\n|g' |
-            sed -nE "s|.*<Key>[0-9.]+/openIDE-([0-9.]+)${eap}${arch}\.tar\.gz</Key>.*|\1|p" |
-            sort -V | tail -n1)"
+        for index_url in 'https://download.openide.ru/?marker=0' 'https://download.openide.ru/' ; do
+            VERSION="$(eget -q -O- "$index_url" |
+                sed 's|</Key>|</Key>\n|g' |
+                sed -nE "s|.*<Key>[0-9.]+/openIDE-([0-9.]+)${eap}${arch}\.tar\.gz</Key>.*|\1|p" |
+                sort -V | tail -n1)"
+            [ -z "$VERSION" ] || break
+        done
         [ -n "$VERSION" ] || fatal "Can't get an openIDE$eap Linux build for this architecture"
     fi
 fi
